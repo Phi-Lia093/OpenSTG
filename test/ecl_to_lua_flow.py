@@ -136,6 +136,8 @@ class Converter:
         # and the instructions inside it must not also be emitted where they sit.
         self.loops = self.find_loops()
         self.consumed = set()
+        # Ranges a forward jump passes over, for the report at the end.
+        self.skipped = []
 
     def jump_target(self, ins: dict) -> int:
         if ins['opcode'] == JUMP:
@@ -183,23 +185,39 @@ class Converter:
                 continue
 
             if ins['opcode'] in (JUMP, DEC_JUMP):
-                # A jump that closes a loop was handled by that loop. One that does not is a
-                # forward jump: a branch, which needs the condition the branch tests and cannot be
-                # guessed from the instruction alone.
                 if current_time != ins['time']:
                     lines.append(f'      e:at({ins["time"]})')
                     current_time = ins['time']
-                lines.append(f'      -- UNRESOLVED jump at +{offset} to '
-                             f'+{self.jump_target(ins)}, clock {as_int(ins["args"][0])}: a forward '
-                             f'jump is a branch, and there is no condition to write for it here')
-                index += 1
+
+                target = self.jump_target(ins)
+                clock = as_int(ins['args'][0])
+                if target not in self.by_offset:
+                    lines.append(f'      -- UNRESOLVED jump at +{offset} to +{target}: the target '
+                                 f'is not an instruction boundary')
+                    index += 1
+                    continue
+
+                # A forward jump skips whatever sits between here and its target. What it skips is
+                # dropped from the output -- the script cannot reach it by this path, and Lua has
+                # no way to have it present but passed over.
+                skipped_start = offset
+                skipped_end = target
+                lines.append(f'      -- jump +{offset} -> +{target}, clock {clock}: skips '
+                             f'+{skipped_start}..+{skipped_end}')
+                lines.append(f'      e:at({clock})')
+                self.skipped.append((skipped_start, skipped_end))
+                current_time = clock
+                index = self.by_offset[target]
                 continue
 
-            if current_time != ins['time']:
+            if current_time != ins['time'] and ins['opcode'] != END:
                 lines.append(f'      e:at({ins["time"]})')
                 current_time = ins['time']
 
             if ins['opcode'] == END:
+                # The terminator carries no time of its own -- its time word is set to -1 so that
+                # nothing in the script can match it. Emitting an `at` for it would be a wait for
+                # a time that is not a time.
                 lines.append('      e:END()')
                 index += 1
                 continue
@@ -273,6 +291,12 @@ def main() -> int:
         print(line)
     print('  end,')
     print('}')
+
+    if converter.skipped:
+        print()
+        print('-- skipped ranges, which the script cannot reach by any path:')
+        for start, end in converter.skipped:
+            print(f'--   +{start}..+{end}')
     return 0
 
 

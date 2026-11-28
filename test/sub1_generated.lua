@@ -88,7 +88,6 @@ return {
         e:SPAWN_MOVING_PARTICLES(20, 1, -1, 1176260608, 1176261632, 0)
         e:jumped(21, 18)
       end
-      e:at(4294967295)
       e:END()
   end,
 }

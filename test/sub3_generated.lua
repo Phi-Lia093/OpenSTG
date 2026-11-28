@@ -17,7 +17,6 @@ return {
       e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(393216, 2, 1, 2.0, 1.0, 0.0, 0.09817477315664291, 516)
       e:at(2060)
       e:UNIMP()
-      e:at(4294967295)
       e:END()
   end,
 }

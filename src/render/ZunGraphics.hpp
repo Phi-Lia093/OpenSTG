@@ -155,6 +155,12 @@ class ZunGraphics
     virtual void SetTextureSubImage(i32 xoffset, i32 yoffset, i32 width, i32 height,
                                     const void *data) = 0;
     virtual void ReadPixels(i32 x, i32 y, i32 width, i32 height, void *pixels) = 0;
+
+    // The size of the buffer the game draws into, in pixels. The game's coordinates are 640x480
+    // whatever this is, so anything that reads the buffer rather than drawing into it has to know
+    // how much larger it is.
+    virtual i32 GetRenderWidth() = 0;
+    virtual i32 GetRenderHeight() = 0;
     virtual void DrawPrimitive(PrimitiveType type, i32 startVertex, i32 primitiveCount) = 0;
     virtual void DrawPrimitiveUP(PrimitiveType type, i32 primitiveCount, const void *vertexData,
                                  i32 vertexStride) = 0;

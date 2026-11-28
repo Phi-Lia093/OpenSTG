@@ -713,7 +713,12 @@ void GLGraphics::SetTextureSubImage(i32 xoffset, i32 yoffset, i32 width, i32 hei
 
 void GLGraphics::ReadPixels(i32 x, i32 y, i32 width, i32 height, void *pixels)
 {
-    glReadPixels(x, 480 - (y + height), width, height, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+    // The caller gives a rectangle in the game's coordinates, with y measured from the top;
+    // glReadPixels measures from the bottom of whatever buffer is bound. The buffer's height is
+    // what the flip is against, not the game's -- using the game's height left the read area in
+    // the wrong half at any scale other than one.
+    glReadPixels(x, this->renderHeight - (y + height), width, height, GL_RGBA, GL_UNSIGNED_BYTE,
+                 pixels);
 
     u32 rowSize = width * 4;
     u8 *p = (u8 *)pixels;

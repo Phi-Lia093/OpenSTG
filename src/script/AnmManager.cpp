@@ -1898,18 +1898,29 @@ void AnmManager::TakeScreenshot(i32 textureId, i32 srcLeft, i32 srcTop, i32 srcW
 
     Flush();
 
-    u32 *pixelData = new u32[srcWidth * srcHeight];
-    g_Supervisor.gfxDevice->ReadPixels(srcLeft, srcTop, srcWidth, srcHeight, pixelData);
+    // The rectangle is in the game's own coordinates; the buffer holds more pixels than that. Read
+    // the area the game means, which is the rectangle scaled by the same factor the buffer is --
+    // reading it at its logical size took a quarter of it at twice the resolution, and the pause
+    // menu's backdrop came out as the bottom-left corner of the playfield.
+    const f32 scaleX = (f32)g_Supervisor.gfxDevice->GetRenderWidth() / GAME_WINDOW_WIDTH;
+    const f32 scaleY = (f32)g_Supervisor.gfxDevice->GetRenderHeight() / GAME_WINDOW_HEIGHT;
+    const i32 readLeft = (i32)(srcLeft * scaleX);
+    const i32 readTop = (i32)(srcTop * scaleY);
+    const i32 readWidth = (i32)(srcWidth * scaleX);
+    const i32 readHeight = (i32)(srcHeight * scaleY);
 
-    if (srcWidth == dstWidth && srcHeight == dstHeight)
+    u32 *pixelData = new u32[readWidth * readHeight];
+    g_Supervisor.gfxDevice->ReadPixels(readLeft, readTop, readWidth, readHeight, pixelData);
+
+    if (readWidth == dstWidth && readHeight == dstHeight)
     {
         g_Supervisor.gfxDevice->BindTexture(this->textures[textureId]);
         g_Supervisor.gfxDevice->SetTextureSubImage(dstLeft, dstTop, dstWidth, dstHeight, pixelData);
     }
     else
     {
-        SDL_Surface *srcSurf = SDL_CreateSurfaceFrom(srcWidth, srcHeight, SDL_PIXELFORMAT_RGBA32,
-                                                     pixelData, srcWidth * 4);
+        SDL_Surface *srcSurf = SDL_CreateSurfaceFrom(readWidth, readHeight, SDL_PIXELFORMAT_RGBA32,
+                                                     pixelData, readWidth * 4);
         SDL_Surface *dstSurf = SDL_CreateSurface(dstWidth, dstHeight, SDL_PIXELFORMAT_RGBA32);
 
         if (srcSurf && dstSurf)

@@ -100,12 +100,18 @@ int main(int argc, char **argv)
     // on -- an instruction skipped on Easy is absent from the game's trace entirely.
     const int difficulty = argc > 5 ? atoi(argv[5]) : 0;
 
-    const char *wrapper = "local runner, script, steps, jumps, subs, difficulty, startSub = ...\n"
-                          "local ok, result = pcall(function() "
-                          "return runner:run(script, steps, jumps, subs, difficulty, startSub) "
-                          "end)\n"
-                          "if not ok then error(result, 0) end\n"
-                          "return result\n";
+    // The generator's seed. The game's is set per run, so a comparison has to be told which one it
+    // was; without it the two sides draw different numbers and agree only until the script uses
+    // one.
+    const int seed = argc > 6 ? atoi(argv[6]) : 0;
+
+    const char *wrapper = ("local runner, script, steps, jumps, subs, difficulty, startSub, seed "
+                           "= ...\n"
+                           "local ok, result = pcall(function() "
+                           "return runner:run(script, steps, jumps, subs, difficulty, startSub, "
+                           "seed) end)\n"
+                           "if not ok then error(result, 0) end\n"
+                           "return result\n");
     if (luaL_loadbuffer(L, wrapper, strlen(wrapper), "runner-call") != LUA_OK)
     {
         fprintf(stderr, "wrapper: %s\n", lua_tostring(L, -1));
@@ -119,7 +125,8 @@ int main(int argc, char **argv)
     lua_getglobal(L, "__subs");
     lua_pushinteger(L, difficulty);
     lua_pushinteger(L, atoi(argv[3]));
-    if (lua_pcall(L, 7, 1, 0) != LUA_OK)
+    lua_pushinteger(L, seed);
+    if (lua_pcall(L, 8, 1, 0) != LUA_OK)
     {
         const char *message = lua_tostring(L, -1);
         fprintf(stderr, "run: %s\n", message ? message : "(no message)");

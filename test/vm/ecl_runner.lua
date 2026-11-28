@@ -76,7 +76,9 @@ function EclRunner:only(skip)
     local runner = self
     return setmetatable({}, {
         __index = function(_, name)
-            return function(_, ...)
+            -- Called with a dot, not a colon: `e:only(3).RAND(a, b, c)` has no receiver to pass,
+            -- so the arguments are the instruction's own and the runner is the closure's.
+            return function(...)
                 if runner:runsOn(skip) then
                     return runner[name](runner, ...)
                 end
@@ -85,6 +87,37 @@ function EclRunner:only(skip)
             end
         end,
     })
+end
+
+-- The game's random number generator, reproduced exactly.
+--
+-- It is a small linear generator over a sixteen-bit seed, and its whole state is that seed, so a
+-- script drawing from it can be run again: the same seed gives the same numbers. Copying it is what
+-- lets a random instruction be compared at all -- with a stand-in value the comparison would agree
+-- on the instruction and differ at the first thing the script did with the number.
+--
+-- The arithmetic is written to wrap at sixteen bits, which is what the game's do: the seed is a
+-- u16 and every step is masked.
+local function nextSeed(seed)
+    local step = ((seed ~ 0x9630) - 0x6553) & 0xFFFF
+    return ((((step & 0xC000) >> 14) + step * 4) & 0xFFFF), step
+end
+
+function EclRunner:randomU16()
+    local value
+    self.seed, value = nextSeed(self.seed)
+    self.generationCount = self.generationCount + 1
+    return value
+end
+
+function EclRunner:randomU32()
+    local high = self:randomU16()
+    local low = self:randomU16()
+    return (high << 16) | low
+end
+
+function EclRunner:randomFloat()
+    return self:randomU32() / 4294967296.0
 end
 
 -- Records one instruction. `time` is the clock it ran at, which is what the trace carries.
@@ -340,6 +373,9 @@ end
 -- treats it as such -- what is being checked is that the instruction happens, at the right time,
 -- with the right arguments, not that the same number comes out.
 function EclRunner:RAND_FLOAT_ADD(register, range, add)
+    range = self:derefFloat(range)
+    add = self:derefFloat(add)
+    self:floatTable(register)[register] = self:randomFloat() * range + add
     self:record('RAND_FLOAT_ADD', register, range, add)
 end
 
@@ -498,7 +534,10 @@ end
 -- out; a fixed stand-in keeps the rest of the script's arithmetic comparable, which a random one
 -- would not.
 function EclRunner:RAND_ADD(register, range, add)
-    self:registerTable(register)[register] = add
+    range = self:derefInt(range)
+    add = self:derefInt(add)
+    local value = (range ~= 0 and (self:randomU32() % (range & 0xFFFFFFFF)) or 0) + add
+    self:registerTable(register)[register] = value
     self:record('RAND_ADD', register, range, add)
 end
 
@@ -520,12 +559,16 @@ function EclRunner:ADD(register, left, right)
 end
 
 function EclRunner:RAND(register, range)
-    self:registerTable(register)[register] = 0
+    range = self:derefInt(range)
+    local value = range ~= 0 and (self:randomU32() % (range & 0xFFFFFFFF)) or 0
+    self:registerTable(register)[register] = value
     self:record('RAND', register, range)
 end
 
 function EclRunner:RAND_SIGN_FLOAT(register, value)
-    self:floatTable(register)[register] = value
+    value = self:derefFloat(value)
+    local sign = (self:randomU16() & 1) ~= 0 and 1.0 or -1.0
+    self:floatTable(register)[register] = sign * value
     self:record('RAND_SIGN_FLOAT', register, value)
 end
 
@@ -540,11 +583,12 @@ end
 -- Jumps are the reason this is a loop rather than a straight run: a subroutine that jumps back
 -- would never return, and the runner has to decide how far to let it go. `steps` is in clock
 -- ticks, so a loop that only jumps -- advancing no time -- needs a bound of its own.
-function EclRunner:run(script, steps, maxJumps, allSubs, difficulty, startSub)
+function EclRunner:run(script, steps, maxJumps, allSubs, difficulty, startSub, seed)
     maxJumps = maxJumps or 10000
     self.finished = false
     self.clock = 0
     self.startSub = startSub or 0
+    self.initialSeed = seed or 0
     self.intRegisters = {}
     self.floatRegisters = {}
     self.localInts = {}
@@ -553,6 +597,11 @@ function EclRunner:run(script, steps, maxJumps, allSubs, difficulty, startSub)
     self.subs = allSubs or {}
     self.callDepth = 0
     self.currentSub = self.startSub or 0
+    -- The generator's state: a seed and a count of how many numbers have been drawn from it. The
+    -- count is not used by the arithmetic, only reported, so that a sequence that diverged can be
+    -- told apart from one that never drew at all.
+    self.seed = self.initialSeed or 0
+    self.generationCount = 0
     -- The same encoding the game uses: a bit per difficulty, Easy being bit 0.
     self.difficultyMask = 1 << (difficulty or 0)
 

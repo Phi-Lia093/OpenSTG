@@ -115,7 +115,7 @@ def read_sub(data: bytes, index: int) -> list[dict]:
         count = (size - 12) // 4
         words = list(struct.unpack_from(f'<{count}I', data, pos + 12)) if count else []
         instructions.append({'offset': pos - start, 'time': time, 'opcode': opcode,
-                             'size': size, 'mask': mask, 'args': words})
+                             'size': size, 'mask': mask, 'skip': skip, 'args': words})
         pos += size
         if opcode == END:
             break
@@ -144,7 +144,12 @@ def argument_text(ins: dict, index: int, names: dict[int, str]) -> str:
         is_float = (opcode in FLOAT_ARG_COUNT and index >= FLOAT_FROM.get(opcode, 99))
 
     if ins['mask'] & (1 << index):
-        return f'{as_int(word)}'  # a register number, named plainly
+        # A register reference. The first argument of the instructions that write is the register
+        # being written -- a destination, named plainly. Every other argument that carries the bit
+        # is a register being read, and has to be dereferenced, so it is marked as such.
+        if index == 0:
+            return str(as_int(word))
+        return f'{{r = {as_int(word)}}}'
     if is_float:
         return as_float(word)
     return str(as_int(word))
@@ -294,9 +299,13 @@ class Converter:
 
         lines = [f'      -- condition +{ins["offset"]}: jumps to +{target} when {left} {compare} '
                  f'{right}, so this block runs otherwise']
-        lines.append(f'      if e:compare({left}, "{test}", {right}) then')
-        lines.append(f'        e:at({clock})' if body else '')
-        previous_time = clock
+        opcode_name = self.names.get(ins['opcode'], f'OP{ins["opcode"]}')
+        lines.append(f'      if e:compare({left}, "{test}", {right}, "{opcode_name}") then')
+
+        # The block runs when the jump does not, so it starts at the time of its own first
+        # instruction -- not at the clock the jump would have set. The jump's clock only takes
+        # effect on the path that skips this block, and that path is described after it.
+        previous_time = None
         for item in body:
             if item['opcode'] in (JUMP, DEC_JUMP) and item['offset'] in self.loops:
                 # A loop inside a branch is written by the same code as one outside.
@@ -306,11 +315,24 @@ class Converter:
                 previous_time = item['time']
             lines.append('  ' + self.emit_instruction(item))
         lines.append('      end')
+
+        # After the block, the clock is the jump's, for the path that skipped it.
+        lines.append(f'      e:at({clock})')
         return [line for line in lines if line]
 
     def emit_instruction(self, ins: dict) -> str:
         name = self.names.get(ins['opcode'], f'OP{ins["opcode"]}')
         args = [argument_text(ins, i, self.names) for i in range(len(ins['args']))]
+        # A line that exists on some difficulties only.
+        #
+        # The game records every instruction it reaches, including the ones it then skips for the
+        # difficulty -- the trace line is written before the test. So the instruction is reported
+        # either way; the difficulty decides only whether it takes effect, which is what the
+        # runner's `only` wrapper does.
+        skip = ins.get('skip', 255)
+        if skip != 255:
+            arguments = ', '.join(args)
+            return f'      e:only({skip})' + f'.{name}({arguments})'
         return f'      e:{name}({", ".join(args)})'
 
     def emit_loop(self, jump: dict, start_index: int, end_index: int) -> list[str]:

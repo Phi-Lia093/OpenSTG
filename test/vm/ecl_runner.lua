@@ -38,6 +38,55 @@ function EclRunner.new()
     }, EclRunner)
 end
 
+-- Reads an argument that may name a register.
+--
+-- The converter writes `{r = N}` for an argument that is a register rather than a value, the same
+-- way the animation scripts do. The register's number is what gets recorded -- that is what the
+-- file holds and what the game's trace shows -- but what an instruction acts on is the register's
+-- contents, so the two are separated here.
+function EclRunner:derefInt(value)
+    if type(value) == 'table' then
+        return self:intRegister(value.r)
+    end
+    return value
+end
+
+function EclRunner:derefFloat(value)
+    if type(value) == 'table' then
+        return self:floatRegister(value.r)
+    end
+    return value
+end
+
+-- Whether an instruction runs on this difficulty.
+--
+-- Every instruction carries a mask of the difficulties it belongs to, and the game skips it when the
+-- mask shares no bit with the difficulty being played: 255 is everywhere, 1 is Easy only. The game
+-- still reports a skipped instruction -- its trace line is written before the test -- so the runner
+-- reports it too, and only the effect is conditional.
+function EclRunner:runsOn(skip)
+    return skip == nil or (skip & self.difficultyMask) ~= 0
+end
+
+-- Calls an instruction under a difficulty, reporting it either way.
+--
+-- `e:only(4).ADD(a, b, c)` is `ADD` that only takes effect on Hard. The proxy reports what it was
+-- given before deciding, which is the order the game does it in.
+function EclRunner:only(skip)
+    local runner = self
+    return setmetatable({}, {
+        __index = function(_, name)
+            return function(_, ...)
+                if runner:runsOn(skip) then
+                    return runner[name](runner, ...)
+                end
+                -- Skipped: the instruction is still part of the trace.
+                runner:record(name, ...)
+            end
+        end,
+    })
+end
+
 -- Records one instruction. `time` is the clock it ran at, which is what the trace carries.
 function EclRunner:record(name, ...)
     local parts = {}
@@ -51,6 +100,10 @@ function EclRunner:record(name, ...)
             else
                 parts[#parts + 1] = string.format('%.9g', value)
             end
+        elseif type(value) == 'table' then
+            -- A register reference records the register's number: that is what the file holds and
+            -- what the game's trace shows, not the value the register happened to have.
+            parts[#parts + 1] = string.format('%d', value.r or 0)
         else
             parts[#parts + 1] = tostring(value)
         end
@@ -59,11 +112,51 @@ function EclRunner:record(name, ...)
                                             table.concat(parts, ','))
 end
 
+-- Registers, by the category their number puts them in.
+--
+-- The numbers are not arbitrary: ECL_VAR_LOCAL_INT1_1 is 10000 and the read-only facts about the
+-- game start at 10016, so a script's variables are named by a number whose range says what kind of
+-- variable it is. Three kinds matter to the runner:
+--
+--   10000..10015  local to the subroutine that names them; a call gets its own
+--   10016..10028  not variables at all: the difficulty, the player's position, the clock
+--   10029..10036  shared by every subroutine of one enemy -- a caller's value is the callee's
+--   10037..       shared by the whole run
+--
+-- Keeping them in one table made a value written in one category visible from another, which is
+-- what a subroutine's counter appeared to be: set in the caller, read as zero in the callee.
+local LOCAL_FIRST, LOCAL_LAST = 10000, 10015
+local SHARED_FIRST = 10029
+
+function EclRunner:registerTable(id)
+    if id >= LOCAL_FIRST and id <= LOCAL_LAST then
+        -- Local to this call, so it lives on the frame rather than on the runner.
+        if not self.localInts then
+            self.localInts = {}
+            self.localFloats = {}
+        end
+        return self.localInts
+    end
+    return self.intRegisters
+end
+
+function EclRunner:floatTable(id)
+    if id >= LOCAL_FIRST and id <= LOCAL_LAST then
+        if not self.localFloats then
+            self.localInts = {}
+            self.localFloats = {}
+        end
+        return self.localFloats
+    end
+    return self.floatRegisters
+end
+
 function EclRunner:intRegister(id)
-    local value = self.intRegisters[id]
+    local table_ = self:registerTable(id)
+    local value = table_[id]
     if value == nil then
         value = 0
-        self.intRegisters[id] = value
+        table_[id] = value
     end
     return value
 end
@@ -75,7 +168,7 @@ end
 -- They do not record: they are the loop's bookkeeping, and the instruction that would have
 -- recorded them is the jump, which the loop replaced.
 function EclRunner:setIntRegister(id, value)
-    self.intRegisters[id] = value
+    self:registerTable(id)[id] = value
 end
 
 function EclRunner:floatRegister(id)
@@ -136,12 +229,12 @@ function EclRunner:SPAWN_PARTICLES(kind, count, color)
 end
 
 function EclRunner:SET_INT(register, value)
-    self.intRegisters[register] = value
+    self:registerTable(register)[register] = self:derefInt(value)
     self:record('SET_INT', register, value)
 end
 
 function EclRunner:SET_FLOAT(register, value)
-    self.floatRegisters[register] = value
+    self:floatTable(register)[register] = self:derefFloat(value)
     self:record('SET_FLOAT', register, value)
 end
 
@@ -152,7 +245,7 @@ end
 -- every other pass.
 function EclRunner:DEC_JUMP(clock, target, register)
     local value = self:intRegister(register) - 1
-    self.intRegisters[register] = value
+    self:registerTable(register)[register] = value
     self:record('DEC_JUMP', clock, target, value)
     if value > 0 then
         self.clock = clock
@@ -170,8 +263,10 @@ function EclRunner:JUMP(clock, target)
 end
 
 function EclRunner:SUB_FLOAT(register, left, right)
+    left = self:derefFloat(left)
+    right = self:derefFloat(right)
     local result = left - right
-    self.floatRegisters[register] = result
+    self:floatTable(register)[register] = result
     self:record('SUB_FLOAT', register, left, right)
 end
 
@@ -181,8 +276,10 @@ function EclRunner:SPAWN_MOVING_PARTICLES(kind, count, color, x, y, z)
 end
 
 function EclRunner:ADD_FLOAT(register, left, right)
+    left = self:derefFloat(left)
+    right = self:derefFloat(right)
     local result = left + right
-    self.floatRegisters[register] = result
+    self:floatTable(register)[register] = result
     self:record('ADD_FLOAT', register, left, right)
 end
 
@@ -267,7 +364,12 @@ function EclRunner:SUB_CALL(subId)
     end
     self:record('SUB_CALL', subId)
     self.callDepth = self.callDepth + 1
+    -- A call gets its own locals. They are the caller's frame's to keep, so the outer table is put
+    -- aside and restored when the call returns -- which is what the binary's context stack does.
+    local savedInts, savedFloats = self.localInts, self.localFloats
+    self.localInts, self.localFloats = {}, {}
     callee(self)
+    self.localInts, self.localFloats = savedInts, savedFloats
     self.callDepth = self.callDepth - 1
 end
 
@@ -284,7 +386,14 @@ end
 -- The comparison itself is not recorded. The jump it replaces is, by the block it guarded never
 -- having run; recording it as well would put a line in the trace that the game's own trace has only
 -- when the jump is taken.
-function EclRunner:compare(left, test, right)
+function EclRunner:compare(left, test, right, opcodeName)
+    -- The comparison is recorded, because in the binary it is an instruction like any other: the
+    -- trace has a line for it whether or not it jumps, and the block it skipped simply does not
+    -- appear. Recording it only when it jumps would lose a line per pass.
+    if opcodeName then
+        self:record(opcodeName, left, right)
+    end
+
     if test == '==' then
         return left == right
     elseif test == '~=' then
@@ -302,34 +411,52 @@ function EclRunner:compare(left, test, right)
 end
 
 function EclRunner:SUB(register, left, right)
+    left = self:derefInt(left)
+    right = self:derefInt(right)
     local result = left - right
-    self.intRegisters[register] = result
+    self:registerTable(register)[register] = result
     self:record('SUB', register, left, right)
 end
 
+function EclRunner:MUL(register, left, right)
+    left = self:derefInt(left)
+    right = self:derefInt(right)
+    local result = left * right
+    self:registerTable(register)[register] = result
+    self:record('MUL', register, left, right)
+end
+
 function EclRunner:DIV(register, left, right)
+    left = self:derefInt(left)
+    right = self:derefInt(right)
     -- The game divides ints, where a zero divisor is undefined behaviour. Answering zero keeps the
     -- run going and makes the difference visible in the log rather than crashing the comparison.
     local result = right == 0 and 0 or math.floor(left / right)
-    self.intRegisters[register] = result
+    self:registerTable(register)[register] = result
     self:record('DIV', register, left, right)
 end
 
 function EclRunner:MOD(register, left, right)
+    left = self:derefInt(left)
+    right = self:derefInt(right)
     local result = right == 0 and 0 or (left % right)
-    self.intRegisters[register] = result
+    self:registerTable(register)[register] = result
     self:record('MOD', register, left, right)
 end
 
 function EclRunner:MUL_FLOAT(register, left, right)
+    left = self:derefFloat(left)
+    right = self:derefFloat(right)
     local result = left * right
-    self.floatRegisters[register] = result
+    self:floatTable(register)[register] = result
     self:record('MUL_FLOAT', register, left, right)
 end
 
 function EclRunner:DIV_FLOAT(register, left, right)
+    left = self:derefFloat(left)
+    right = self:derefFloat(right)
     local result = right == 0.0 and 0.0 or (left / right)
-    self.floatRegisters[register] = result
+    self:floatTable(register)[register] = result
     self:record('DIV_FLOAT', register, left, right)
 end
 
@@ -342,7 +469,7 @@ function EclRunner:NORMALIZE_ANGLE(register)
     local value = self:floatRegister(register)
     local twoPi = 2 * math.pi
     local result = value - twoPi * math.floor((value + math.pi) / twoPi)
-    self.floatRegisters[register] = result
+    self:floatTable(register)[register] = result
     self:record('NORMALIZE_ANGLE', register)
 end
 
@@ -353,7 +480,7 @@ end
 -- out; a fixed stand-in keeps the rest of the script's arithmetic comparable, which a random one
 -- would not.
 function EclRunner:RAND_ADD(register, range, add)
-    self.intRegisters[register] = add
+    self:registerTable(register)[register] = add
     self:record('RAND_ADD', register, range, add)
 end
 
@@ -367,18 +494,20 @@ end
 
 
 function EclRunner:ADD(register, left, right)
+    left = self:derefInt(left)
+    right = self:derefInt(right)
     local result = left + right
-    self.intRegisters[register] = result
+    self:registerTable(register)[register] = result
     self:record('ADD', register, left, right)
 end
 
 function EclRunner:RAND(register, range)
-    self.intRegisters[register] = 0
+    self:registerTable(register)[register] = 0
     self:record('RAND', register, range)
 end
 
 function EclRunner:RAND_SIGN_FLOAT(register, value)
-    self.floatRegisters[register] = value
+    self:floatTable(register)[register] = value
     self:record('RAND_SIGN_FLOAT', register, value)
 end
 
@@ -393,15 +522,19 @@ end
 -- Jumps are the reason this is a loop rather than a straight run: a subroutine that jumps back
 -- would never return, and the runner has to decide how far to let it go. `steps` is in clock
 -- ticks, so a loop that only jumps -- advancing no time -- needs a bound of its own.
-function EclRunner:run(script, steps, maxJumps, allSubs)
+function EclRunner:run(script, steps, maxJumps, allSubs, difficulty)
     maxJumps = maxJumps or 10000
     self.finished = false
     self.clock = 0
     self.intRegisters = {}
     self.floatRegisters = {}
+    self.localInts = {}
+    self.localFloats = {}
     self.log = {}
     self.subs = allSubs or {}
     self.callDepth = 0
+    -- The same encoding the game uses: a bit per difficulty, Easy being bit 0.
+    self.difficultyMask = 1 << (difficulty or 0)
 
     local routine = coroutine.create(script)
     local jumps = 0

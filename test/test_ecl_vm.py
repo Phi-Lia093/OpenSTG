@@ -95,9 +95,14 @@ int main(int argc, char **argv)
     // the same context as one made from Lua: the coroutine machinery behaves differently under it
     // and a wait reports as a yield from nowhere. Wrapping the call in Lua's pcall puts it in the
     // context the runner expects, which is also the context it runs in inside the game.
-    const char *wrapper = "local runner, script, steps, jumps, subs = ...\n"
+    // The difficulty, as the game numbers it: Easy 0 through Lunatic 3. It decides which
+    // instructions a script contains at all, so a run has to be compared on the one it was played
+    // on -- an instruction skipped on Easy is absent from the game's trace entirely.
+    const int difficulty = argc > 5 ? atoi(argv[5]) : 0;
+
+    const char *wrapper = "local runner, script, steps, jumps, subs, difficulty = ...\n"
                           "local ok, result = pcall(function() "
-                          "return runner:run(script, steps, jumps, subs) end)\n"
+                          "return runner:run(script, steps, jumps, subs, difficulty) end)\n"
                           "if not ok then error(result, 0) end\n"
                           "return result\n";
     if (luaL_loadbuffer(L, wrapper, strlen(wrapper), "runner-call") != LUA_OK)
@@ -111,7 +116,8 @@ int main(int argc, char **argv)
     lua_pushinteger(L, steps);
     lua_pushinteger(L, 10000);
     lua_getglobal(L, "__subs");
-    if (lua_pcall(L, 5, 1, 0) != LUA_OK)
+    lua_pushinteger(L, difficulty);
+    if (lua_pcall(L, 6, 1, 0) != LUA_OK)
     {
         const char *message = lua_tostring(L, -1);
         fprintf(stderr, "run: %s\n", message ? message : "(no message)");
@@ -201,30 +207,71 @@ def build() -> Path:
     return exe
 
 
+def names_of() -> dict[int, str]:
+    """Opcode number to name, read the way the compiler reads the enum.
+
+    The enum mixes implicit and explicit numbering; counting entries in order gets every number
+    after an explicit one wrong, so the values have to be honoured.
+    """
+    header = (ROOT / 'src/script/EclManager.hpp').read_text(encoding='utf-8')
+    block = header[header.find('enum EclOpcode'):]
+    block = block[:block.find('};')]
+    names = {}
+    value = 0
+    for match in re.finditer(r'^\s*(ECL_\w+)\s*(?:=\s*(-?\d+))?\s*,', block, re.M):
+        if match.group(2) is not None:
+            value = int(match.group(2))
+        names[value] = match.group(1)[4:]
+        value += 1
+    return names
+
+
 def load_trace(path: Path, enemy: str, sub: int) -> list[tuple[int, int, int]]:
     """One enemy's first execution of a subroutine, as (offset, opcode, time).
 
-    An enemy's address is reused after it dies, so the trace of everything from that address is
-    several lives laid end to end. A life begins with the instruction pointer at the subroutine's
-    entry and the clock at zero; the next one begins the same way.
+    An address is reused: an enemy dies, another one takes its slot, and the trace of everything
+    from that address runs several lives and several subroutines together. What belongs to one
+    execution is the instructions recorded while the runner was in that subroutine -- so the `run`
+    lines, which say which subroutine is being run, are what decide which instructions count.
 
-    The clock is deliberately not used to find the boundary: a script's own loops reset it, and a
-    loop going back to clock zero looks the same as a life starting. The instruction pointer does
-    not have that problem -- a loop goes back to an instruction after the entry, never to the entry
-    itself.
+    A life begins with the instruction pointer at the subroutine's entry and the clock at zero, and
+    the next one begins the same way. The clock is not used to find that boundary: a script's own
+    loops reset it, and a loop going back to zero looks the same as a life starting. The pointer
+    does not have that problem -- a loop goes back to an instruction after the entry.
     """
     sequence = []
     entered = False
+    root_depth = None
+    recording = False
     for line in path.read_text(encoding='utf-8', errors='replace').splitlines():
-        run = re.match(r'run enemy=(\S+) sub=(\d+) depth=\d+ t=(\d+)', line)
-        if run and run.group(1) == enemy:
-            # The pointer the runner is at, which is where the entry is seen the second time.
+        run = re.match(r'run enemy=(\S+) sub=(\d+) depth=(\d+) t=(\d+)', line)
+        if run:
+            if run.group(1) != enemy:
+                recording = False
+                continue
+            depth = int(run.group(3))
+            current = int(run.group(2))
+            if root_depth is None:
+                if current != sub:
+                    recording = False
+                    continue
+                root_depth = depth
+            # A call to a different subroutine at the same depth is a different execution: the
+            # address was reused, or the enemy moved on to its next script. A call at a deeper
+            # depth is a callee; its instructions are recorded against the callee's offsets and are
+            # a sequence of their own, so they are not part of this one.
+            if depth != root_depth or current != sub:
+                recording = False
+                if entered and depth == root_depth:
+                    break
+                continue
+            recording = True
             tick = re.search(r'instr=\+(\d+)', line)
-            if tick and entered and int(tick.group(1)) == 0 and int(run.group(3)) == 0:
+            if entered and tick and int(tick.group(1)) == 0 and int(run.group(4)) == 0:
                 break
             continue
         match = re.match(r'\s+instr enemy=(\S+) \+(\d+) id=(-?\d+) time=(\d+)', line)
-        if not match or match.group(1) != enemy:
+        if not match or match.group(1) != enemy or not recording:
             continue
         entered = True
         sequence.append((int(match.group(2)), int(match.group(3)), int(match.group(4))))

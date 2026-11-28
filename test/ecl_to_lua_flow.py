@@ -359,6 +359,12 @@ class Converter:
             lines.append(f'        e:tick()')
 
         # The body, minus the instructions that belong to the loop's own bookkeeping.
+        #
+        # Every pass starts at the clock the jump sets, so the wait is written at the top of the
+        # body even when the first instruction is already at that clock: by the second pass the
+        # clock has moved on, and a body that only waited when its first instruction's time
+        # differed from the loop's would carry on from the last time it reached instead.
+        lines.append(f'        e:setClock({clock})')
         body_time = clock
         for item in body:
             if item['opcode'] in (JUMP, DEC_JUMP):
@@ -371,7 +377,8 @@ class Converter:
         # The jump itself still happens, once per pass, and is still an instruction the game runs
         # and the trace records. A loop written by hand would not need this; a conversion that is
         # compared instruction for instruction does.
-        lines.append(f'        e:jumped({jump["time"]}, {clock})')
+        jump_name = self.names.get(jump['opcode'], 'JUMP')
+        lines.append(f'        e:jumped("{jump_name}", {jump["time"]}, {clock})')
         lines.append(f'      end')
         return lines
 

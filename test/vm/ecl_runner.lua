@@ -108,7 +108,12 @@ function EclRunner:record(name, ...)
             parts[#parts + 1] = tostring(value)
         end
     end
-    self.log[#self.log + 1] = string.format('t=%d %s(%s)', self.clock, name,
+    -- The subroutine is part of the record. An instruction's offset is measured from the start of
+    -- its own subroutine, and a call begins again at zero, so a trace that named only the
+    -- instruction could not tell a callee's first instruction from the entry instruction of the
+    -- whole script.
+    self.log[#self.log + 1] = string.format('s=%d depth=%d t=%d %s(%s)', self.currentSub or 0,
+                                            self.callDepth, self.clock, name,
                                             table.concat(parts, ','))
 end
 
@@ -188,6 +193,16 @@ function EclRunner:at(t)
     while self.clock < t do
         coroutine.yield()
     end
+end
+
+-- Puts the clock back to where a jump sets it.
+--
+-- A loop in ECL does not wait for the clock to come round again: the jump sets it outright, which
+-- can be earlier than where the body just came from. `at` only ever waits forward, so the loop's
+-- own clock has to be assigned rather than waited for, or the second pass would carry on from the
+-- last time the first pass reached.
+function EclRunner:setClock(t)
+    self.clock = t
 end
 
 -- The instructions. Each records itself and does what the game's implementation does to the
@@ -296,12 +311,12 @@ end
 -- In the binary the jump is an instruction like any other: it decrements its counter, sets the
 -- clock, moves the cursor and is recorded. A loop in Lua has no such instruction, so the object is
 -- named here to keep it visible -- the trace of the game has one line per pass and so must this.
-function EclRunner:jumped(time, clock)
+function EclRunner:jumped(name, time, clock)
     -- Recorded at the instruction's own time, not the clock's, for the same reason the game does:
     -- the clock is set by the jump and the record is of the jump, which happened at its own time.
     local saved = self.clock
     self.clock = time
-    self:record('DEC_JUMP', clock)
+    self:record(name, clock)
     self.clock = saved
 end
 
@@ -364,12 +379,15 @@ function EclRunner:SUB_CALL(subId)
     end
     self:record('SUB_CALL', subId)
     self.callDepth = self.callDepth + 1
-    -- A call gets its own locals. They are the caller's frame's to keep, so the outer table is put
-    -- aside and restored when the call returns -- which is what the binary's context stack does.
+    -- A call gets its own locals, and its own identity: what follows runs as the callee, with its
+    -- offsets measured from the callee's start.
     local savedInts, savedFloats = self.localInts, self.localFloats
+    local savedSub = self.currentSub
     self.localInts, self.localFloats = {}, {}
+    self.currentSub = subId
     callee(self)
     self.localInts, self.localFloats = savedInts, savedFloats
+    self.currentSub = savedSub
     self.callDepth = self.callDepth - 1
 end
 
@@ -522,10 +540,11 @@ end
 -- Jumps are the reason this is a loop rather than a straight run: a subroutine that jumps back
 -- would never return, and the runner has to decide how far to let it go. `steps` is in clock
 -- ticks, so a loop that only jumps -- advancing no time -- needs a bound of its own.
-function EclRunner:run(script, steps, maxJumps, allSubs, difficulty)
+function EclRunner:run(script, steps, maxJumps, allSubs, difficulty, startSub)
     maxJumps = maxJumps or 10000
     self.finished = false
     self.clock = 0
+    self.startSub = startSub or 0
     self.intRegisters = {}
     self.floatRegisters = {}
     self.localInts = {}
@@ -533,6 +552,7 @@ function EclRunner:run(script, steps, maxJumps, allSubs, difficulty)
     self.log = {}
     self.subs = allSubs or {}
     self.callDepth = 0
+    self.currentSub = self.startSub or 0
     -- The same encoding the game uses: a bit per difficulty, Easy being bit 0.
     self.difficultyMask = 1 << (difficulty or 0)
 

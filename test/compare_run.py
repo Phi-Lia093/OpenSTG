@@ -1,12 +1,15 @@
-"""Compare a run of a stage against the Lua conversion of it, call tree and all.
+"""Compare one execution of a stage against the Lua conversion, calls and all.
 
-A subroutine call changes which subroutine is running, and the trace says so on every line. Comparing
-the caller alone leaves a hole where the callee was; comparing everything at one address mixes
-lives together. So the sequence is keyed by the subroutine as well as the offset: `(5, +40)` is
-instruction +40 of subroutine 5, whoever called it.
+A subroutine's offsets are measured from its own start, and a call begins again at zero, so a
+sequence has to say which subroutine each instruction belongs to. Both sides do: the game's trace
+carries the subroutine it is running, and the Lua report carries the one it is in.
 
-    python test/compare_run.py --trace build/run/ecltrace.txt --stage test/stage1_generated.lua \\
-        --difficulty 1 --sub 20
+The whole call tree is compared, not one subroutine at a time. That matters because a subroutine
+entered by a call reads registers the caller put there -- a counter a wave sets before calling the
+subroutine that counts it down -- and a comparison that starts the callee alone sees them as zero and
+finds a difference that is not there.
+
+    python test/compare_run.py --difficulty 1 --sub 1
 """
 
 from __future__ import annotations
@@ -27,55 +30,57 @@ RUNNER = ROOT / 'test/vm/ecl_runner.lua'
 
 RUN_LINE = re.compile(r'run enemy=(\S+) sub=(\d+) depth=(\d+) t=(\d+)')
 INSTR_LINE = re.compile(r'\s+instr enemy=(\S+) \+(\d+) id=(-?\d+) time=(\d+)')
+LUA_LINE = re.compile(r's=(-?\d+) depth=(\d+) t=(\d+) (\w+)')
 
 
-def trace_runs(trace: Path) -> dict[tuple[str, int], list]:
-    """Every execution in the trace, keyed by (enemy, subroutine), as a sequence of instructions.
+def trace_sequence(trace: Path, enemy: str, root_sub: int) -> list[tuple[int, int, int, str]]:
+    """One execution of `root_sub` by `enemy`, calls included, as (sub, offset, time, name).
 
-    Each is `(sub, offset, opcode, time)`. The subroutine is part of the key because an
-    instruction's offset is measured from its own subroutine: the same offset means different
-    things in different subroutines, and a call's callee starts again at zero.
+    Recording stops when the top-level subroutine is entered again: that is the next life, or the
+    address has been reused.
     """
-    runs: dict[tuple[str, int], list] = {}
+    names = names_of()
+    sequence = []
     current = None
+    entered = False
     with trace.open(encoding='utf-8', errors='replace') as handle:
         for line in handle:
             run = RUN_LINE.match(line)
             if run:
-                current = (run.group(1), int(run.group(2)), int(run.group(3)))
-                key = (current[0], current[1])
-                runs.setdefault(key, [])
+                if run.group(1) != enemy:
+                    current = None
+                    continue
+                sub, depth, clock = int(run.group(2)), int(run.group(3)), int(run.group(4))
+                if depth == 0 and sub != root_sub:
+                    if entered:
+                        break
+                    current = None
+                    continue
+                if depth == 0 and sub == root_sub:
+                    tick = re.search(r'instr=\+(\d+)', line)
+                    if entered and clock == 0 and tick and int(tick.group(1)) == 0:
+                        break
+                    entered = True
+                current = (sub, clock)
                 continue
             instr = INSTR_LINE.match(line)
-            if instr and current and instr.group(1) == current[0]:
-                key = (current[0], current[1])
-                runs.setdefault(key, []).append(
-                    (current[1], int(instr.group(2)), int(instr.group(3)), int(instr.group(4))))
-            elif instr:
-                current = None
-    return runs
+            if not instr or not current:
+                continue
+            sequence.append((current[0], int(instr.group(2)), int(instr.group(4)),
+                             names.get(int(instr.group(3)), str(instr.group(3)))))
+    return sequence
 
 
-def first_life(sequence: list) -> list:
-    """One execution, up to where it begins again."""
-    out = []
-    for entry in sequence:
-        if out and entry[1] == 0 and entry[3] == 0 and len(out) > 1:
-            break
-        out.append(entry)
-    return out
-
-
-def lua_run(stage: Path, sub: int, steps: int, difficulty: int) -> list[tuple[int, int, int]] | None:
+def lua_sequence(stage: Path, sub: int, steps: int, difficulty: int) -> list | None:
     result = subprocess.run([str(DRIVER), str(RUNNER), str(stage), str(sub), str(steps),
-                             str(difficulty)], capture_output=True, text=True, timeout=180)
+                             str(difficulty)], capture_output=True, text=True, timeout=300)
     if result.returncode != 0:
         return None
     out = []
     for line in result.stdout.splitlines():
-        match = re.match(r't=(\d+) (\w+)', line)
+        match = LUA_LINE.match(line.strip())
         if match:
-            out.append((match.group(2), int(match.group(1))))
+            out.append((int(match.group(1)), int(match.group(3)), match.group(4)))
     return out
 
 
@@ -84,63 +89,67 @@ def main() -> int:
     parser.add_argument('--trace', default=str(ROOT / 'build/run/ecltrace.txt'))
     parser.add_argument('--stage', default=str(ROOT / 'test/stage1_generated.lua'))
     parser.add_argument('--difficulty', type=int, default=1, help='Easy 0 .. Lunatic 3')
-    parser.add_argument('--steps', type=int, default=3000)
-    parser.add_argument('--sub', type=int, default=None)
-    parser.add_argument('--show', type=int, default=0, help='print this many lines of each')
+    parser.add_argument('--steps', type=int, default=4000)
+    parser.add_argument('--sub', type=int, default=1)
+    parser.add_argument('--show', type=int, default=0)
     args = parser.parse_args()
 
-    names = names_of()
-    runs = trace_runs(Path(args.trace))
+    trace = Path(args.trace)
     stage = Path(args.stage)
 
-    targets = [args.sub] if args.sub is not None else sorted({key[1] for key in runs})
-    print(f'comparing {len(targets)} subroutines at difficulty {args.difficulty}\n')
+    # The enemy that ran the subroutine most is the one the trace says most about.
+    counts: dict[str, int] = {}
+    for line in trace.read_text(encoding='utf-8', errors='replace').splitlines():
+        run = RUN_LINE.match(line)
+        if run and int(run.group(2)) == args.sub:
+            counts[run.group(1)] = counts.get(run.group(1), 0) + 1
+    if not counts:
+        print(f'no enemy ran sub {args.sub}')
+        return 1
+    enemy = max(counts, key=counts.get)
 
-    agreed = []
-    differed = []
-    unrunnable = []
+    traced = trace_sequence(trace, enemy, args.sub)
+    lua = lua_sequence(stage, args.sub, args.steps, args.difficulty)
+    if lua is None:
+        print('the Lua runner failed to run it')
+        return 1
 
-    for sub in targets:
-        candidates = [(enemy, seq) for (enemy, key_sub), seq in runs.items() if key_sub == sub]
-        if not candidates:
-            continue
-        # The execution that ran furthest is the one that shows most of the subroutine.
-        enemy, raw = max(candidates, key=lambda item: len(item[1]))
-        sequence = first_life(raw)
+    print(f'sub {args.sub}, enemy {enemy}, difficulty {args.difficulty}')
+    print(f'trace: {len(traced)} instructions, lua: {len(lua)} instructions')
 
-        lua = lua_run(stage, sub, args.steps, args.difficulty)
-        if lua is None:
-            unrunnable.append(sub)
-            continue
-
-        traced = [(names.get(opcode, str(opcode)), time) for _, _, opcode, time in sequence]
-        common = min(len(traced), len(lua))
-        difference = None
-        for index in range(common):
-            if traced[index] != lua[index]:
-                difference = (index, traced[index], lua[index])
+    # The trace carries (sub, offset, time); the Lua carries (sub, time) with the name. Compare by
+    # position, which the two must agree on if the sequence is the same.
+    pairs = min(len(traced), len(lua))
+    differences = []
+    for index in range(pairs):
+        _, _, trace_time, trace_name = traced[index]
+        lua_sub, lua_time, lua_name = lua[index]
+        if trace_name != lua_name or trace_time != lua_time or traced[index][0] != lua_sub:
+            differences.append((index, traced[index][:1] + (trace_time, trace_name),
+                                (lua_sub, lua_time, lua_name)))
+            if len(differences) >= 10:
                 break
 
-        if difference is None and len(lua) >= len(traced):
-            agreed.append(sub)
-        else:
-            differed.append((sub, len(traced), len(lua), difference))
+    if args.show:
+        print('\ntrace:')
+        for item in traced[:args.show]:
+            print('  ', item)
+        print('\nlua:')
+        for item in lua[:args.show]:
+            print('  ', item)
 
-        if args.show and sub == args.sub:
-            print(f'trace ({len(traced)} lines):')
-            for item in traced[:args.show]:
-                print('  ', item)
-            print(f'lua ({len(lua)} lines):')
-            for item in lua[:args.show]:
-                print('  ', item)
+    if differences:
+        print(f'\n{len(differences)} differences in the first {pairs}:')
+        for index, want, got in differences:
+            print(f'  [{index}] trace {want}  lua {got}')
+        return 1
 
-    print(f'agreed:   {len(agreed)}  {agreed}')
-    print(f'differed: {len(differed)}')
-    for sub, tn, ln, diff in differed:
-        print(f'  sub {sub:3}  trace {tn:6} lua {ln:6}  {diff}')
-    if unrunnable:
-        print(f'could not run: {unrunnable}')
-    return 0 if not differed and not unrunnable else 1
+    if len(lua) < len(traced):
+        print(f'\nthe Lua stopped early: {len(lua)} of {len(traced)}')
+        return 1
+
+    print(f'\nPASS: {pairs} instructions agree, including the subroutines they called')
+    return 0
 
 
 if __name__ == '__main__':

@@ -16,6 +16,7 @@
 #include "data/FileSystem.hpp"
 #include "core/GameErrorContext.hpp"
 #include "core/Log.hpp"
+#include "core/Debug.hpp"
 #include "game/GameManager.hpp"
 #include "core/GameWindow.hpp"
 #include "ui/MainMenu.hpp"
@@ -198,6 +199,19 @@ u32 Supervisor::OnUpdate(Supervisor *arg)
             case SUPERVISOR_STATE_EXIT_ERROR:
                 return CHAIN_CALLBACK_RESULT_EXIT_GAME_ERROR;
             case SUPERVISOR_STATE_RESULTSCREEN:
+                // A debug run ends here rather than showing the result screen.
+                //
+                // The screen leads on to the next stage, and a run left to itself replays the
+                // stage it just finished until it is closed by hand -- which for a recording run
+                // means the trace never stops growing and the stage that finishes is recorded
+                // dozens of times over. Exiting at the point the stage is done makes a recorded
+                // run end by itself.
+                if (Debug::StopAfterStage())
+                {
+                    Log::Info("debug: stage finished, exiting\n");
+                    Log::Flush();
+                    return CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS;
+                }
                 if (ResultScreen::RegisterChain(0) != ZUN_SUCCESS)
                 {
                     return CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS;

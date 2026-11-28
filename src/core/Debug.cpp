@@ -11,6 +11,7 @@ namespace
 bool g_god = false;
 i32 g_startStage = 0;
 f32 g_speed = 0.0f;
+bool g_stopAfterStage = false;
 bool g_read = false;
 } // namespace
 
@@ -44,6 +45,9 @@ void ReadEnvironment()
             g_speed = asked;
         }
     }
+
+    const char *stop = SDL_getenv("TH07_DEBUG_QUIT_AT_END");
+    g_stopAfterStage = stop != nullptr && stop[0] == '1';
 }
 
 bool GodMode()
@@ -59,5 +63,10 @@ i32 StartStage()
 f32 SpeedMultiplier()
 {
     return g_speed;
+}
+
+bool StopAfterStage()
+{
+    return g_stopAfterStage;
 }
 } // namespace Debug

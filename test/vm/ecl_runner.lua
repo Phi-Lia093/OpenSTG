@@ -603,6 +603,33 @@ function EclRunner:GET_EXIT_ANGLE(register, enemyX)
     self:record('GET_EXIT_ANGLE', register)
 end
 
+
+-- The asynchronous interpolators, and the extension instructions.
+--
+-- An interpolator is set up once and then advanced by the frame, every frame, whether or not the
+-- script is running: it is not part of the instruction stream after the instruction that starts it.
+-- So the instruction is recorded here and the movement it causes is the game's, which the runner
+-- does not model -- the comparison is of what the script asks for.
+function EclRunner:INIT_INTERP(tag)
+    self:record('INIT_INTERP', tag)
+end
+
+function EclRunner:SET_EX_INS(...)
+    self:record('SET_EX_INS', ...)
+end
+
+function EclRunner:RUN_EX_INS(...)
+    self:record('RUN_EX_INS', ...)
+end
+
+function EclRunner:SET_MOVE_INTERP_TIMER_POLAR(...)
+    self:record('SET_MOVE_INTERP_TIMER_POLAR', ...)
+end
+
+function EclRunner:SET_BULLET_RANK_PARAMS(...)
+    self:record('SET_BULLET_RANK_PARAMS', ...)
+end
+
 function EclRunner:END()
     self:record('END')
     self.finished = true

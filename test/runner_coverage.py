@@ -18,10 +18,15 @@ sys.path.insert(0, str(ROOT / 'test'))
 
 import ecl_to_lua_flow
 
-# Written by the runner itself rather than emitted as an opcode call.
+# Written by the runner itself rather than emitted as an opcode call. The conditional jumps are
+# here too: the converter writes them as an `if` around the block they skip, so no method carries
+# their name.
 BUILTIN = {'at', 'END', 'tick', 'jumped', 'record', 'run', 'intRegister', 'setIntRegister',
            'floatRegister', 'fire', 'compare', 'only', 'setClock', 'runsOn', 'deref',
-           'randomU16', 'randomU32', 'randomFloat', 'registerTable', 'floatTable', 'new'}
+           'randomU16', 'randomU32', 'randomFloat', 'registerTable', 'floatTable', 'new',
+           'JUMP_IF_EQ', 'JUMP_IF_EQ_FLOAT', 'JUMP_IF_NEQ', 'JUMP_IF_NEQ_FLOAT',
+           'JUMP_IF_LT', 'JUMP_IF_LT_FLOAT', 'JUMP_IF_LEQ', 'JUMP_IF_LEQ_FLOAT',
+           'JUMP_IF_GT', 'JUMP_IF_GT_FLOAT', 'JUMP_IF_GEQ', 'JUMP_IF_GEQ_FLOAT'}
 
 
 def main() -> int:

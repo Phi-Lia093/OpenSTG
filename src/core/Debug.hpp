@@ -12,6 +12,7 @@
 //   TH07_DEBUG_GOD=1        the player cannot be killed
 //   TH07_DEBUG_STAGE=n      start a run at stage n (1..8), rather than from the menu's stage 1
 //   TH07_DEBUG_SPEED=x      multiply how fast the game runs; 4 makes a stage take a quarter as long
+//   TH07_DEBUG_QUIT_AT_END=1  close the game when a stage is finished, rather than showing the result
 //
 // They are deliberately kept together and apart from the game: everything that reads one asks this
 // module, so what a debug run does is in one file rather than scattered through the systems it
@@ -26,6 +27,9 @@ i32 StartStage();
 
 // How many times faster than normal to run, or 0 for normal speed.
 f32 SpeedMultiplier();
+
+// Whether to close the game when a stage is finished.
+bool StopAfterStage();
 
 // Reads the environment. Called once, before anything asks.
 void ReadEnvironment();

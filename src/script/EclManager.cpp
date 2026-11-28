@@ -1,4 +1,5 @@
 #include "script/EclManager.hpp"
+#include "script/EclDebug.hpp"
 
 #include <cstdio>
 
@@ -859,6 +860,7 @@ ZunResult EclManager::RunEcl(Enemy *enemy)
 
 restart:
     instr = enemy->currentContext.curInstr;
+    EclDebug::Run(enemy);
     if (enemy->runInterrupt >= 0)
     {
         goto handle_interrupt;
@@ -891,6 +893,7 @@ restart:
         }
         if (enemy->currentContext.time == instr->time)
         {
+            EclDebug::Instr(enemy, instr, instr->size);
             if ((instr->skipInstrOnDifficulty & g_GameManager.difficultyMask) == 0)
             {
                 goto skip;

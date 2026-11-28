@@ -46,6 +46,7 @@ set(SOURCES
     src/script/AnmOp.cpp
     src/script/AnmScript.cpp
     src/script/AnmVmDebug.cpp
+    src/script/EclDebug.cpp
     src/script/AnmEntryFile.cpp
     src/script/AnmVm.cpp
     src/script/EclManager.cpp

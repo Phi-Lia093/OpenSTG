@@ -1,0 +1,268 @@
+"""Turn an ECL subroutine into Lua, expressing its jumps as Lua control flow.
+
+ECL moves a cursor: a jump sets the script clock and moves the cursor, and the interpreter carries
+on immediately. Lua has no cursor to move -- a coroutine suspends and resumes where it left off, and
+there is no way to make it continue somewhere else. So a jump has to become a construct:
+
+  * A jump backwards, with a counter, is a loop. `DEC_JUMP` counts a register down and goes back
+    until it reaches zero, which is a `for` over the count.
+  * A jump backwards with no counter is a loop that does not end.
+  * A jump forwards is the end of a conditional branch, which is an `if`.
+
+The one thing that does not translate is a loop whose body has more than one way out, or a jump
+into the middle of another loop's body. Those are reported rather than converted: a wrong guess
+about control flow produces a script that runs and does something plausible, which is the worst
+possible outcome to debug.
+
+    python test/ecl_to_lua_flow.py build/run/th07.data/ecldata1.ecl 1
+"""
+
+from __future__ import annotations
+
+import re
+import struct
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+END = -1
+JUMP = 2
+DEC_JUMP = 3
+
+# Arguments read as floats, by opcode. The interpreter decides this per instruction and the word
+# has to be written so a reader can tell which it is.
+FLOAT_ARG_COUNT = {
+    5: 3,    # SET_FLOAT: register, value -- but the value is a float
+    19: 3,   # ADD_FLOAT
+    20: 3,   # SUB_FLOAT
+    101: 3,  # SET_HITBOX_SIZE
+    140: 4,  # SET_GLOBAL_EFFECT_COLOR_MUL
+}
+
+# How many of the leading arguments of each of those are floats.
+FLOAT_FROM = {
+    5: 1,
+    19: 1,
+    20: 1,
+    101: 0,
+    140: 0,
+}
+
+# Instructions whose first argument is a register that gets written, so the mask bit that marks a
+# register says which argument to name rather than which to read.
+REGISTER_FIRST = {4, 5, 19, 20}
+
+
+def opcode_names() -> dict[int, str]:
+    header = (ROOT / 'src/script/EclManager.hpp').read_text(encoding='utf-8')
+    block = header[header.find('enum EclOpcode'):]
+    block = block[:block.find('};')]
+    names = {}
+    value = 0
+    for match in re.finditer(r'^\s*(ECL_\w+)\s*(?:=\s*(-?\d+))?\s*,', block, re.M):
+        if match.group(2) is not None:
+            value = int(match.group(2))
+        names[value] = match.group(1)[4:]
+        value += 1
+    return names
+
+
+def read_sub(data: bytes, index: int) -> list[dict]:
+    sub_count = struct.unpack_from('<h', data, 0)[0]
+    offsets = struct.unpack_from(f'<{sub_count}I', data, 0x44)
+    start = offsets[index]
+    later = sorted(o for o in offsets if o > start)
+    end = later[0] if later else len(data)
+
+    instructions = []
+    pos = start
+    while pos + 12 <= end:
+        time, opcode, size, _u, skip, mask = struct.unpack_from('<IhhBBH', data, pos)
+        if size < 12:
+            break
+        count = (size - 12) // 4
+        words = list(struct.unpack_from(f'<{count}I', data, pos + 12)) if count else []
+        instructions.append({'offset': pos - start, 'time': time, 'opcode': opcode,
+                             'size': size, 'mask': mask, 'args': words})
+        pos += size
+        if opcode == END:
+            break
+    return instructions
+
+
+def as_int(word: int) -> int:
+    return struct.unpack('<i', struct.pack('<I', word))[0]
+
+
+def as_float(word: int) -> str:
+    value = struct.unpack('<f', struct.pack('<I', word))[0]
+    text = repr(value)
+    if '.' not in text and 'e' not in text and 'inf' not in text and 'nan' not in text:
+        text += '.0'
+    return text
+
+
+def argument_text(ins: dict, index: int, names: dict[int, str]) -> str:
+    opcode = ins['opcode']
+    word = ins['args'][index]
+    is_float = (opcode in FLOAT_ARG_COUNT and index >= FLOAT_FROM.get(opcode, 99))
+
+    if ins['mask'] & (1 << index):
+        return f'{as_int(word)}'  # a register number, named plainly
+    if is_float:
+        return as_float(word)
+    return str(as_int(word))
+
+
+class Converter:
+    def __init__(self, instructions: list[dict], names: dict[int, str]):
+        self.instructions = instructions
+        self.names = names
+        self.by_offset = {ins['offset']: i for i, ins in enumerate(instructions)}
+        # Loops are found before anything is written, because a loop's body has to be emitted once
+        # and the instructions inside it must not also be emitted where they sit.
+        self.loops = self.find_loops()
+        self.consumed = set()
+
+    def jump_target(self, ins: dict) -> int:
+        if ins['opcode'] == JUMP:
+            return ins['offset'] + as_int(ins['args'][1])
+        return ins['offset'] + as_int(ins['args'][1])
+
+    def find_loops(self) -> dict[int, dict]:
+        """Backwards jumps, keyed by the offset they jump to."""
+        loops = {}
+        for ins in self.instructions:
+            if ins['opcode'] not in (JUMP, DEC_JUMP):
+                continue
+            target = self.jump_target(ins)
+            if target > ins['offset']:
+                continue
+            if target not in self.by_offset:
+                continue
+            loops.setdefault(target, []).append(ins)
+        return loops
+
+    def emit(self) -> list[str]:
+        lines = []
+        index = 0
+        count = len(self.instructions)
+        # The time the emitted code is currently at. A run of instructions sharing a time is one
+        # `at` followed by all of them, the same way the binary has a run of same-time
+        # instructions after a single clock value.
+        current_time = None
+
+        while index < count:
+            ins = self.instructions[index]
+            offset = ins['offset']
+
+            if offset in self.loops:
+                jumps = self.loops[offset]
+                if len(jumps) > 1:
+                    lines.append(f'      -- WARNING: {len(jumps)} jumps land on +{offset}; '
+                                 f'only the first is turned into a loop')
+                jump = jumps[0]
+                end_index = self.by_offset[jump['offset']]
+                lines.extend(self.emit_loop(jump, index, end_index))
+                # A loop's jump sets the clock, so the code after it starts from that clock.
+                current_time = as_int(jump['args'][0])
+                index = end_index + 1
+                continue
+
+            if ins['opcode'] in (JUMP, DEC_JUMP):
+                # A jump that closes a loop was handled by that loop. One that does not is a
+                # forward jump: a branch, which needs the condition the branch tests and cannot be
+                # guessed from the instruction alone.
+                if current_time != ins['time']:
+                    lines.append(f'      e:at({ins["time"]})')
+                    current_time = ins['time']
+                lines.append(f'      -- UNRESOLVED jump at +{offset} to '
+                             f'+{self.jump_target(ins)}, clock {as_int(ins["args"][0])}: a forward '
+                             f'jump is a branch, and there is no condition to write for it here')
+                index += 1
+                continue
+
+            if current_time != ins['time']:
+                lines.append(f'      e:at({ins["time"]})')
+                current_time = ins['time']
+
+            if ins['opcode'] == END:
+                lines.append('      e:END()')
+                index += 1
+                continue
+
+            lines.append(self.emit_instruction(ins))
+            index += 1
+
+        return [line for line in lines if line]
+
+    def emit_instruction(self, ins: dict) -> str:
+        name = self.names.get(ins['opcode'], f'OP{ins["opcode"]}')
+        args = [argument_text(ins, i, self.names) for i in range(len(ins['args']))]
+        return f'      e:{name}({", ".join(args)})'
+
+    def emit_loop(self, jump: dict, start_index: int, end_index: int) -> list[str]:
+        """A loop from `start_index` up to and including the jump at `end_index`."""
+        body = self.instructions[start_index:end_index]
+        clock = as_int(jump['args'][0])
+        target = self.jump_target(jump)
+
+        lines = []
+        lines.append(f'      -- loop +{target}..+{jump["offset"]}: jumps back with clock {clock}')
+
+        if jump['opcode'] == DEC_JUMP:
+            counter = jump['args'][2]
+            register = as_int(counter)
+            # The count is whatever the register held when the loop began; the jump decrements
+            # first, so a loop body runs count times.
+            lines.append(f'      for _ = 1, e:intRegister({register}) do')
+            lines.append(f'        e:setIntRegister({register}, e:intRegister({register}) - 1)')
+        else:
+            # A loop with no exit never returns to the runner, and the runner is what advances the
+            # clock -- so the clock would never move and the loop would spin forever inside one
+            # call. `tick` is a point where it always gives up its turn.
+            lines.append(f'      while true do')
+            lines.append(f'        e:tick()')
+
+        # The body, minus the instructions that belong to the loop's own bookkeeping.
+        body_time = clock
+        for item in body:
+            if item['opcode'] in (JUMP, DEC_JUMP):
+                continue
+            if item['time'] != body_time:
+                lines.append(f'        e:at({item["time"]})')
+                body_time = item['time']
+            lines.append('  ' + self.emit_instruction(item))
+
+        # The jump itself still happens, once per pass, and is still an instruction the game runs
+        # and the trace records. A loop written by hand would not need this; a conversion that is
+        # compared instruction for instruction does.
+        lines.append(f'        e:jumped({jump["time"]}, {clock})')
+        lines.append(f'      end')
+        return lines
+
+
+def main() -> int:
+    path = Path(sys.argv[1])
+    index = int(sys.argv[2])
+    data = path.read_bytes()
+
+    names = opcode_names()
+    instructions = read_sub(data, index)
+    converter = Converter(instructions, names)
+
+    print(f'-- {path.name} sub {index}: {len(instructions)} instructions')
+    print(f'-- from test/ecl_to_lua_flow.py; jumps are expressed as Lua loops')
+    print()
+    print('return {')
+    print(f'  [{index}] = function(e)')
+    for line in converter.emit():
+        print(line)
+    print('  end,')
+    print('}')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

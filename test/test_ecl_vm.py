@@ -95,9 +95,9 @@ int main(int argc, char **argv)
     // the same context as one made from Lua: the coroutine machinery behaves differently under it
     // and a wait reports as a yield from nowhere. Wrapping the call in Lua's pcall puts it in the
     // context the runner expects, which is also the context it runs in inside the game.
-    const char *wrapper = "local runner, script, steps, jumps = ...\n"
+    const char *wrapper = "local runner, script, steps, jumps, subs = ...\n"
                           "local ok, result = pcall(function() "
-                          "return runner:run(script, steps, jumps) end)\n"
+                          "return runner:run(script, steps, jumps, subs) end)\n"
                           "if not ok then error(result, 0) end\n"
                           "return result\n";
     if (luaL_loadbuffer(L, wrapper, strlen(wrapper), "runner-call") != LUA_OK)
@@ -110,7 +110,8 @@ int main(int argc, char **argv)
     lua_pushvalue(L, subIndex);
     lua_pushinteger(L, steps);
     lua_pushinteger(L, 10000);
-    if (lua_pcall(L, 4, 1, 0) != LUA_OK)
+    lua_getglobal(L, "__subs");
+    if (lua_pcall(L, 5, 1, 0) != LUA_OK)
     {
         const char *message = lua_tostring(L, -1);
         fprintf(stderr, "run: %s\n", message ? message : "(no message)");

@@ -61,6 +61,29 @@ FLOAT_FROM = {
 # register says which argument to name rather than which to read.
 REGISTER_FIRST = {4, 5, 19, 20}
 
+# The conditional jumps: two values compared, then a clock and a distance. In the binary the jump
+# happens when the condition holds, so the instructions it skips are the ones that run when it does
+# not -- an `if` around them reads the other way round.
+#
+# The comparison, and whether it reads the two arguments as ints or as floats.
+CONDITIONS = {
+    28: ('==', False),   # JUMP_IF_EQ
+    29: ('==', True),    # JUMP_IF_EQ_FLOAT
+    30: ('~=', False),   # JUMP_IF_NEQ
+    31: ('~=', True),    # JUMP_IF_NEQ_FLOAT
+    32: ('<', False),    # JUMP_IF_LT
+    33: ('<', True),     # JUMP_IF_LT_FLOAT
+    34: ('<=', False),   # JUMP_IF_LEQ
+    35: ('<=', True),    # JUMP_IF_LEQ_FLOAT
+    36: ('>', False),    # JUMP_IF_GT
+    37: ('>', True),     # JUMP_IF_GT_FLOAT
+    38: ('>=', False),   # JUMP_IF_GEQ
+    39: ('>=', True),    # JUMP_IF_GEQ_FLOAT
+}
+
+# The inverse of each comparison, which is what the skipped block runs under.
+INVERSE = {'==': '~=', '~=': '==', '<': '>=', '<=': '>', '>': '<=', '>=': '<'}
+
 
 def opcode_names() -> dict[int, str]:
     header = (ROOT / 'src/script/EclManager.hpp').read_text(encoding='utf-8')
@@ -171,6 +194,12 @@ class Converter:
             ins = self.instructions[index]
             offset = ins['offset']
 
+            if ins['opcode'] in CONDITIONS:
+                lines.extend(self.emit_condition(ins, index))
+                current_time = None
+                index = self.condition_end_index(ins)
+                continue
+
             if offset in self.loops:
                 jumps = self.loops[offset]
                 if len(jumps) > 1:
@@ -225,6 +254,58 @@ class Converter:
             lines.append(self.emit_instruction(ins))
             index += 1
 
+        return [line for line in lines if line]
+
+    def condition_end_index(self, ins: dict) -> int:
+        """The index of the instruction a conditional jump lands on."""
+        target = ins['offset'] + as_int(ins['args'][3])
+        return self.by_offset.get(target, len(self.instructions))
+
+    def emit_condition(self, ins: dict, index: int) -> list[str]:
+        """A conditional jump and the block it skips, as an `if`.
+
+        The jump happens when the comparison holds, so the block between here and the target runs
+        when it does *not*: that is the condition the `if` carries, inverted.
+
+        A jump whose target is behind it cannot be written this way -- the block would have to wrap
+        around the earlier code -- and is reported instead.
+        """
+        compare, is_float = CONDITIONS[ins['opcode']]
+        target = ins['offset'] + as_int(ins['args'][3])
+
+        if target <= ins['offset']:
+            return [f'      -- UNRESOLVED conditional jump at +{ins["offset"]} to +{target}: '
+                    f'the target is behind it, which an `if` cannot express']
+
+        if target not in self.by_offset:
+            return [f'      -- UNRESOLVED conditional jump at +{ins["offset"]} to +{target}: '
+                    f'the target is not an instruction boundary']
+
+        left = argument_text(ins, 0, self.names)
+        right = argument_text(ins, 1, self.names)
+        # What the block runs under is the opposite of the comparison.
+        test = INVERSE[compare]
+
+        # The clock the jump sets is the clock the block after it runs at.
+        clock = as_int(ins['args'][2])
+
+        first = self.by_offset[target]
+        body = self.instructions[index + 1:first]
+
+        lines = [f'      -- condition +{ins["offset"]}: jumps to +{target} when {left} {compare} '
+                 f'{right}, so this block runs otherwise']
+        lines.append(f'      if e:compare({left}, "{test}", {right}) then')
+        lines.append(f'        e:at({clock})' if body else '')
+        previous_time = clock
+        for item in body:
+            if item['opcode'] in (JUMP, DEC_JUMP) and item['offset'] in self.loops:
+                # A loop inside a branch is written by the same code as one outside.
+                break
+            if item['time'] != previous_time:
+                lines.append(f'        e:at({item["time"]})')
+                previous_time = item['time']
+            lines.append('  ' + self.emit_instruction(item))
+        lines.append('      end')
         return [line for line in lines if line]
 
     def emit_instruction(self, ins: dict) -> str:

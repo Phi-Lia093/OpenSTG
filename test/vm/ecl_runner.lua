@@ -248,6 +248,140 @@ function EclRunner:SPAWN_BULLET_PATTERN_SPREAD_AIMED(...)
               angle2, delay)
 end
 
+-- Calling another subroutine.
+--
+-- The binary pushes the whole context -- where it was, how far through, and the local variables --
+-- and switches to the callee. In Lua none of that has to be saved by hand: calling a function
+-- nests the coroutine, and the caller's state is the caller's own frame, untouched while the callee
+-- runs. SUB_RET is the return, and the only thing left to describe is which variables are whose.
+--
+-- A subroutine's locals are per call. Two enemies running the same subroutine, or one enemy calling
+-- it twice, do not share them, which is why the runner keeps a stack of tables rather than one.
+function EclRunner:SUB_CALL(subId)
+    local callee = self.subs[subId]
+    if not callee then
+        -- A call to a subroutine that does not exist is a fault in the file, and the trace of the
+        -- game would show it as an instruction that did nothing.
+        self:record('SUB_CALL', subId)
+        return
+    end
+    self:record('SUB_CALL', subId)
+    self.callDepth = self.callDepth + 1
+    callee(self)
+    self.callDepth = self.callDepth - 1
+end
+
+function EclRunner:SUB_RET()
+    self:record('SUB_RET')
+end
+
+-- The test a conditional jump makes, as a value rather than a jump.
+--
+-- In the binary the instruction moves the cursor when the comparison holds. In Lua it is the
+-- condition of an `if`, so what has to come back is the answer -- and the block that follows is
+-- written under the opposite, because it is the block the jump skips.
+--
+-- The comparison itself is not recorded. The jump it replaces is, by the block it guarded never
+-- having run; recording it as well would put a line in the trace that the game's own trace has only
+-- when the jump is taken.
+function EclRunner:compare(left, test, right)
+    if test == '==' then
+        return left == right
+    elseif test == '~=' then
+        return left ~= right
+    elseif test == '<' then
+        return left < right
+    elseif test == '<=' then
+        return left <= right
+    elseif test == '>' then
+        return left > right
+    elseif test == '>=' then
+        return left >= right
+    end
+    return false
+end
+
+function EclRunner:SUB(register, left, right)
+    local result = left - right
+    self.intRegisters[register] = result
+    self:record('SUB', register, left, right)
+end
+
+function EclRunner:DIV(register, left, right)
+    -- The game divides ints, where a zero divisor is undefined behaviour. Answering zero keeps the
+    -- run going and makes the difference visible in the log rather than crashing the comparison.
+    local result = right == 0 and 0 or math.floor(left / right)
+    self.intRegisters[register] = result
+    self:record('DIV', register, left, right)
+end
+
+function EclRunner:MOD(register, left, right)
+    local result = right == 0 and 0 or (left % right)
+    self.intRegisters[register] = result
+    self:record('MOD', register, left, right)
+end
+
+function EclRunner:MUL_FLOAT(register, left, right)
+    local result = left * right
+    self.floatRegisters[register] = result
+    self:record('MUL_FLOAT', register, left, right)
+end
+
+function EclRunner:DIV_FLOAT(register, left, right)
+    local result = right == 0.0 and 0.0 or (left / right)
+    self.floatRegisters[register] = result
+    self:record('DIV_FLOAT', register, left, right)
+end
+
+-- Wraps an angle into the range the game keeps angles in.
+--
+-- The game's angles are in [-pi, pi]; anything outside is brought back by whole turns. A value
+-- outside that range compares differently against every threshold a script tests it with, so this
+-- is not cosmetic.
+function EclRunner:NORMALIZE_ANGLE(register)
+    local value = self:floatRegister(register)
+    local twoPi = 2 * math.pi
+    local result = value - twoPi * math.floor((value + math.pi) / twoPi)
+    self.floatRegisters[register] = result
+    self:record('NORMALIZE_ANGLE', register)
+end
+
+-- A random integer in a range, plus a constant.
+--
+-- The game draws from its own generator, so two runs differ. What the comparison checks is that the
+-- instruction happens at the right moment with the right arguments, not that the same number comes
+-- out; a fixed stand-in keeps the rest of the script's arithmetic comparable, which a random one
+-- would not.
+function EclRunner:RAND_ADD(register, range, add)
+    self.intRegisters[register] = add
+    self:record('RAND_ADD', register, range, add)
+end
+
+
+-- An instruction the game itself does not implement. It appears in the files and the interpreter
+-- treats it as a fault; here it is recorded and the run continues, so that the rest of the script
+-- can still be compared.
+function EclRunner:UNIMP()
+    self:record('UNIMP')
+end
+
+
+function EclRunner:ADD(register, left, right)
+    local result = left + right
+    self.intRegisters[register] = result
+    self:record('ADD', register, left, right)
+end
+
+function EclRunner:RAND(register, range)
+    self.intRegisters[register] = 0
+    self:record('RAND', register, range)
+end
+
+function EclRunner:RAND_SIGN_FLOAT(register, value)
+    self.floatRegisters[register] = value
+    self:record('RAND_SIGN_FLOAT', register, value)
+end
+
 function EclRunner:END()
     self:record('END')
     self.finished = true
@@ -259,13 +393,15 @@ end
 -- Jumps are the reason this is a loop rather than a straight run: a subroutine that jumps back
 -- would never return, and the runner has to decide how far to let it go. `steps` is in clock
 -- ticks, so a loop that only jumps -- advancing no time -- needs a bound of its own.
-function EclRunner:run(script, steps, maxJumps)
+function EclRunner:run(script, steps, maxJumps, allSubs)
     maxJumps = maxJumps or 10000
     self.finished = false
     self.clock = 0
     self.intRegisters = {}
     self.floatRegisters = {}
     self.log = {}
+    self.subs = allSubs or {}
+    self.callDepth = 0
 
     local routine = coroutine.create(script)
     local jumps = 0
@@ -306,6 +442,260 @@ function EclRunner:run(script, steps, maxJumps)
     end
 
     return self.log
+end
+
+
+-- The instructions that only set something on the enemy, or ask the game to make
+-- something. Each reports the arguments it was given and nothing else: what the
+-- game does with them is the game's, and what is being checked is that the script
+-- asks for the same things, in the same order, at the same moments.
+
+function EclRunner:INC(...)
+    self:record('INC', ...)
+end
+
+function EclRunner:SIN(...)
+    self:record('SIN', ...)
+end
+
+function EclRunner:COS(...)
+    self:record('COS', ...)
+end
+
+function EclRunner:JUMP_IF_EQ(...)
+    self:record('JUMP_IF_EQ', ...)
+end
+
+function EclRunner:JUMP_IF_NEQ(...)
+    self:record('JUMP_IF_NEQ', ...)
+end
+
+function EclRunner:JUMP_IF_LT(...)
+    self:record('JUMP_IF_LT', ...)
+end
+
+function EclRunner:JUMP_IF_GT(...)
+    self:record('JUMP_IF_GT', ...)
+end
+
+function EclRunner:SET_WAIT_TIMER(...)
+    self:record('SET_WAIT_TIMER', ...)
+end
+
+function EclRunner:SET_POS(...)
+    self:record('SET_POS', ...)
+end
+
+function EclRunner:SET_ANGULAR_VEL(...)
+    self:record('SET_ANGULAR_VEL', ...)
+end
+
+function EclRunner:SET_MOVE_SPEED(...)
+    self:record('SET_MOVE_SPEED', ...)
+end
+
+function EclRunner:SET_MOVE_ACCEL(...)
+    self:record('SET_MOVE_ACCEL', ...)
+end
+
+function EclRunner:MOVE_POS_TIME(...)
+    self:record('MOVE_POS_TIME', ...)
+end
+
+function EclRunner:MOVE_ORBIT(...)
+    self:record('MOVE_ORBIT', ...)
+end
+
+function EclRunner:SET_ORBIT_RADIUS(...)
+    self:record('SET_ORBIT_RADIUS', ...)
+end
+
+function EclRunner:SET_MOVEMENT_BOUNDS(...)
+    self:record('SET_MOVEMENT_BOUNDS', ...)
+end
+
+function EclRunner:DISABLE_MOVEMENT_BOUNDS(...)
+    self:record('DISABLE_MOVEMENT_BOUNDS', ...)
+end
+
+function EclRunner:SPAWN_BULLET_PATTERN_SPREAD_ABS(...)
+    self:record('SPAWN_BULLET_PATTERN_SPREAD_ABS', ...)
+end
+
+function EclRunner:SPAWN_BULLET_PATTERN_RING_AIMED(...)
+    self:record('SPAWN_BULLET_PATTERN_RING_AIMED', ...)
+end
+
+function EclRunner:SPAWN_BULLET_PATTERN_RING_ABS(...)
+    self:record('SPAWN_BULLET_PATTERN_RING_ABS', ...)
+end
+
+function EclRunner:SPAWN_BULLET_PATTERN_RING_SHIFTED_ABS(...)
+    self:record('SPAWN_BULLET_PATTERN_RING_SHIFTED_ABS', ...)
+end
+
+function EclRunner:SPAWN_BULLET_PATTERN_RANDOM(...)
+    self:record('SPAWN_BULLET_PATTERN_RANDOM', ...)
+end
+
+function EclRunner:SET_SHOOT_INTERVAL(...)
+    self:record('SET_SHOOT_INTERVAL', ...)
+end
+
+function EclRunner:SET_SHOOT_INTERVAL_RAND(...)
+    self:record('SET_SHOOT_INTERVAL_RAND', ...)
+end
+
+function EclRunner:DISABLE_BULLETS(...)
+    self:record('DISABLE_BULLETS', ...)
+end
+
+function EclRunner:ENABLE_BULLETS(...)
+    self:record('ENABLE_BULLETS', ...)
+end
+
+function EclRunner:SET_SHOOT_OFFSET(...)
+    self:record('SET_SHOOT_OFFSET', ...)
+end
+
+function EclRunner:INIT_BULLET_CMD(...)
+    self:record('INIT_BULLET_CMD', ...)
+end
+
+function EclRunner:REMOVE_ALL_BULLETS_SPAWN_ITEMS(...)
+    self:record('REMOVE_ALL_BULLETS_SPAWN_ITEMS', ...)
+end
+
+function EclRunner:SET_BULLET_SOUND(...)
+    self:record('SET_BULLET_SOUND', ...)
+end
+
+function EclRunner:BEGIN_SPELLCARD(...)
+    self:record('BEGIN_SPELLCARD', ...)
+end
+
+function EclRunner:END_SPELLCARD(...)
+    self:record('END_SPELLCARD', ...)
+end
+
+function EclRunner:SPAWN_ENEMY_REL(...)
+    self:record('SPAWN_ENEMY_REL', ...)
+end
+
+function EclRunner:REMOVE_ALL_ENEMIES(...)
+    self:record('REMOVE_ALL_ENEMIES', ...)
+end
+
+function EclRunner:SET_SUB_ANM(...)
+    self:record('SET_SUB_ANM', ...)
+end
+
+function EclRunner:SET_BOSS(...)
+    self:record('SET_BOSS', ...)
+end
+
+function EclRunner:SPAWN_EFFECT(...)
+    self:record('SPAWN_EFFECT', ...)
+end
+
+function EclRunner:SET_HAS_CONTACT_HITBOX(...)
+    self:record('SET_HAS_CONTACT_HITBOX', ...)
+end
+
+function EclRunner:SET_CAN_BE_DAMAGED(...)
+    self:record('SET_CAN_BE_DAMAGED', ...)
+end
+
+function EclRunner:SET_IS_HITTABLE(...)
+    self:record('SET_IS_HITTABLE', ...)
+end
+
+function EclRunner:PLAY_SOUND(...)
+    self:record('PLAY_SOUND', ...)
+end
+
+function EclRunner:SET_DEATH_TYPE(...)
+    self:record('SET_DEATH_TYPE', ...)
+end
+
+function EclRunner:SET_DEATH_CALLBACK_SUB(...)
+    self:record('SET_DEATH_CALLBACK_SUB', ...)
+end
+
+function EclRunner:SET_INTERRUPT(...)
+    self:record('SET_INTERRUPT', ...)
+end
+
+function EclRunner:SET_LIFE(...)
+    self:record('SET_LIFE', ...)
+end
+
+function EclRunner:SET_TIMER(...)
+    self:record('SET_TIMER', ...)
+end
+
+function EclRunner:SET_LIFE_CALLBACK_THRESHOLD(...)
+    self:record('SET_LIFE_CALLBACK_THRESHOLD', ...)
+end
+
+function EclRunner:SET_LIFE_CALLBACK_SUB(...)
+    self:record('SET_LIFE_CALLBACK_SUB', ...)
+end
+
+function EclRunner:SET_TIMER_CALLBACK_THRESHOLD(...)
+    self:record('SET_TIMER_CALLBACK_THRESHOLD', ...)
+end
+
+function EclRunner:SET_TIMER_CALLBACK_SUB(...)
+    self:record('SET_TIMER_CALLBACK_SUB', ...)
+end
+
+function EclRunner:SPAWN_ITEMS(...)
+    self:record('SPAWN_ITEMS', ...)
+end
+
+function EclRunner:SET_VM_AUTO_ROTATE(...)
+    self:record('SET_VM_AUTO_ROTATE', ...)
+end
+
+function EclRunner:SET_NUM_BOSS_LIFE_MARKERS(...)
+    self:record('SET_NUM_BOSS_LIFE_MARKERS', ...)
+end
+
+function EclRunner:SET_PRIMARY_VM_INTERRUPT(...)
+    self:record('SET_PRIMARY_VM_INTERRUPT', ...)
+end
+
+function EclRunner:BIND_TIMER_CALLBACK_TO_DEATH(...)
+    self:record('BIND_TIMER_CALLBACK_TO_DEATH', ...)
+end
+
+function EclRunner:SET_IS_PROJECTILE(...)
+    self:record('SET_IS_PROJECTILE', ...)
+end
+
+function EclRunner:SET_TRAIL(...)
+    self:record('SET_TRAIL', ...)
+end
+
+function EclRunner:SET_BOSS_HEALTH(...)
+    self:record('SET_BOSS_HEALTH', ...)
+end
+
+function EclRunner:SET_INVINCIBILITY_TIMER(...)
+    self:record('SET_INVINCIBILITY_TIMER', ...)
+end
+
+function EclRunner:SET_LIFE_CALLBACK(...)
+    self:record('SET_LIFE_CALLBACK', ...)
+end
+
+function EclRunner:SPAWN_POINT_ITEMS(...)
+    self:record('SPAWN_POINT_ITEMS', ...)
+end
+
+function EclRunner:ADD_CHERRY_PLUS(...)
+    self:record('ADD_CHERRY_PLUS', ...)
 end
 
 return EclRunner

@@ -80,12 +80,16 @@ struct KeyMapping
     i16 left;
     i16 right;
     i16 skip;
-    // Keys that are not controls but commands: leaving a run, restarting one, and closing the
-    // game. They were fixed keys before; making them bindable is what lets every key the game
-    // reads be chosen rather than assumed.
+    // Keys that are not controls but commands: leaving a run, restarting one, and taking a
+    // screenshot. They were fixed keys before; making them bindable is what lets every key the
+    // game reads be chosen rather than assumed.
+    //
+    // There is no binding for quitting. The game is closed from the menu, which is where it was
+    // always closed from -- the Home key was never a quit key, and treating it as one took away
+    // the snapshot it actually made.
     i16 returnToTitle;
     i16 reset;
-    i16 quit;
+    i16 screenshot;
 };
 
 // The defaults, used when the configuration has no key section and when the key config menu's

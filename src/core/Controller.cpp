@@ -33,7 +33,7 @@ u16 Controller::GetInput()
     buttons |= KEY_PRESSED(bound.skip, TH_BUTTON_SKIP);
     buttons |= KEY_PRESSED(bound.returnToTitle, TH_BUTTON_Q);
     buttons |= KEY_PRESSED(bound.reset, TH_BUTTON_RESET);
-    buttons |= KEY_PRESSED(bound.quit, TH_BUTTON_HOME);
+    buttons |= KEY_PRESSED(bound.screenshot, TH_BUTTON_SCREENSHOT);
 
     return buttons;
 }

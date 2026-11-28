@@ -72,7 +72,7 @@ void GameWindow::Present()
 
     g_Supervisor.gfxDevice->SwapBuffers();
 
-    if (WAS_PRESSED_RAW(TH_BUTTON_HOME))
+    if (WAS_PRESSED_RAW(TH_BUTTON_SCREENSHOT))
     {
         std::filesystem::create_directory(FileSystem::GetPrefPath("snapshot"));
         for (i = 0; i < 1000; i++)

@@ -15,7 +15,7 @@ enum TouhouButton
     TH_BUTTON_SKIP = 1 << 8,
     TH_BUTTON_Q = 1 << 9,
     TH_BUTTON_S = 1 << 10,
-    TH_BUTTON_HOME = 1 << 11,
+    TH_BUTTON_SCREENSHOT = 1 << 11,
     TH_BUTTON_ENTER = 1 << 12,
     TH_BUTTON_D = 1 << 13, // only used for cheat code
     TH_BUTTON_RESET = 1 << 14,

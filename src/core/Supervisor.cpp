@@ -821,10 +821,16 @@ void Supervisor::TickTimer(i32 *frames, f32 *subframes)
 
 i32 Supervisor::TakeSnapshot(const char *filename)
 {
-    u8 *pixels = new u8[640 * 480 * 4];
-    this->gfxDevice->ReadPixels(0, 0, 640, 480, pixels);
+    // The whole buffer, whatever size it is. Asking for 640x480 took the bottom-left corner of a
+    // larger one, which is not a snapshot of anything.
+    const i32 width = this->gfxDevice->GetRenderWidth();
+    const i32 height = this->gfxDevice->GetRenderHeight();
 
-    SDL_Surface *surf = SDL_CreateSurfaceFrom(640, 480, SDL_PIXELFORMAT_RGBA32, pixels, 640 * 4);
+    u8 *pixels = new u8[width * height * 4];
+    this->gfxDevice->ReadPixels(0, 0, width, height, pixels);
+
+    SDL_Surface *surf =
+        SDL_CreateSurfaceFrom(width, height, SDL_PIXELFORMAT_RGBA32, pixels, width * 4);
 
     SDL_SaveBMP(surf, FileSystem::GetPrefPath(filename).c_str());
     SDL_DestroySurface(surf);

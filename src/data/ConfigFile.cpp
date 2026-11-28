@@ -362,7 +362,7 @@ bool LoadText(const char *text, GameConfiguration &config)
     ReadKey(doc, "keys.skip", g_KeyMapping.skip);
     ReadKey(doc, "keys.return_to_title", g_KeyMapping.returnToTitle);
     ReadKey(doc, "keys.reset", g_KeyMapping.reset);
-    ReadKey(doc, "keys.quit", g_KeyMapping.quit);
+    ReadKey(doc, "keys.screenshot", g_KeyMapping.screenshot);
 
     long long lives = config.lifeCount;
     ReadInt(doc, "game.lives", lives, 0, 4);
@@ -436,10 +436,10 @@ std::string Serialize(const GameConfiguration &config)
     WriteString(out, "left", KeyNameOf(g_KeyMapping.left), "");
     WriteString(out, "right", KeyNameOf(g_KeyMapping.right), "");
     WriteString(out, "skip", KeyNameOf(g_KeyMapping.skip), "");
-    out += "# Leaving a run, restarting one, and closing the game.\n";
+    out += "# Leaving a run, restarting one, and taking a screenshot.\n";
     WriteString(out, "return_to_title", KeyNameOf(g_KeyMapping.returnToTitle), "");
     WriteString(out, "reset", KeyNameOf(g_KeyMapping.reset), "");
-    WriteString(out, "quit", KeyNameOf(g_KeyMapping.quit), "");
+    WriteString(out, "screenshot", KeyNameOf(g_KeyMapping.screenshot), "");
 
     out += "\n[game]\n";
     WriteInt(out, "lives", config.lifeCount, "0..4");

@@ -212,6 +212,42 @@ function EclRunner:tick()
     coroutine.yield('tick', 0)
 end
 
+
+function EclRunner:MOVE_DIR_TIME(duration, angleRegister, angle, speed, accel)
+    self:record('MOVE_DIR_TIME', duration, angleRegister, angle, speed, accel)
+end
+
+function EclRunner:SET_MOVE_ANM(defaults, farLeft, farRight, left, right)
+    self:record('SET_MOVE_ANM', defaults, farLeft, farRight, left, right)
+end
+
+-- A random float added to a constant, written to a register.
+--
+-- The game draws from its own generator, which is part of the run and not of the script: two runs
+-- of the same stage differ. The value here is a stand-in with the right shape, and the comparison
+-- treats it as such -- what is being checked is that the instruction happens, at the right time,
+-- with the right arguments, not that the same number comes out.
+function EclRunner:RAND_FLOAT_ADD(register, range, add)
+    self:record('RAND_FLOAT_ADD', register, range, add)
+end
+
+
+-- Firing. Nine opcodes share one body in the game, differing only in how the bullets are aimed;
+-- the mode is the opcode's own number, which is what im carries here.
+--
+-- Nothing is spawned: the game's bullet manager is not here. The instruction is recorded with the
+-- arguments it was given, which is what the comparison checks -- that the script asks for the same
+-- bullets, spread the same way, with the same speeds and angles, at the same moment.
+function EclRunner:fire(opcodeName, sprite, count1, count2, speed1, speed2, angle1, angle2, delay)
+    self:record(opcodeName, sprite, count1, count2, speed1, speed2, angle1, angle2, delay)
+end
+
+function EclRunner:SPAWN_BULLET_PATTERN_SPREAD_AIMED(...)
+    local sprite, count1, count2, speed1, speed2, angle1, angle2, delay = ...
+    self:fire('SPAWN_BULLET_PATTERN_SPREAD_AIMED', sprite, count1, count2, speed1, speed2, angle1,
+              angle2, delay)
+end
+
 function EclRunner:END()
     self:record('END')
     self.finished = true

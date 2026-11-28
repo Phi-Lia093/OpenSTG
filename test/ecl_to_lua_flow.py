@@ -36,8 +36,15 @@ FLOAT_ARG_COUNT = {
     5: 3,    # SET_FLOAT: register, value -- but the value is a float
     19: 3,   # ADD_FLOAT
     20: 3,   # SUB_FLOAT
+    54: 4,   # MOVE_DIR_TIME: duration, angle register, angle, speed (and accel)
+    64: 8,   # SPAWN_BULLET_PATTERN_SPREAD_AIMED: sprite, counts, speeds, angles, delay
     101: 3,  # SET_HITBOX_SIZE
     140: 4,  # SET_GLOBAL_EFFECT_COLOR_MUL
+}
+
+# Which arguments of an opcode are floats, when they are not a leading run.
+FLOAT_INDICES = {
+    64: {3, 4, 5, 6},
 }
 
 # How many of the leading arguments of each of those are floats.
@@ -45,6 +52,7 @@ FLOAT_FROM = {
     5: 1,
     19: 1,
     20: 1,
+    54: 2,   # the duration and the angle register are integers
     101: 0,
     140: 0,
 }
@@ -106,7 +114,11 @@ def as_float(word: int) -> str:
 def argument_text(ins: dict, index: int, names: dict[int, str]) -> str:
     opcode = ins['opcode']
     word = ins['args'][index]
-    is_float = (opcode in FLOAT_ARG_COUNT and index >= FLOAT_FROM.get(opcode, 99))
+
+    if index in FLOAT_INDICES.get(opcode, ()):
+        is_float = True
+    else:
+        is_float = (opcode in FLOAT_ARG_COUNT and index >= FLOAT_FROM.get(opcode, 99))
 
     if ins['mask'] & (1 << index):
         return f'{as_int(word)}'  # a register number, named plainly

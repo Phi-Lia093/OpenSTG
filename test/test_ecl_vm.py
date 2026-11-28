@@ -201,12 +201,32 @@ def build() -> Path:
 
 
 def load_trace(path: Path, enemy: str, sub: int) -> list[tuple[int, int, int]]:
-    """The instructions one enemy of one subroutine ran, as (offset, opcode, time)."""
+    """One enemy's first execution of a subroutine, as (offset, opcode, time).
+
+    An enemy's address is reused after it dies, so the trace of everything from that address is
+    several lives laid end to end. A life begins with the instruction pointer at the subroutine's
+    entry and the clock at zero; the next one begins the same way.
+
+    The clock is deliberately not used to find the boundary: a script's own loops reset it, and a
+    loop going back to clock zero looks the same as a life starting. The instruction pointer does
+    not have that problem -- a loop goes back to an instruction after the entry, never to the entry
+    itself.
+    """
     sequence = []
+    entered = False
     for line in path.read_text(encoding='utf-8', errors='replace').splitlines():
+        run = re.match(r'run enemy=(\S+) sub=(\d+) depth=\d+ t=(\d+)', line)
+        if run and run.group(1) == enemy:
+            # The pointer the runner is at, which is where the entry is seen the second time.
+            tick = re.search(r'instr=\+(\d+)', line)
+            if tick and entered and int(tick.group(1)) == 0 and int(run.group(3)) == 0:
+                break
+            continue
         match = re.match(r'\s+instr enemy=(\S+) \+(\d+) id=(-?\d+) time=(\d+)', line)
-        if match and match.group(1) == enemy:
-            sequence.append((int(match.group(2)), int(match.group(3)), int(match.group(4))))
+        if not match or match.group(1) != enemy:
+            continue
+        entered = True
+        sequence.append((int(match.group(2)), int(match.group(3)), int(match.group(4))))
     return sequence
 
 
@@ -214,29 +234,50 @@ def main() -> int:
     exe = build()
     show = '--show' in sys.argv
 
+    # Which subroutine to check. The first stage's sub 1 is the default because it is the one the
+    # conversion was written against; the others name themselves.
+    sub_number = 1
+    for argument in sys.argv[1:]:
+        if argument.isdigit():
+            sub_number = int(argument)
+
     trace_path = ROOT / 'build/run/ecltrace.txt'
     if not trace_path.exists():
         print(f'no trace at {trace_path}')
         print('run the game with TH07_ECL_DEBUG=1 first')
         return 1
 
-    # The enemy with the most instructions in sub 1 is the one the trace is clearest about: it ran
-    # to the end of the loop rather than being killed inside it.
-    enemies = {}
+    # The enemy whose single life ran furthest, which is the clearest statement of what the script
+    # does. Every enemy that ran the subroutine is checked, because an earlier death shows less of
+    # the script than a later one.
+    candidates = {}
     for line in trace_path.read_text(encoding='utf-8', errors='replace').splitlines():
         match = re.match(r'run enemy=(\S+) sub=(\d+)', line)
-        if match and int(match.group(2)) == 1:
-            enemies[match.group(1)] = enemies.get(match.group(1), 0) + 1
-    if not enemies:
-        print('the trace has no sub 1 runs')
+        if match and int(match.group(2)) == sub_number:
+            candidates.setdefault(match.group(1), 0)
+            candidates[match.group(1)] += 1
+    if not candidates:
+        print(f'the trace has no sub {sub_number} runs')
         return 1
-    enemy = max(enemies, key=enemies.get)
-    sequence = load_trace(trace_path, enemy, 1)
-    print(f'{len(sequence)} instructions in the trace for {enemy} (sub 1)')
+
+    best_enemy = None
+    best_sequence = []
+    for candidate in candidates:
+        sequence = load_trace(trace_path, candidate, sub_number)
+        if len(sequence) > len(best_sequence):
+            best_sequence = sequence
+            best_enemy = candidate
+
+    enemy = best_enemy
+    sequence = best_sequence
+    print(f'{len(sequence)} instructions in the trace for {enemy} (sub {sub_number})')
 
     runner = ROOT / 'test/vm/ecl_runner.lua'
-    sub = ROOT / 'test/sub1_generated.lua'
-    result = subprocess.run([str(exe), str(runner), str(sub), '1', '400'],
+    sub = ROOT / f'test/sub{sub_number}_generated.lua'
+    if not sub.exists():
+        print(f'no Lua for sub {sub_number}; write it with test/ecl_to_lua_flow.py')
+        return 1
+    result = subprocess.run([str(exe), str(runner), str(sub), str(sub_number), '400'],
                             capture_output=True, text=True, cwd=ROOT)
     if result.returncode != 0:
         print(result.stderr)

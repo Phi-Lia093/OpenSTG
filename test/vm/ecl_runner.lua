@@ -773,6 +773,65 @@ function EclRunner:GET_BOSS_FLOAT(register, which)
     self:record('GET_BOSS_FLOAT', register, which)
 end
 
+
+-- The instructions no recorded stage reached.
+--
+-- Each was written from the interpreter's own handling rather than from a trace, so none of them is
+-- checked against the game. They are here so that a script which names one does not stop: reaching
+-- one is the edge of what the comparison can check, and a fault in one would be found by a trace
+-- that reached it rather than by this.
+
+local reportingLate = {
+    'AIM_LASER_ANGLE_AT_PLAYER', 'CLEAR_LASERS', 'IDFK', 'SET_NO_STACK_RET',
+    'SET_RUN_INTERRUPT', 'SET_VM_INTERRUPT', 'TEST_LASER_NOT_IN_USE',
+    'SPAWN_LASER_PATTERN_MOVING', 'SPAWN_PREV_BULLET_PATTERN',
+    'SPAWN_BULLET_PATTERN_ANGLE_RANDOM', 'SPAWN_BULLET_PATTERN_RING_SHIFTED_AIMED',
+    'SPAWN_BULLET_PATTERN_RING_SPEED_RANDOM', 'MOVE_AT_PLAYER',
+}
+
+for _, name in ipairs(reportingLate) do
+    EclRunner[name] = function(self, ...)
+        self:record(name, ...)
+    end
+end
+
+-- Adds to a register held as a time: the interval timers the move instructions use.
+function EclRunner:ADD_TIME(register, amount)
+    amount = self:derefInt(amount)
+    self:registerTable(register)[register] = self:intRegister(register) + amount
+    self:record('ADD_TIME', register, amount)
+end
+
+function EclRunner:MOD_FLOAT(register, left, right)
+    left = self:derefFloat(left)
+    right = self:derefFloat(right)
+    local result = right == 0.0 and 0.0 or (left % right)
+    self:floatTable(register)[register] = result
+    self:record('MOD_FLOAT', register, left, right)
+end
+
+-- A float in a range: the generator's fraction scaled from one bound to another.
+function EclRunner:RAND_FLOAT_RANGE(register, low, high)
+    low = self:derefFloat(low)
+    high = self:derefFloat(high)
+    self:floatTable(register)[register] = low + (high - low) * self:randomFloat()
+    self:record('RAND_FLOAT_RANGE', register, low, high)
+end
+
+-- The move interpolators. The timer decides how long the movement takes; the interpreter stores it
+-- and the frame reads it, so nothing here changes what the script does next.
+function EclRunner:SET_MOVE_INTERP_TIMER_INTERP(...)
+    self:record('SET_MOVE_INTERP_TIMER_INTERP', ...)
+end
+
+function EclRunner:SET_MOVE_INTERP_TIMER_RADIAL(...)
+    self:record('SET_MOVE_INTERP_TIMER_RADIAL', ...)
+end
+
+function EclRunner:SET_ORBIT_ANGLE(...)
+    self:record('SET_ORBIT_ANGLE', ...)
+end
+
 function EclRunner:END()
     self:record('END')
     self.finished = true

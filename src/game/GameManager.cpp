@@ -1,4 +1,5 @@
 #include "game/GameManager.hpp"
+#include "core/Debug.hpp"
 
 #include <cstdio>
 
@@ -497,6 +498,17 @@ ZunResult GameManager::AddedCallback(GameManager *arg)
     arg->shotTypeAndCharacter = arg->character * 2 + arg->shotType;
     g_Supervisor.currentTime = SDL_GetTicks();
     g_Supervisor.effectiveFramerateMultiplier = 1.0f;
+
+    // A debug run can name the stage to begin at, so a trace of a later stage does not need the
+    // earlier ones played first.
+    //
+    // The number in the variable is not the stage's number: the menu begins a run at DUMMYSTAGE,
+    // which is zero, and the game treats it as the first stage. So the setting is one-based and the
+    // variable is zero-based, which is what the subtraction is for.
+    if (Debug::StartStage() > 0)
+    {
+        g_GameManager.currentStage = Debug::StartStage() - 1;
+    }
     if (g_Supervisor.curState != SUPERVISOR_STATE_NEXT_STAGE)
     {
         DrawLoadingSprite();

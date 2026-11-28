@@ -1,4 +1,5 @@
 #include "core/GameWindow.hpp"
+#include "core/Debug.hpp"
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_properties.h>
@@ -98,7 +99,14 @@ RenderResult GameWindow::Render()
         return RENDER_RESULT_KEEP_RUNNING;
     }
 
-    const f64 targetDt = 1.0 / 60.0;
+    // How much game time a real second advances.
+    //
+    // The loop below steps the game once per `targetDt` of real time, so a larger targetDt means
+    // more game frames per real second: the game runs faster, at the same sixty frames of its own
+    // per second of game time. A debug run asks for a multiple.
+    const f64 baseDt = 1.0 / 60.0;
+    const f32 speed = Debug::SpeedMultiplier();
+    const f64 targetDt = baseDt * (speed > 0.0f ? speed : 1.0f);
 
     u64 currentPerfCounter = SDL_GetPerformanceCounter();
     if (g_LastPerfCounter == 0)

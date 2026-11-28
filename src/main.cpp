@@ -8,6 +8,7 @@
 #include "script/AnmManager.hpp"
 #include "core/Chain.hpp"
 #include "core/Controller.hpp"
+#include "core/Debug.hpp"
 #include "data/ConfigFile.hpp"
 #include "data/FileSystem.hpp"
 #include "core/GameErrorContext.hpp"
@@ -41,6 +42,15 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv)
     // start-up has to be able to write it.
     Log::SetLogPath(FileSystem::GetPrefPath("log.txt").c_str());
     Log::Info("東方動作記録 --------------------------------------------- \n");
+
+    // Read before anything asks. Nothing else reads the environment again, so a setting that is
+    // absent stays absent for the whole run.
+    Debug::ReadEnvironment();
+    if (Debug::GodMode() || Debug::StartStage() > 0 || Debug::SpeedMultiplier() > 0.0f)
+    {
+        Log::Info("debug: god=%d stage=%d speed=%.2f\n", (int)Debug::GodMode(),
+                  (int)Debug::StartStage(), (double)Debug::SpeedMultiplier());
+    }
 
     if (g_Supervisor.LoadConfig("th07.toml") != ZUN_SUCCESS)
     {

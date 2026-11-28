@@ -13,9 +13,30 @@ namespace EclDebug
 {
 namespace
 {
-// The file grows by thousands of lines a second while a stage runs, so it stops after enough to
-// read. A few seconds of one enemy's script is the useful part; a whole stage is not.
-constexpr int kLimit = 60000;
+// There is no limit.
+//
+// The file grows by thousands of lines a second, and a whole stage is over a million lines and
+// around a hundred megabytes -- which is worth having: a stage's trace is the acceptance test for
+// its scripts, and a truncated one cannot be used for that. TH07_ECL_DEBUG_LIMIT puts a bound back,
+// for a run that has reason to want one.
+constexpr int kNoLimit = 0;
+
+int Limit()
+{
+    static const int limit = []() {
+        const char *setting = SDL_getenv("TH07_ECL_DEBUG_LIMIT");
+        if (setting)
+        {
+            const int asked = SDL_atoi(setting);
+            if (asked > 0)
+            {
+                return asked;
+            }
+        }
+        return kNoLimit;
+    }();
+    return limit;
+}
 
 int g_written = 0;
 
@@ -30,7 +51,8 @@ bool ReadFlag()
 
 FILE *Open()
 {
-    if (g_written >= kLimit)
+    const int limit = Limit();
+    if (limit > 0 && g_written >= limit)
     {
         return nullptr;
     }

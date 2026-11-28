@@ -29,6 +29,9 @@ ROOT = Path(__file__).resolve().parents[1]
 END = -1
 JUMP = 2
 DEC_JUMP = 3
+# A return ends the subroutine it is in, like END does -- but it is reached from a call rather than
+# from the top of a script.
+SUB_RET = 42
 
 # Arguments read as floats, by opcode. The interpreter decides this per instruction and the word
 # has to be written so a reader can tell which it is.
@@ -155,6 +158,13 @@ def argument_text(ins: dict, index: int, names: dict[int, str]) -> str:
     return str(as_int(word))
 
 
+def read_argument(ins: dict, index: int) -> str:
+    """An argument read rather than written: a register among them is dereferenced."""
+    if ins['mask'] & (1 << index):
+        return f'{{r = {as_int(ins["args"][index])}}}'
+    return argument_text(ins, index, {})
+
+
 class Converter:
     def __init__(self, instructions: list[dict], names: dict[int, str]):
         self.instructions = instructions
@@ -200,9 +210,10 @@ class Converter:
             offset = ins['offset']
 
             if ins['opcode'] in CONDITIONS:
-                lines.extend(self.emit_condition(ins, index))
+                condition_lines, next_index = self.emit_condition(ins, index)
+                lines.extend(condition_lines)
                 current_time = None
-                index = self.condition_end_index(ins)
+                index = next_index
                 continue
 
             if offset in self.loops:
@@ -259,6 +270,13 @@ class Converter:
             lines.append(self.emit_instruction(ins))
             index += 1
 
+            # A return ends the subroutine: what follows it in the file is reached from somewhere
+            # else, never from here. Writing it would run it inside the call, which is the one
+            # place it does not belong.
+            if ins['opcode'] == SUB_RET:
+                lines.append('      return')
+                break
+
         return [line for line in lines if line]
 
     def condition_end_index(self, ins: dict) -> int:
@@ -280,14 +298,18 @@ class Converter:
 
         if target <= ins['offset']:
             return [f'      -- UNRESOLVED conditional jump at +{ins["offset"]} to +{target}: '
-                    f'the target is behind it, which an `if` cannot express']
+                    f'the target is behind it, which an `if` cannot express'], index + 1
 
         if target not in self.by_offset:
             return [f'      -- UNRESOLVED conditional jump at +{ins["offset"]} to +{target}: '
-                    f'the target is not an instruction boundary']
+                    f'the target is not an instruction boundary'], index + 1
 
-        left = argument_text(ins, 0, self.names)
-        right = argument_text(ins, 1, self.names)
+        # Both arguments of a comparison are read, so a register among them is dereferenced -- the
+        # instruction compares the values the script holds, not the numbers that name them. The
+        # plain form argument_text gives names the first register as a destination, which is right
+        # for the instructions that write and wrong here.
+        left = read_argument(ins, 0)
+        right = read_argument(ins, 1)
         # What the block runs under is the opposite of the comparison.
         test = INVERSE[compare]
 
@@ -306,19 +328,56 @@ class Converter:
         # instruction -- not at the clock the jump would have set. The jump's clock only takes
         # effect on the path that skips this block, and that path is described after it.
         previous_time = None
-        for item in body:
-            if item['opcode'] in (JUMP, DEC_JUMP) and item['offset'] in self.loops:
-                # A loop inside a branch is written by the same code as one outside.
+        else_at = None
+        for position, item in enumerate(body):
+            if item['opcode'] in (JUMP, DEC_JUMP):
+                if item['offset'] in self.loops:
+                    break
+                target = item['offset'] + as_int(item['args'][1])
+                if target > item['offset']:
+                    # A forward jump inside the block is the middle of an if/else: what follows it
+                    # up to its target runs on the other path, and what follows the target runs on
+                    # both. That is exactly the shape of `else`.
+                    else_at = (position, target)
+                    break
                 break
             if item['time'] != previous_time:
                 lines.append(f'        e:at({item["time"]})')
                 previous_time = item['time']
             lines.append('  ' + self.emit_instruction(item))
+
+        if else_at is not None:
+            position, join_offset = else_at
+            # The else branch is what sits between the condition's target and where the block's
+            # jump lands: the path that skips the block runs it, and it is the other half of the
+            # if/else. What lies past the jump's target is run by both paths, so it is not part of
+            # either and is written after the whole thing.
+            else_first = self.by_offset[target]
+            else_end = self.by_offset.get(join_offset, len(self.instructions))
+            else_body = self.instructions[else_first:else_end]
+            # The jump that ended the block still ran, and the trace has a line for it: it is the
+            # last instruction of the then-path, and it is what sends that path past the else.
+            jump_instruction = body[position]
+            jump_name = self.names.get(jump_instruction['opcode'], 'JUMP')
+            lines.append(f'        e:jumped("{jump_name}", {jump_instruction["time"]}, '
+                         f'{as_int(jump_instruction["args"][0])})')
+            lines.append(f'      else')
+            else_time = clock
+            for item in else_body:
+                if item['opcode'] in (JUMP, DEC_JUMP):
+                    break
+                if item['time'] != else_time:
+                    lines.append(f'        e:at({item["time"]})')
+                    else_time = item['time']
+                lines.append('  ' + self.emit_instruction(item))
+            lines.append('      end')
+            return [line for line in lines if line], else_end
+
         lines.append('      end')
 
         # After the block, the clock is the jump's, for the path that skipped it.
         lines.append(f'      e:at({clock})')
-        return [line for line in lines if line]
+        return [line for line in lines if line], first
 
     def emit_instruction(self, ins: dict) -> str:
         name = self.names.get(ins['opcode'], f'OP{ins["opcode"]}')

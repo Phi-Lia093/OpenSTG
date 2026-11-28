@@ -415,16 +415,29 @@ function EclRunner:SUB_CALL(subId)
     end
     self:record('SUB_CALL', subId)
     self.callDepth = self.callDepth + 1
-    -- A call gets its own locals, and its own identity: what follows runs as the callee, with its
-    -- offsets measured from the callee's start.
+    -- A call gets its own locals, its own identity, and its own clock.
+    --
+    -- The clock is the part that is easy to miss: a subroutine's instructions carry times measured
+    -- from its own start, and the interpreter numbers them that way because a call resets the
+    -- clock to zero. Carrying the caller's clock into the callee makes every instruction run late
+    -- by however long the caller had been going.
     local savedInts, savedFloats = self.localInts, self.localFloats
-    local savedSub = self.currentSub
+    local savedSub, savedClock = self.currentSub, self.clock
     self.localInts, self.localFloats = {}, {}
     self.currentSub = subId
+    self.clock = 0
+    self.returned = false
     callee(self)
+    -- The callee may have returned early. Its remaining instructions belong to a path it did not
+    -- take, and running them would be the caller's instructions executed inside the callee.
     self.localInts, self.localFloats = savedInts, savedFloats
     self.currentSub = savedSub
+    self.clock = savedClock
     self.callDepth = self.callDepth - 1
+end
+
+function EclRunner:SUB_RET()
+    self:record('SUB_RET')
 end
 
 function EclRunner:SUB_RET()
@@ -447,6 +460,23 @@ function EclRunner:compare(left, test, right, opcodeName)
     if opcodeName then
         self:record(opcodeName, left, right)
     end
+
+    -- The comparison is of the values, so a register among the arguments is read. A float register
+    -- and an int register are different tables, and only one of them holds the value.
+    local function value(argument)
+        if type(argument) ~= 'table' then
+            return argument
+        end
+        local asFloat = self.floatRegisters[argument.r]
+        local asInt = self:registerTable(argument.r)[argument.r]
+        if asFloat ~= nil then
+            return asFloat
+        end
+        return asInt
+    end
+
+    left = value(left)
+    right = value(right)
 
     if test == '==' then
         return left == right
@@ -628,6 +658,43 @@ end
 
 function EclRunner:SET_BULLET_RANK_PARAMS(...)
     self:record('SET_BULLET_RANK_PARAMS', ...)
+end
+
+
+function EclRunner:SPAWN_ENEMY_ABS(...)
+    self:record('SPAWN_ENEMY_ABS', ...)
+end
+
+function EclRunner:SPAWN_LASER_PATTERN_FIXED(...)
+    self:record('SPAWN_LASER_PATTERN_FIXED', ...)
+end
+
+function EclRunner:STOP_LASER(...)
+    self:record('STOP_LASER', ...)
+end
+
+function EclRunner:SET_LASER_IDX(...)
+    self:record('SET_LASER_IDX', ...)
+end
+
+function EclRunner:SPAWN_ITEM(...)
+    self:record('SPAWN_ITEM', ...)
+end
+
+-- A signed value drawn from the generator: +1 or -1 times the magnitude.
+function EclRunner:RAND_SIGN(register, magnitude)
+    magnitude = self:derefInt(magnitude)
+    local sign = (self:randomU16() & 1) ~= 0 and 1 or -1
+    self:registerTable(register)[register] = sign * magnitude
+    self:record('RAND_SIGN', register, magnitude)
+end
+
+-- A value the game holds about a boss. The runner answers zero: what a script does with it is not
+-- this instruction's meaning, and the comparison records that the script asked.
+function EclRunner:GET_BOSS_INT(register, which)
+    which = self:derefInt(which)
+    self:registerTable(register)[register] = 0
+    self:record('GET_BOSS_INT', register, which)
 end
 
 function EclRunner:END()

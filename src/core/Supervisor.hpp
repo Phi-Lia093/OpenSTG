@@ -87,11 +87,14 @@ struct GameConfiguration
     u8 playSounds;
     u8 defaultDifficulty;
     u8 windowed;
+    // An index into the resolution table in ConfigFile.cpp. 1 is 1280x960, which is what a window
+    // opens at when the setting is absent.
+    u8 resolution;
     u8 frameskipConfig;
     u8 effectQuality;
     u8 slowMode;
     u8 shotSlow;
-    u8 unused_27[13];
+    u8 unused_27[12];
     union {
         u32 opts;
         struct

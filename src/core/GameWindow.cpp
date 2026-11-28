@@ -6,7 +6,9 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
+
 
 #ifdef _WIN32
 #include "render/GL.hpp"
@@ -22,6 +24,33 @@
 #include "audio/SoundPlayer.hpp"
 #include "game/Stage.hpp"
 #include "core/Supervisor.hpp"
+
+// The window size the configuration asks for, as a multiple of the game's 640x480.
+//
+// TH07_RENDER_SCALE overrides it, which is what makes a size testable without editing the
+// configuration between runs. The configuration is the normal way to choose.
+i32 GameRenderScale()
+{
+    // Must match kResolutionNames in ConfigFile.cpp: the entry's width divided by 640.
+    static const i32 multiples[] = {1, 2, 3, 4, 6};
+
+    static const i32 scale = [] {
+        const char *value = SDL_getenv("TH07_RENDER_SCALE");
+        if (value)
+        {
+            const i32 asked = (i32)atoi(value);
+            return asked < 1 ? 1 : (asked > 8 ? 8 : asked);
+        }
+        const i32 chosen = g_Supervisor.cfg.resolution;
+        const i32 count = (i32)(sizeof(multiples) / sizeof(multiples[0]));
+        if (chosen < 0 || chosen >= count)
+        {
+            return 2; // 1280x960, the default
+        }
+        return multiples[chosen];
+    }();
+    return scale;
+}
 #include "render/GL.hpp"
 #include "render/ZunGraphics.hpp"
 
@@ -201,8 +230,10 @@ ZunResult GameWindow::CreateGameWindow()
     }
     else
     {
-        SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_WIDTH_NUMBER, GAME_WINDOW_WIDTH);
-        SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_HEIGHT_NUMBER, GAME_WINDOW_HEIGHT);
+        SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_WIDTH_NUMBER,
+                              GAME_WINDOW_WIDTH * GameRenderScale());
+        SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_HEIGHT_NUMBER,
+                              GAME_WINDOW_HEIGHT * GameRenderScale());
     }
 
     g_GameWindow.isAppActive = 1;

@@ -8,6 +8,16 @@
 
 extern u64 g_LastPerfCounter;
 
+// How many pixels the game draws for each of its own.
+//
+// The game's coordinates are 640x480 and stay that way; this says how large a picture those
+// coordinates are drawn into, and how large the window is made to show it. TH07_RENDER_SCALE sets
+// it, and 1 -- also what an unset variable means -- is the original size.
+//
+// Read once: the value does not change while the game runs, and it is asked for while the window
+// is still being created, before anything that could log a mistake exists.
+i32 GameRenderScale();
+
 enum RenderResult
 {
     RENDER_RESULT_EXIT_SUCCESS_2 = -1,

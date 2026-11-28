@@ -444,14 +444,29 @@ void AnmManager::LoadSprite(u32 spriteIdx, AnmLoadedSprite *sprite)
     this->sprites[spriteIdx] = *sprite;
     this->sprites[spriteIdx].spriteId = this->loadedSpriteCount++;
 
+    // The UV rectangle, pulled in by half a texel on each side.
+    //
+    // A sprite whose lower edge is the texture's last row has an end coordinate of exactly 1.0,
+    // and the texture repeats: at 1.0 the sampler wraps to row 0, which in these sheets is white.
+    // Linear filtering blends that white into the last row of the sprite, and where the sprite is
+    // one tile of a tiled background the result is a pale line at every seam. Half a texel is
+    // enough to keep the sampling inside the sprite at any magnification, and small enough not to
+    // lose any of it.
+    const f32 halfTexelX = 0.5f / this->sprites[spriteIdx].textureWidth;
+    const f32 halfTexelY = 0.5f / this->sprites[spriteIdx].textureHeight;
+
     this->sprites[spriteIdx].uvStart.x =
-        this->sprites[spriteIdx].startPixelInclusive.x / (this->sprites[spriteIdx].textureWidth);
+        this->sprites[spriteIdx].startPixelInclusive.x / (this->sprites[spriteIdx].textureWidth) +
+        halfTexelX;
     this->sprites[spriteIdx].uvEnd.x =
-        this->sprites[spriteIdx].endPixelInclusive.x / (this->sprites[spriteIdx].textureWidth);
+        this->sprites[spriteIdx].endPixelInclusive.x / (this->sprites[spriteIdx].textureWidth) -
+        halfTexelX;
     this->sprites[spriteIdx].uvStart.y =
-        this->sprites[spriteIdx].startPixelInclusive.y / (this->sprites[spriteIdx].textureHeight);
+        this->sprites[spriteIdx].startPixelInclusive.y / (this->sprites[spriteIdx].textureHeight) +
+        halfTexelY;
     this->sprites[spriteIdx].uvEnd.y =
-        this->sprites[spriteIdx].endPixelInclusive.y / (this->sprites[spriteIdx].textureHeight);
+        this->sprites[spriteIdx].endPixelInclusive.y / (this->sprites[spriteIdx].textureHeight) -
+        halfTexelY;
     this->sprites[spriteIdx].widthPx = (this->sprites[spriteIdx].endPixelInclusive.x -
                                         this->sprites[spriteIdx].startPixelInclusive.x) /
                                        sprite->cols;

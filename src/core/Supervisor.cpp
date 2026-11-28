@@ -871,6 +871,10 @@ ZunResult Supervisor::LoadConfig(const char *configFilename)
     g_Supervisor.cfg.playSounds = 1;
     g_Supervisor.cfg.defaultDifficulty = (u8)DIFF_NORMAL;
     g_Supervisor.cfg.windowed = 0;
+    // 1280x960, which is the second entry in the resolution table. A window opens at twice the
+    // game's own size rather than at 640x480: on a modern display the original is small enough to
+    // read as a thumbnail, and every size offered is a whole multiple so nothing is interpolated.
+    g_Supervisor.cfg.resolution = 1;
     g_Supervisor.cfg.frameskipConfig = 0;
     g_Supervisor.cfg.controllerMapping = g_ControllerMapping;
     g_Supervisor.cfg.effectQuality = QUALITY_BEAUTIFUL;

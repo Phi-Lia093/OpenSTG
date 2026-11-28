@@ -17,8 +17,12 @@ not about making the game run.
 The build targets Windows and uses desktop OpenGL 3.3. See
 [ARCHITECTURE.md](ARCHITECTURE.md) for how the code is laid out today and
 [ROADMAP.md](ROADMAP.md) for the order the work is planned in.
-[ANM.md](ANM.md) covers the first piece of work that is finished: the animations are Lua now,
-and the binary format they came from is gone.
+
+Two of the stages are finished and documented on their own:
+
+- [ANM.md](ANM.md) — the animations are Lua now, and the binary format they came from is gone.
+- [RESOLUTION.md](RESOLUTION.md) — the game is drawn at whatever size the window is, while its
+  coordinates stay 640×480.
 
 ## Building
 

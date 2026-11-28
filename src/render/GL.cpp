@@ -4,11 +4,14 @@
 #include "render/GL.hpp"
 
 #include <SDL3/SDL_error.h>
+#include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_video.h>
 #include <cstddef>
+#include <cstdlib>
 
 #include "script/AnmManager.hpp"
+#include "core/GameErrorContext.hpp"
 #include "core/GameWindow.hpp"
 #include "core/Supervisor.hpp"
 
@@ -49,6 +52,7 @@ const char *vertexShaderSource =
     "uniform mat4 u_TextureMatrix;\n"
     "uniform bool u_ScreenSpace;\n"
     "uniform vec4 u_Viewport;\n"
+    "uniform vec2 u_RenderSize;\n"
     "\n"
     "layout(location = 0) in vec3 a_Position;\n"
     "layout(location = 1) in vec4 a_Color;\n"
@@ -61,8 +65,22 @@ const char *vertexShaderSource =
     "void main() {\n"
     "    v_Color = a_Color.bgra;\n"
     "    if (u_ScreenSpace) {\n"
-    "        float x = (a_Position.x - u_Viewport.x) / u_Viewport.z * 2.0 - 1.0;\n"
-    "        float y = 1.0 - (a_Position.y - u_Viewport.y) / u_Viewport.w * 2.0;\n"
+    "        // Snap to the render pixel grid before normalising, not after.\n"
+    "        //\n"
+    "        // The game's coordinates are whole numbers of its own pixels -- a background tiled in\n"
+    "        // 32-pixel squares has vertices at 0, 32, 64 and so on, and adjacent edges therefore\n"
+    "        // share a coordinate. Dividing such a coordinate by the viewport width and multiplying\n"
+    "        // back does not return it: 16/640 is not representable in binary, so the two edges of\n"
+    "        // one seam land either side of the boundary by a fraction of a pixel. At 640x480 the\n"
+    "        // fraction is smaller than a pixel and the rasteriser rounds it away; at twice the size\n"
+    "        // it is not, and a one-pixel gap opens between every pair of tiles.\n"
+    "        //\n"
+    "        // Rounding the position to the nearest render pixel first makes the seam exact at any\n"
+    "        // size: both edges compute the same integer, so both map to the same normalised value.\n"
+    "        vec2 scale = u_RenderSize / u_Viewport.zw;\n"
+    "        vec2 snapped = floor((a_Position.xy - u_Viewport.xy) * scale + 0.5) / scale;\n"
+    "        float x = (snapped.x) / u_Viewport.z * 2.0 - 1.0;\n"
+    "        float y = 1.0 - (snapped.y) / u_Viewport.w * 2.0;\n"
     "        gl_Position = vec4(x, y, a_Position.z, 1.0);\n"
     "        v_TexCoord = a_TexCoord;\n"
     "        v_FogFragCoord = a_Position.z;\n"
@@ -177,19 +195,29 @@ ZunGraphics *GLGraphics::Init()
 
     SDL_GL_MakeCurrent(g_GameWindow.window, ctx);
 
+    // The buffer is the size of the window's content: the game draws 640x480 worth of coordinates
+    // into it, and the window was made as large as this, so the two match pixel for pixel. Using
+    // the same number for both is what makes a scale of 2 show the game at twice the size rather
+    // than merely rendering it more finely and then shrinking it back.
+    const i32 scale = GameRenderScale();
+    gfx->renderWidth = 640 * scale;
+    gfx->renderHeight = 480 * scale;
+
     glGenFramebuffers(1, &gfx->fbo);
     glBindFramebuffer(GL_FRAMEBUFFER, gfx->fbo);
 
     glGenTextures(1, &gfx->fboColor);
     glBindTexture(GL_TEXTURE_2D, gfx->fboColor);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 640, 480, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, gfx->renderWidth, gfx->renderHeight, 0, GL_RGBA,
+                 GL_UNSIGNED_BYTE, NULL);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, gfx->fboColor, 0);
 
     glGenRenderbuffers(1, &gfx->fboDepth);
     glBindRenderbuffer(GL_RENDERBUFFER, gfx->fboDepth);
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, 640, 480);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, gfx->renderWidth,
+                          gfx->renderHeight);
     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER,
                               gfx->fboDepth);
 
@@ -260,6 +288,7 @@ ZunGraphics *GLGraphics::Init()
     gfx->u_TextureMatrix = glGetUniformLocation(gfx->shaderProgram, "u_TextureMatrix");
     gfx->u_ScreenSpace = glGetUniformLocation(gfx->shaderProgram, "u_ScreenSpace");
     gfx->u_Viewport = glGetUniformLocation(gfx->shaderProgram, "u_Viewport");
+    gfx->u_RenderSize = glGetUniformLocation(gfx->shaderProgram, "u_RenderSize");
     gfx->u_UseTexture = glGetUniformLocation(gfx->shaderProgram, "u_UseTexture");
     gfx->u_Texture = glGetUniformLocation(gfx->shaderProgram, "u_Texture");
     gfx->u_ColorOpRgb = glGetUniformLocation(gfx->shaderProgram, "u_ColorOpRgb");
@@ -437,7 +466,15 @@ void GLGraphics::GetViewport(ZunViewport &viewport)
 void GLGraphics::SetViewport(const ZunViewport &viewport)
 {
     this->viewport = viewport;
-    glViewport(viewport.x, 480 - (viewport.y + viewport.height), viewport.width, viewport.height);
+
+    // glViewport names the part of the buffer the normalised coordinates land in, so it has to be
+    // the buffer's size rather than the game's. The game's viewport is 640x480 and stays that; the
+    // buffer may be larger, and the whole of it is the picture. Passing the game's size instead
+    // drew the picture into the bottom-left corner of a larger buffer, at its original size.
+    const i32 scaleX = this->renderWidth / 640;
+    const i32 scaleY = this->renderHeight / 480;
+    glViewport(viewport.x * scaleX, this->renderHeight - (viewport.y + viewport.height) * scaleY,
+               viewport.width * scaleX, viewport.height * scaleY);
     stateCache.dirtyViewport = true;
 }
 
@@ -730,6 +767,7 @@ void GLGraphics::DrawPrimitive(PrimitiveType type, i32 startVertex, i32 primitiv
     {
         glUniform4f(u_Viewport, (f32)viewport.x, (f32)viewport.y, (f32)viewport.width,
                     (f32)viewport.height);
+        glUniform2f(u_RenderSize, (f32)this->renderWidth, (f32)this->renderHeight);
         stateCache.dirtyViewport = false;
     }
 
@@ -859,6 +897,7 @@ void GLGraphics::DrawPrimitiveUP(PrimitiveType type, i32 primitiveCount, const v
     {
         glUniform4f(u_Viewport, (f32)viewport.x, (f32)viewport.y, (f32)viewport.width,
                     (f32)viewport.height);
+        glUniform2f(u_RenderSize, (f32)this->renderWidth, (f32)this->renderHeight);
         stateCache.dirtyViewport = false;
     }
 
@@ -968,7 +1007,9 @@ void GLGraphics::SwapBuffers()
     SDL_GL_SwapWindow(g_GameWindow.window);
 
     glBindFramebuffer(GL_FRAMEBUFFER, this->fbo);
-    glViewport(viewport.x, 480 - (viewport.y + viewport.height), viewport.width, viewport.height);
+    // Through SetViewport, so the scale applied here is the one applied everywhere else rather
+    // than a second copy of the same arithmetic that could drift from it.
+    SetViewport(this->viewport);
 
     if (blendEnabled)
     {

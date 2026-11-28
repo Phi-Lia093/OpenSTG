@@ -246,6 +246,14 @@ class GLGraphics : public ZunGraphics
     GLuint fboColor = 0;
     GLuint fboDepth = 0;
 
+    // The size of the off-screen buffer the game draws into. The game's coordinates stay 640x480
+    // whatever this is: they are normalised by the viewport and land in whatever the buffer holds,
+    // so making the buffer larger refines the picture rather than changing the layout.
+    //
+    // TH07_RENDER_SCALE sets it as a multiple of 640x480. 1 is the original size.
+    i32 renderWidth = 640;
+    i32 renderHeight = 480;
+
     GLuint unitQuadVao = 0;
     GLuint unitQuadVbo = 0;
 
@@ -263,6 +271,8 @@ class GLGraphics : public ZunGraphics
 
     GLint u_Model, u_View, u_Proj, u_TextureMatrix;
     GLint u_ScreenSpace, u_Viewport;
+    // The buffer's size, so the shader can snap screen-space vertices to its pixel grid.
+    GLint u_RenderSize;
     GLint u_UseTexture, u_Texture;
     GLint u_ColorOpRgb, u_ColorOpAlpha, u_TexArg, u_TextureFactor;
     GLint u_AlphaTest, u_AlphaRef;

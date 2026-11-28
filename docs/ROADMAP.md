@@ -15,14 +15,15 @@ somewhere the loops were short.
 | --- | --- | --- | --- |
 | 1 | Data container: PBG4 → loose files | Low | **Done** |
 | 2 | i18n: text extracted, UTF-8 throughout | Medium | Planned |
-| 3 | Resolution independence | Medium | Planned |
+| 3 | Resolution independence | Medium | **Done** |
 | 4 | Audio: new subsystem for SE and BGM | Medium | Planned |
 | 5 | Configuration: binary cfg → TOML | Low | **Done** |
 | 6 | ANM: binary animations → Lua | High | **Done** |
 | 7 | ECL: byte-code → Lua | High | Planned |
 
-Stages 1, 2 and 3 are ordered first because the later work is easier when assets are
-plain files, strings are externalized, and the coordinate system is not fixed at 640×480.
+Stage 3 was done before 2 because the two do not depend on each other and the screen one was
+the smaller of the two problems. Text is still untranslated, and the work for it is unaffected by
+the picture now being drawn at whatever size the window is.
 
 ---
 
@@ -84,7 +85,7 @@ language can be added by editing a data file alone.
 
 ---
 
-## Stage 3 — Resolution independence
+## Stage 3 — Resolution independence — Done
 
 **Goal.** The game renders correctly at any window size, including widescreen.
 
@@ -92,26 +93,32 @@ language can be added by editing a data file alone.
 having it done makes later visual work (new UI layouts, translations with different text
 widths) much easier.
 
-**What exists.** The design assumes 640×480 throughout. `AsciiManager` sets the viewport
-to those dimensions, the shader maps screen pixels into clip space using the viewport, and
-various gameplay constants are in 640×480 units.
+**Result.** The game draws into an off-screen buffer sized to the window, and that buffer is
+copied to the window at the end of each frame, scaled and centred. The game's coordinates stay
+640×480 and nothing in the game knows the buffer's size, so every collision check and every menu
+position is untouched.
 
-**Approach.**
+`resolution` in the configuration names a window size, each entry a whole multiple of 640×480 so
+the picture stays pixel-exact. Fullscreen uses the display's resolution with the 4:3 picture
+centred and bars at the sides.
 
-- Separate the *logical* coordinate space from the *window* size. The playfield keeps its
-  384×448 proportion; the surrounding area scales.
-- Check every place that hard-codes 640 or 480 and decide whether it means a logical unit
-  or a window pixel.
-- Decide what happens outside the original 4:3 area in a widescreen window: letterbox,
-  extended background, or see-through.
+See [RESOLUTION.md](RESOLUTION.md).
 
-**Risks.** The faithful-reconstruction code is full of literals that are correct at
-640×480. Distinguishing "this is a screen coordinate" from "this is a design constant" is
-the real work, and getting it wrong shows up as subtle misalignment rather than obvious
-breakage.
+**What it took.** Three faults, each only visible once the one before was fixed: the picture drawn
+into the corner of the buffer because `glViewport` was given the game's size instead of the
+buffer's; a seam between every pair of tiles because normalising a shared edge coordinate and
+coming back does not return it; and those seams being pale because the textures repeat and a
+sprite touching the last row sampled the white row at the wrap. The last two would have been
+found from a screenshot of the fault in a fraction of the time it took to read the drawing code
+and reason about float precision.
+
+The artwork is still 2003's. Scaling it up keeps its edges as sharp as the buffer allows but
+cannot add detail, so the visible gain is in text, sprite outlines and the precision of
+interpolated motion. Redrawing the art is a separate job; nothing here would need to change for
+it.
 
 **Done when** the game runs correctly at several window sizes, including a widescreen one,
-with the playfield proportion preserved.
+with the playfield proportion preserved. Checked at 1x through 6x and in fullscreen.
 
 ---
 

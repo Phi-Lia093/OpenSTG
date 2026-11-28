@@ -66,6 +66,11 @@ Each resource type has one manager, and they are global singletons:
 against: transform matrices, texture stage state, render state, clear, viewport, draw
 primitives. `GLGraphics` implements it on OpenGL 3.3 core. Both live in `src/render/`.
 
+The game draws into an off-screen buffer and that buffer is copied to the window at the end of
+each frame, scaled and centred with bars where the window is not 4:3. The buffer is sized to the
+window, so the game is drawn at whatever resolution the window is while its own coordinates stay
+640×480. See [RESOLUTION.md](RESOLUTION.md).
+
 The D3D model shows up directly in the shader, which reproduces the fixed-function
 pipeline rather than replacing it:
 

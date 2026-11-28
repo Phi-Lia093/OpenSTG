@@ -120,6 +120,26 @@ const char *const kDifficultyNames[] = {"easy", "normal", "hard", "lunatic", "ex
 const char *const kQualityNames[] = {"worst", "medium", "beautiful", NULL};
 const char *const kMusicNames[] = {"off", "wav", "midi", NULL};
 
+// The window sizes offered, each a whole multiple of the game's 640x480. The multiple is what
+// keeps a window pixel-exact: at 1.5x or 2.5x every game pixel would land between screen pixels
+// and be interpolated, which shows on the text first.
+//
+// Fullscreen ignores this and uses the display's own resolution, with the 4:3 picture centred and
+// bars at the sides -- the game's coordinates are 640x480 and the picture keeps that shape
+// whatever it is drawn into.
+const char *const kResolutionNames[] = {
+    "640x480",      // 1x, the original
+    "1280x960",     // 2x
+    "1920x1440",    // 3x
+    "2560x1920",    // 4x
+    "3840x2880",    // 6x, close to filling a 4K screen across
+    NULL};
+
+// Must match kResolutionNames, in the same order.
+const u32 kResolutions[][2] = {
+    {640, 480}, {1280, 960}, {1920, 1440}, {2560, 1920}, {3840, 2880},
+};
+
 // --- writing --------------------------------------------------------------------
 
 std::string Quote(const char *text)
@@ -271,6 +291,7 @@ bool LoadText(const char *text, GameConfiguration &config)
     ReadChoice(doc, "game.default_difficulty", config.defaultDifficulty, kDifficultyNames);
     config.playSounds = ReadBool(doc, "game.play_sounds", config.playSounds ? 1u : 0u);
     config.windowed = ReadBool(doc, "game.windowed", config.windowed ? 1u : 0u);
+    ReadChoice(doc, "game.resolution", config.resolution, kResolutionNames);
 
     long long frameskip = config.frameskipConfig;
     ReadInt(doc, "game.frameskip", frameskip, 0, 2);
@@ -337,6 +358,8 @@ std::string Serialize(const GameConfiguration &config)
                 "easy normal hard lunatic extra phantasm");
     WriteBool(out, "play_sounds", config.playSounds, "");
     WriteBool(out, "windowed", config.windowed, "");
+    WriteChoice(out, "resolution", config.resolution, kResolutionNames,
+                "window size; a whole multiple of 640x480 keeps pixels exact");
     WriteInt(out, "frameskip", config.frameskipConfig, "0..2");
     WriteChoice(out, "effect_quality", config.effectQuality, kQualityNames,
                 "worst medium beautiful");

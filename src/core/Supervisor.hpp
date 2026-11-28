@@ -58,25 +58,53 @@ enum SupervisorState
     SUPERVISOR_STATE_NEXT_STAGE_USELESS,
 };
 
-struct ControllerMapping
+
+// The key bound to each action, as an SDL scancode. -1 is unbound.
+//
+// One key per action, unlike the game's built-in table which lets several keys reach the same
+// action -- both shifts for focus, both controls for skip, the arrow keys and the numeric keypad
+// for the directions. A binding the player sets should be the one they pressed, and a second key
+// arriving at the same action afterwards is confusing when the menu shows only one of them.
+//
+// The directions are here as well. They are not merely a convenience for players without a
+// gamepad: the menu is driven by the same actions, and a binding that moved the player but not the
+// cursor would be worse than not offering it.
+struct KeyMapping
 {
-    i16 shootButton;
-    i16 bombButton;
-    i16 focusButton;
-    i16 menuButton;
-    i16 upButton;
-    i16 downButton;
-    i16 leftButton;
-    i16 rightButton;
-    i16 skipButton;
+    i16 shoot;
+    i16 bomb;
+    i16 focus;
+    i16 menu;
+    i16 up;
+    i16 down;
+    i16 left;
+    i16 right;
+    i16 skip;
+    // Keys that are not controls but commands: leaving a run, restarting one, and closing the
+    // game. They were fixed keys before; making them bindable is what lets every key the game
+    // reads be chosen rather than assumed.
+    i16 returnToTitle;
+    i16 reset;
+    i16 quit;
 };
-static_assert(sizeof(ControllerMapping) == 0x12);
-extern ControllerMapping g_ControllerMapping;
+
+// The defaults, used when the configuration has no key section and when the key config menu's
+// reset row is chosen.
+extern const KeyMapping g_DefaultKeyMapping;
+
+// The keys currently bound, in the configuration file's [keys] section.
+//
+// Kept beside GameConfiguration rather than inside it: that struct's layout is pinned to the
+// original binary's by a static assert, and it describes the original game's settings. This one
+// is new, and giving it a place of its own says so.
+extern KeyMapping g_KeyMapping;
 
 struct GameConfiguration
 {
-    ControllerMapping controllerMapping;
-    u8 pad[2];
+    // The gamepad button mapping the original stored here. The game no longer reads a gamepad, but
+    // the layout of this struct matches the original's and is checked against it, so the space it
+    // used is kept as padding rather than removed.
+    u8 pad[2 + 0x12];
     i32 version;
     i16 padAxisX;
     i16 padAxisY;
@@ -110,6 +138,9 @@ struct GameConfiguration
             u32 disableTextureBlend : 1;
             u32 forceReferenceRender : 1;
             u32 disableFog : 1;
+            // The original turned this on to stop using DirectInput for pad and keyboard. Neither
+            // exists here, but the bit is part of the stored layout and the setting is still
+            // written, so it is kept rather than renumbered.
             u32 disableDinput : 1;
             u32 redrawEveryFrame : 1;
             u32 preloadBgm : 1;
@@ -142,7 +173,6 @@ struct Supervisor
     static ZunResult LoadGameData();
     ZunResult PlayAudio(const char *path);
     ZunResult PlayLoadedAudio(i32 idx);
-    ZunResult SetupInput();
     i32 TakeSnapshot(const char *filename);
     ZunResult StopAudio();
     void TickTimer(i32 *frames, f32 *subFrames);
@@ -167,7 +197,6 @@ struct Supervisor
     }
 
     ZunGraphics *gfxDevice;
-    SDL_Gamepad *controller;
     ZunMatrix viewMatrix;
     ZunMatrix projectionMatrix;
     ZunMatrix viewProjectionMatrix;

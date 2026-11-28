@@ -26,8 +26,8 @@ enum TouhouButton
     TH_BUTTON_DOWN_RIGHT = TH_BUTTON_DOWN | TH_BUTTON_RIGHT,
     TH_BUTTON_DIRECTION = TH_BUTTON_DOWN | TH_BUTTON_RIGHT | TH_BUTTON_UP | TH_BUTTON_LEFT,
 
-    TH_BUTTON_SELECTMENU = TH_BUTTON_ENTER | TH_BUTTON_SHOOT,
-    TH_BUTTON_RETURNMENU = TH_BUTTON_MENU | TH_BUTTON_BOMB,
+    TH_BUTTON_SELECTMENU = TH_BUTTON_SHOOT,
+    TH_BUTTON_RETURNMENU = TH_BUTTON_MENU,
     TH_BUTTON_WRONG_CHEATCODE = TH_BUTTON_SHOOT | TH_BUTTON_BOMB | TH_BUTTON_MENU | TH_BUTTON_Q |
                                 TH_BUTTON_S | TH_BUTTON_ENTER,
     TH_BUTTON_ANY = 0xFFFF,
@@ -44,9 +44,6 @@ enum TouhouButton
 
 namespace Controller
 {
-u16 GetControllerInput(u16 buttons);
-u8 *GetControllerState();
 u16 GetInput();
 void ResetKeyboard();
-u32 SetButton(u16 *outButtons, i32 controllerButton, u32 thButton);
 } // namespace Controller

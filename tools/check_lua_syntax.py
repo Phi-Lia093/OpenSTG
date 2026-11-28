@@ -150,7 +150,7 @@ def main() -> int:
         print(result.stderr[-3000:])
         return 1
 
-    files = sorted(Path(ROOT / 'build/run/th07.data/anm').glob('*/animation.lua'))
+    files = sorted(Path(ROOT / 'assets/anm').glob('*/animation.lua'))
     run = subprocess.run([str(BUILD / 'lua_check.exe')] + [str(f) for f in files],
                          capture_output=True, text=True, errors='replace')
 

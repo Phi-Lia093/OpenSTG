@@ -24,6 +24,7 @@ void LogMessage(const char *format, ...)
 #define SDL_Log LogMessage
 #else
 #include <SDL3/SDL_iostream.h>
+#include <SDL3/SDL_scancode.h>
 #include "core/Log.hpp"
 // Through the game's one logging interface, so a complaint about the configuration reaches
 // log.txt along with everything else rather than only the console.
@@ -90,6 +91,78 @@ void ReadI16(const Toml::Document &doc, const char *key, i16 &value)
     ReadInt(doc, key, read, -32768, 32767);
     value = (i16)read;
 }
+
+// The key names the configuration accepts, with the scancodes they mean.
+//
+// A name is stored instead of the number because SDL's scancodes are not a stable numbering to
+// put in a file people read and edit; the set below is the keys a player is likely to want, and
+// the menu can only produce those as well, so a binding always round-trips through this table.
+struct KeyName
+{
+    const char *name;
+    i16 scancode;
+};
+
+const KeyName kKeyNames[] = {
+    {"a", SDL_SCANCODE_A},           {"b", SDL_SCANCODE_B},           {"c", SDL_SCANCODE_C},
+    {"d", SDL_SCANCODE_D},           {"e", SDL_SCANCODE_E},           {"f", SDL_SCANCODE_F},
+    {"g", SDL_SCANCODE_G},           {"h", SDL_SCANCODE_H},           {"i", SDL_SCANCODE_I},
+    {"j", SDL_SCANCODE_J},           {"k", SDL_SCANCODE_K},           {"l", SDL_SCANCODE_L},
+    {"m", SDL_SCANCODE_M},           {"n", SDL_SCANCODE_N},           {"o", SDL_SCANCODE_O},
+    {"p", SDL_SCANCODE_P},           {"q", SDL_SCANCODE_Q},           {"r", SDL_SCANCODE_R},
+    {"s", SDL_SCANCODE_S},           {"t", SDL_SCANCODE_T},           {"u", SDL_SCANCODE_U},
+    {"v", SDL_SCANCODE_V},           {"w", SDL_SCANCODE_W},           {"x", SDL_SCANCODE_X},
+    {"y", SDL_SCANCODE_Y},           {"z", SDL_SCANCODE_Z},
+    {"0", SDL_SCANCODE_0},           {"1", SDL_SCANCODE_1},           {"2", SDL_SCANCODE_2},
+    {"3", SDL_SCANCODE_3},           {"4", SDL_SCANCODE_4},           {"5", SDL_SCANCODE_5},
+    {"6", SDL_SCANCODE_6},           {"7", SDL_SCANCODE_7},           {"8", SDL_SCANCODE_8},
+    {"9", SDL_SCANCODE_9},
+    {"left shift", SDL_SCANCODE_LSHIFT},   {"right shift", SDL_SCANCODE_RSHIFT},
+    {"left ctrl", SDL_SCANCODE_LCTRL},     {"right ctrl", SDL_SCANCODE_RCTRL},
+    {"left alt", SDL_SCANCODE_LALT},       {"right alt", SDL_SCANCODE_RALT},
+    {"space", SDL_SCANCODE_SPACE},         {"tab", SDL_SCANCODE_TAB},
+    {"enter", SDL_SCANCODE_RETURN},        {"escape", SDL_SCANCODE_ESCAPE},
+    {"backspace", SDL_SCANCODE_BACKSPACE},
+    {"arrow up", SDL_SCANCODE_UP},         {"arrow down", SDL_SCANCODE_DOWN},
+    {"arrow left", SDL_SCANCODE_LEFT},     {"arrow right", SDL_SCANCODE_RIGHT},
+    {"home", SDL_SCANCODE_HOME},           {"end", SDL_SCANCODE_END},
+    {"page up", SDL_SCANCODE_PAGEUP},      {"page down", SDL_SCANCODE_PAGEDOWN},
+    {"insert", SDL_SCANCODE_INSERT},       {"delete", SDL_SCANCODE_DELETE},
+    {",", SDL_SCANCODE_COMMA},             {".", SDL_SCANCODE_PERIOD},
+    {"/", SDL_SCANCODE_SLASH},             {";", SDL_SCANCODE_SEMICOLON},
+    {"'", SDL_SCANCODE_APOSTROPHE},        {"[", SDL_SCANCODE_LEFTBRACKET},
+    {"]", SDL_SCANCODE_RIGHTBRACKET},      {"-", SDL_SCANCODE_MINUS},
+    {"=", SDL_SCANCODE_EQUALS},            {"`", SDL_SCANCODE_GRAVE},
+};
+
+const i32 kKeyNameCount = (i32)(sizeof(kKeyNames) / sizeof(kKeyNames[0]));
+
+// Reads a key by name. "none" unbinds the action. An unknown name is reported and the current
+// binding kept, so a typo does not silently leave a control unusable.
+void ReadKey(const Toml::Document &doc, const char *key, i16 &value)
+{
+    const Toml::Value *entry = doc.Get(key);
+    if (!entry || entry->type != Toml::ValueType::String)
+    {
+        return;
+    }
+    if (entry->text == "none")
+    {
+        value = -1;
+        return;
+    }
+    for (i32 i = 0; i < kKeyNameCount; i++)
+    {
+        if (entry->text == kKeyNames[i].name)
+        {
+            value = kKeyNames[i].scancode;
+            return;
+        }
+    }
+    SDL_Log("config: %s = \"%s\" is not a key name, keeping the current binding", key,
+            entry->text.c_str());
+}
+
 
 // Reads a named choice. `names` is null-terminated. An unknown name is reported and the
 // current value kept.
@@ -198,6 +271,12 @@ void WriteBool(std::string &out, const char *key, u8 value, const char *comment)
     WriteField(out, key, value ? "true" : "false", comment);
 }
 
+void WriteString(std::string &out, const char *key, const char *value, const char *comment)
+{
+    // Quoted, because several of the key names are punctuation and one of them is a quote.
+    WriteField(out, key, std::string("\"") + value + "\"", comment);
+}
+
 void WriteBool(std::string &out, const char *key, u32 value, const char *comment)
 {
     WriteField(out, key, value ? "true" : "false", comment);
@@ -269,19 +348,21 @@ bool LoadText(const char *text, GameConfiguration &config)
         return false;
     }
 
-    const Toml::Value *controller = doc.Get("input.shot");
-    if (controller)
-    {
-        ReadI16(doc, "input.shot", config.controllerMapping.shootButton);
-        ReadI16(doc, "input.bomb", config.controllerMapping.bombButton);
-        ReadI16(doc, "input.focus", config.controllerMapping.focusButton);
-        ReadI16(doc, "input.menu", config.controllerMapping.menuButton);
-        ReadI16(doc, "input.up", config.controllerMapping.upButton);
-        ReadI16(doc, "input.down", config.controllerMapping.downButton);
-        ReadI16(doc, "input.left", config.controllerMapping.leftButton);
-        ReadI16(doc, "input.right", config.controllerMapping.rightButton);
-        ReadI16(doc, "input.skip", config.controllerMapping.skipButton);
-    }
+
+    // The keyboard binding, by key name rather than scancode number: a number in a file someone
+    // edits by hand says nothing, and SDL's numbers are not stable enough to be worth memorising.
+    ReadKey(doc, "keys.shoot", g_KeyMapping.shoot);
+    ReadKey(doc, "keys.bomb", g_KeyMapping.bomb);
+    ReadKey(doc, "keys.focus", g_KeyMapping.focus);
+    ReadKey(doc, "keys.menu", g_KeyMapping.menu);
+    ReadKey(doc, "keys.up", g_KeyMapping.up);
+    ReadKey(doc, "keys.down", g_KeyMapping.down);
+    ReadKey(doc, "keys.left", g_KeyMapping.left);
+    ReadKey(doc, "keys.right", g_KeyMapping.right);
+    ReadKey(doc, "keys.skip", g_KeyMapping.skip);
+    ReadKey(doc, "keys.return_to_title", g_KeyMapping.returnToTitle);
+    ReadKey(doc, "keys.reset", g_KeyMapping.reset);
+    ReadKey(doc, "keys.quit", g_KeyMapping.quit);
 
     long long lives = config.lifeCount;
     ReadInt(doc, "game.lives", lives, 0, 4);
@@ -323,7 +404,6 @@ bool LoadText(const char *text, GameConfiguration &config)
 
     config.preloadBgm = ReadBool(doc, "audio.preload_bgm", config.preloadBgm ? 1u : 0u);
 
-    config.disableDinput = ReadBool(doc, "input.disable_directinput", config.disableDinput ? 1u : 0u);
 
     config.disableVsync = ReadBool(doc, "display.disable_vsync", config.disableVsync ? 1u : 0u);
 
@@ -343,16 +423,23 @@ std::string Serialize(const GameConfiguration &config)
     out += "\n";
     out += "[input]\n";
     out += "# Controller button indices. -1 means unmapped.\n";
-    WriteInt(out, "shot", config.controllerMapping.shootButton, "");
-    WriteInt(out, "bomb", config.controllerMapping.bombButton, "");
-    WriteInt(out, "focus", config.controllerMapping.focusButton, "");
-    WriteInt(out, "menu", config.controllerMapping.menuButton, "");
-    WriteInt(out, "up", config.controllerMapping.upButton, "");
-    WriteInt(out, "down", config.controllerMapping.downButton, "");
-    WriteInt(out, "left", config.controllerMapping.leftButton, "");
-    WriteInt(out, "right", config.controllerMapping.rightButton, "");
-    WriteInt(out, "skip", config.controllerMapping.skipButton, "");
-    WriteBool(out, "disable_directinput", config.disableDinput, "");
+
+    out += "\n[keys]\n";
+    out += "# The keyboard binding, by key name. \"none\" leaves an action without a key.\n";
+    out += "# Every key the game reads is listed here; nothing is bound implicitly.\n";
+    WriteString(out, "shoot", KeyNameOf(g_KeyMapping.shoot), "");
+    WriteString(out, "bomb", KeyNameOf(g_KeyMapping.bomb), "");
+    WriteString(out, "focus", KeyNameOf(g_KeyMapping.focus), "");
+    WriteString(out, "menu", KeyNameOf(g_KeyMapping.menu), "");
+    WriteString(out, "up", KeyNameOf(g_KeyMapping.up), "");
+    WriteString(out, "down", KeyNameOf(g_KeyMapping.down), "");
+    WriteString(out, "left", KeyNameOf(g_KeyMapping.left), "");
+    WriteString(out, "right", KeyNameOf(g_KeyMapping.right), "");
+    WriteString(out, "skip", KeyNameOf(g_KeyMapping.skip), "");
+    out += "# Leaving a run, restarting one, and closing the game.\n";
+    WriteString(out, "return_to_title", KeyNameOf(g_KeyMapping.returnToTitle), "");
+    WriteString(out, "reset", KeyNameOf(g_KeyMapping.reset), "");
+    WriteString(out, "quit", KeyNameOf(g_KeyMapping.quit), "");
 
     out += "\n[game]\n";
     WriteInt(out, "lives", config.lifeCount, "0..4");
@@ -425,6 +512,23 @@ bool Save(const char *path, const GameConfiguration &config)
         return false;
     }
     return true;
+}
+
+// The name of a bound key, or "none". Used when writing, and by anything that shows a binding.
+const char *KeyNameOf(i16 scancode)
+{
+    if (scancode < 0)
+    {
+        return "none";
+    }
+    for (i32 i = 0; i < kKeyNameCount; i++)
+    {
+        if (kKeyNames[i].scancode == scancode)
+        {
+            return kKeyNames[i].name;
+        }
+    }
+    return "none";
 }
 
 } // namespace ConfigFile

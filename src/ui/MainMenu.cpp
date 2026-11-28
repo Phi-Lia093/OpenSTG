@@ -49,22 +49,20 @@ const char *g_CharacterAndShottypeReplayStrings[6] = {
 
 i16 g_LastJoystickInput = 32;
 
-const char *g_KeyConfigStrings[12] = {
-    "ショット、決定ボタンを設定します",
-    "ボム、キャンセルボタンを設定します",
-    "低速移動ボタンを設定します",
-    "メッセージスキップボタンを設定します",
-    "ポーズボタンを設定します",
-    "上移動ボタンを設定します",
-    "下移動ボタンを設定します",
-    "左移動ボタンを設定します",
-    "右移動ボタンを設定します",
-    "ショット押しっぱなしで低速移動になるようにします",
-    "初期設定に戻します",
-    "おおよそ終了します",
-};
+// Which VM draws each options row, in the order the rows appear.
+//
+// The pictures were laid out for the original nine rows, one VM each from vms[9], and each VM sits
+// at a fixed place on the screen -- the list is not laid out from the array. The quit picture is
+// vms[17] at y 416, below the key config picture at vms[16] y 352. With key config gone, quit has
+// to move up into its place, so it keeps its own picture and is given the other's position.
+static const i32 kOptionRowVm[8] = {9, 10, 11, 12, 13, 14, 15, 17};
+static const f32 kOptionRowY[8] = {128, 176, 192, 208, 256, 256, 320, 352};
 
-const char *g_OptionsStrings[9] = {
+// The options menu. There is no key config entry: the binding is set in the configuration file,
+// which holds every setting in one place and can be edited without the game running. The menu it
+// replaced bound gamepad buttons, and a keyboard binding cannot be shown or chosen comfortably in
+// a list of this kind.
+const char *g_OptionsStrings[8] = {
     "プレイヤーの初期数を変更します。（初期設定　３）",
     "画面の色数を変更します。３２ＢＩＴだと最も綺麗に表示されます。",
     "ＢＧＭの再生方法を変更します。（初期設定　ＷＡＶ）",
@@ -72,7 +70,6 @@ const char *g_OptionsStrings[9] = {
     "ウィンドウかフルスクリーンか選択します",
     "弾が多い場面でわざと処理落ちさせます(スコア、リプレイ記録不可)",
     "全て初期設定にします",
-    "パッド操作のボタン配置を変更します",
     "おいそれと終了します",
 };
 
@@ -103,9 +100,6 @@ u32 MainMenu::OnUpdate(MainMenu *arg)
         break;
     case MENU_STATE_OPTIONS:
         result = arg->OnUpdateOptionsMenu();
-        break;
-    case MENU_STATE_KEY_CONFIG:
-        result = arg->OnUpdateKeyConfig();
         break;
     case MENU_STATE_NORMAL_SELECT_DIFFICULTY:
     case MENU_STATE_PRACTICE_SELECT_DIFFICULTY:
@@ -424,11 +418,19 @@ u32 MainMenu::OnUpdateOptionsMenu()
             g_AnmManager->SetInterruptActiveVms(this->vms, this->vmCount, 3);
             for (i = 0; i < ARRAY_SIZE_SIGNED(g_OptionsStrings); i++)
             {
-                g_AnmManager->SetActiveSprite(&this->vms[i + 9],
-                                              this->vms[i + 9].baseSpriteIdx + 1);
+                AnmVm *rowVm = &this->vms[kOptionRowVm[i]];
+                g_AnmManager->SetActiveSprite(rowVm, rowVm->baseSpriteIdx + 1);
             }
-            g_AnmManager->SetActiveSprite(&this->vms[this->cursor + 9],
-                                          (i32)this->vms[this->cursor + 9].baseSpriteIdx);
+            {
+                AnmVm *rowVm = &this->vms[kOptionRowVm[this->cursor]];
+                g_AnmManager->SetActiveSprite(rowVm, (i32)rowVm->baseSpriteIdx);
+            }
+            // Quit moves up into the place key config held, so the list has no gap. Its own VM
+            // stays at the position the animation gives it; the position is what changes.
+            this->vms[17].pos.y = kOptionRowY[7];
+            this->vms[17].prevPos.y = kOptionRowY[7];
+            // The picture key config used has no row now.
+            this->vms[16].active = 0;
             this->menuSubState = MENU_SUBSTATE_SELECT_INIT;
             this->inputDelayTimer = 0;
             this->selected = -1;
@@ -447,10 +449,13 @@ u32 MainMenu::OnUpdateOptionsMenu()
     {
         for (i = 0; i < ARRAY_SIZE_SIGNED(g_OptionsStrings); i++)
         {
-            g_AnmManager->SetActiveSprite(&this->vms[i + 9], this->vms[i + 9].baseSpriteIdx + 1);
+            AnmVm *rowVm = &this->vms[kOptionRowVm[i]];
+            g_AnmManager->SetActiveSprite(rowVm, rowVm->baseSpriteIdx + 1);
         }
-        g_AnmManager->SetActiveSprite(&this->vms[this->cursor + 9],
-                                      (i32)this->vms[this->cursor + 9].baseSpriteIdx);
+        {
+            AnmVm *rowVm = &this->vms[kOptionRowVm[this->cursor]];
+            g_AnmManager->SetActiveSprite(rowVm, (i32)rowVm->baseSpriteIdx);
+        }
     }
 
     if (this->selected != this->cursor)
@@ -688,12 +693,6 @@ skip_right_sound:
             g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
             g_SoundPlayer.ProcessQueues();
             break;
-        case MENU_CURSOR_OPTIONS_KEY_CONFIG:
-            this->cursor = 0;
-            SetMenuState(MENU_STATE_KEY_CONFIG);
-            g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
-            g_SoundPlayer.ProcessQueues();
-            return CHAIN_CALLBACK_RESULT_CONTINUE;
         case MENU_CURSOR_OPTIONS_EXIT:
         RETURN_TO_PREINPUT:
             this->cursor = MENU_CURSOR_PREINPUT_OPTIONS;
@@ -715,11 +714,15 @@ skip_right_sound:
         {
             goto RETURN_TO_PREINPUT;
         }
-        g_AnmManager->SetActiveSprite(&this->vms[this->cursor + 9],
-                                      this->vms[this->cursor + 9].baseSpriteIdx + 1);
+        {
+            AnmVm *was = &this->vms[kOptionRowVm[this->cursor]];
+            g_AnmManager->SetActiveSprite(was, was->baseSpriteIdx + 1);
+        }
         this->cursor = MENU_CURSOR_OPTIONS_EXIT;
-        g_AnmManager->SetActiveSprite(&this->vms[this->cursor + 9],
-                                      (i32)this->vms[this->cursor + 9].baseSpriteIdx);
+        {
+            AnmVm *now = &this->vms[kOptionRowVm[this->cursor]];
+            g_AnmManager->SetActiveSprite(now, (i32)now->baseSpriteIdx);
+        }
         g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
         g_SoundPlayer.ProcessQueues();
     }
@@ -731,271 +734,6 @@ LAB_00456e08:
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-void MainMenu::SwapMapping(i16 btnPressed, i16 oldMapping)
-{
-    if (this->controlMapping.shootButton == btnPressed)
-    {
-        this->controlMapping.shootButton = oldMapping;
-    }
-    if (this->controlMapping.bombButton == btnPressed)
-    {
-        this->controlMapping.bombButton = oldMapping;
-    }
-    if (this->controlMapping.focusButton == btnPressed)
-    {
-        this->controlMapping.focusButton = oldMapping;
-    }
-    if (this->controlMapping.upButton == btnPressed)
-    {
-        this->controlMapping.upButton = oldMapping;
-    }
-    if (this->controlMapping.downButton == btnPressed)
-    {
-        this->controlMapping.downButton = oldMapping;
-    }
-    if (this->controlMapping.leftButton == btnPressed)
-    {
-        this->controlMapping.leftButton = oldMapping;
-    }
-    if (this->controlMapping.rightButton == btnPressed)
-    {
-        this->controlMapping.rightButton = oldMapping;
-    }
-    if (this->controlMapping.menuButton == btnPressed)
-    {
-        this->controlMapping.menuButton = oldMapping;
-    }
-    if (this->controlMapping.skipButton == btnPressed)
-    {
-        this->controlMapping.skipButton = oldMapping;
-    }
-}
-
-u32 MainMenu::OnUpdateKeyConfig()
-{
-    AnmVm *vm;
-    i32 i;
-    i16 btnPressed;
-    u8 *controllerState;
-    AnmVm *cursorVmTmp;
-
-    switch (this->menuSubState)
-    {
-    case MENU_SUBSTATE_SELECT_INIT:
-        if (this->stateTimer == 0)
-        {
-            g_AnmManager->SetInterruptActiveVms(this->vms, this->vmCount, 4);
-            for (i = 0; i < ARRAY_SIZE_SIGNED(g_KeyConfigStrings); i++)
-            {
-                g_AnmManager->SetActiveSprite(&this->vms[i + 35],
-                                              this->vms[i + 35].baseSpriteIdx + 1);
-            }
-            g_AnmManager->SetActiveSprite(&this->vms[this->cursor + 35],
-                                          (i32)this->vms[this->cursor + 35].baseSpriteIdx);
-            this->menuSubState = MENU_SUBSTATE_SELECT_INIT;
-            this->inputDelayTimer = 0;
-            this->controlMapping = g_Supervisor.cfg.controllerMapping;
-            g_Supervisor.cfg.controllerMapping.upButton = -1;
-            g_Supervisor.cfg.controllerMapping.downButton = -1;
-
-            vm = &this->vms[47];
-            UpdateMenuDigits(vm, this->controlMapping.shootButton);
-            vm += 2;
-            UpdateMenuDigits(vm, this->controlMapping.bombButton);
-            vm += 2;
-            UpdateMenuDigits(vm, this->controlMapping.focusButton);
-            vm += 2;
-            UpdateMenuDigits(vm, this->controlMapping.skipButton);
-            vm += 2;
-            UpdateMenuDigits(vm, this->controlMapping.menuButton);
-            vm += 2;
-            UpdateMenuDigits(vm, this->controlMapping.upButton);
-            vm += 2;
-            UpdateMenuDigits(vm, this->controlMapping.downButton);
-            vm += 2;
-            UpdateMenuDigits(vm, this->controlMapping.leftButton);
-            vm += 2;
-            UpdateMenuDigits(vm, this->controlMapping.rightButton);
-
-            this->selected = -1;
-        }
-        this->menuSubState = MENU_SUBSTATE_SELECT_INPUT;
-        for (i = 0; i < ARRAY_SIZE(g_KeyConfigStrings); i++)
-        {
-            g_AnmManager->DrawStringFormat2(&this->descriptionVms[i], 0xfff0e0, 0x300000,
-                                            g_KeyConfigStrings[i]);
-        }
-    case MENU_SUBSTATE_SELECT_INPUT:
-        if (MoveCursorVertical(ARRAY_SIZE_SIGNED(g_KeyConfigStrings)))
-        {
-            for (i = 0; i < ARRAY_SIZE_SIGNED(g_KeyConfigStrings); i++)
-            {
-                g_AnmManager->SetActiveSprite(&this->vms[i + 35],
-                                              this->vms[i + 35].baseSpriteIdx + 1);
-            }
-            g_AnmManager->SetActiveSprite(&this->vms[this->cursor + 35],
-                                          (i32)this->vms[this->cursor + 35].baseSpriteIdx);
-        }
-        if (this->selected != this->cursor)
-        {
-            this->curDescriptionVm = &this->descriptionVms[this->cursor];
-            // this should be using SetInterrupt?
-            cursorVmTmp = this->curDescriptionVm;
-            cursorVmTmp->pendingInterrupt = 1;
-        }
-        this->selected = this->cursor;
-
-        vm = &this->vms[47];
-        UpdateMenuDigits(vm, this->controlMapping.shootButton);
-        vm += 2;
-        UpdateMenuDigits(vm, this->controlMapping.bombButton);
-        vm += 2;
-        UpdateMenuDigits(vm, this->controlMapping.focusButton);
-        vm += 2;
-        UpdateMenuDigits(vm, this->controlMapping.skipButton);
-        vm += 2;
-        UpdateMenuDigits(vm, this->controlMapping.menuButton);
-        vm += 2;
-        UpdateMenuDigits(vm, this->controlMapping.upButton);
-        vm += 2;
-        UpdateMenuDigits(vm, this->controlMapping.downButton);
-        vm += 2;
-        UpdateMenuDigits(vm, this->controlMapping.leftButton);
-        vm += 2;
-        UpdateMenuDigits(vm, this->controlMapping.rightButton);
-
-        for (i = 65; i <= 66; i++)
-        {
-            g_AnmManager->SetActiveSprite(&this->vms[i], this->vms[i].baseSpriteIdx + 1);
-        }
-        i = g_Supervisor.cfg.shotSlow + 65;
-        g_AnmManager->SetActiveSprite(&this->vms[i], (i32)this->vms[i].baseSpriteIdx);
-
-        controllerState = Controller::GetControllerState();
-        for (btnPressed = 0; btnPressed < 32; btnPressed++)
-        {
-            if (controllerState[btnPressed] & 0x80)
-            {
-                break;
-            }
-        }
-        if (btnPressed < 32 && g_LastJoystickInput != btnPressed)
-        {
-            switch (this->cursor)
-            {
-            case MENU_CURSOR_KEYCONFIG_SHOOT:
-                SwapMapping(btnPressed, this->controlMapping.shootButton);
-                this->controlMapping.shootButton = btnPressed;
-                break;
-            case MENU_CURSOR_KEYCONFIG_BOMB:
-                SwapMapping(btnPressed, this->controlMapping.bombButton);
-                this->controlMapping.bombButton = btnPressed;
-                break;
-            case MENU_CURSOR_KEYCONFIG_FOCUS:
-                SwapMapping(btnPressed, this->controlMapping.focusButton);
-                this->controlMapping.focusButton = btnPressed;
-                break;
-            case MENU_CURSOR_KEYCONFIG_MENU:
-                SwapMapping(btnPressed, this->controlMapping.menuButton);
-                this->controlMapping.menuButton = btnPressed;
-                break;
-            case MENU_CURSOR_KEYCONFIG_UP:
-                SwapMapping(btnPressed, this->controlMapping.upButton);
-                this->controlMapping.upButton = btnPressed;
-                break;
-            case MENU_CURSOR_KEYCONFIG_DOWN:
-                SwapMapping(btnPressed, this->controlMapping.downButton);
-                this->controlMapping.downButton = btnPressed;
-                break;
-            case MENU_CURSOR_KEYCONFIG_LEFT:
-                SwapMapping(btnPressed, this->controlMapping.leftButton);
-                this->controlMapping.leftButton = btnPressed;
-                break;
-            case MENU_CURSOR_KEYCONFIG_RIGHT:
-                SwapMapping(btnPressed, this->controlMapping.rightButton);
-                this->controlMapping.rightButton = btnPressed;
-                break;
-            case MENU_CURSOR_KEYCONFIG_SKIP:
-                SwapMapping(btnPressed, this->controlMapping.skipButton);
-                this->controlMapping.skipButton = btnPressed;
-                break;
-            default:
-                goto switchD_00457548_default;
-            }
-            g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
-            g_SoundPlayer.ProcessQueues();
-        }
-    switchD_00457548_default:
-        g_LastJoystickInput = btnPressed;
-
-        if (WAS_PRESSED_RAW(TH_BUTTON_LEFT))
-        {
-            switch (this->cursor)
-            {
-            case MENU_CURSOR_KEYCONFIG_SHOTSLOW:
-                g_Supervisor.cfg.shotSlow = 1 - g_Supervisor.cfg.shotSlow;
-            }
-        }
-        if (WAS_PRESSED_RAW(TH_BUTTON_RIGHT))
-        {
-            switch (this->cursor)
-            {
-            case MENU_CURSOR_KEYCONFIG_SHOTSLOW:
-                g_Supervisor.cfg.shotSlow = 1 - g_Supervisor.cfg.shotSlow;
-            }
-        }
-        if (g_CurFrameRawInput)
-        {
-            this->idleFrames = 0;
-        }
-        if (this->idleFrames >= 3600)
-        {
-            goto exit_config;
-        }
-        if (WAS_PRESSED_RAW(TH_BUTTON_SELECTMENU))
-        {
-            switch (this->cursor)
-            {
-            case MENU_CURSOR_KEYCONFIG_RESET:
-                g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
-                g_SoundPlayer.ProcessQueues();
-                this->controlMapping = g_ControllerMapping;
-                g_Supervisor.cfg.shotSlow = 1;
-                break;
-            case MENU_CURSOR_KEYCONFIG_EXIT:
-            exit_config:
-                g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
-                g_SoundPlayer.ProcessQueues();
-                SetMenuState(MENU_STATE_OPTIONS);
-                g_Supervisor.cfg.controllerMapping = this->controlMapping;
-                this->cursor = MENU_CURSOR_OPTIONS_KEY_CONFIG;
-                return CHAIN_CALLBACK_RESULT_CONTINUE;
-            }
-        }
-        break;
-    }
-    this->idleFrames++;
-    this->inputDelayTimer++;
-    this->stateTimer++;
-    return CHAIN_CALLBACK_RESULT_CONTINUE;
-}
-
-ZunResult MainMenu::UpdateMenuDigits(AnmVm *vm, i16 number)
-{
-    if (number < 0)
-    {
-        vm->active = 0;
-        vm[1].active = 0;
-    }
-    else
-    {
-        g_AnmManager->SetActiveSprite(vm, (i32)vm->baseSpriteIdx + (i32)number / 10 * 2);
-        g_AnmManager->SetActiveSprite(vm + 1, (i32)vm[1].baseSpriteIdx + (i32)number % 10 * 2);
-        vm->active = 1;
-        vm[1].active = 1;
-    }
-    return ZUN_SUCCESS;
-}
 
 u32 MainMenu::OnUpdateSelectDifficulty()
 {
@@ -2304,6 +2042,16 @@ u32 MainMenu::OnDraw(MainMenu *arg)
     case MENU_STATE_SELECT_PRACTICE_STAGE:
         arg->DrawPracticeMenu();
         break;
+    }
+    // Put the quit picture where the key config picture used to be, every frame.
+    //
+    // Setting it once when the menu opens is not enough: each row's script runs every frame and
+    // sets its own translation, so a position written elsewhere is overwritten before it is drawn.
+    if (arg->menuState == MENU_STATE_OPTIONS)
+    {
+        arg->vms[17].pos.y = kOptionRowY[7];
+        arg->vms[17].prevPos.y = kOptionRowY[7];
+        arg->vms[16].active = 0;
     }
     vm = arg->vms;
     for (i = 0; i < arg->vmCount; i++, vm++)

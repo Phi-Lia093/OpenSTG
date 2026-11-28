@@ -9,7 +9,6 @@ enum MenuState
 {
     MENU_STATE_PRE_INPUT = 0,
     MENU_STATE_OPTIONS = 2,
-    MENU_STATE_KEY_CONFIG = 3,
     MENU_STATE_NORMAL_SELECT_DIFFICULTY = 4,
     MENU_STATE_NORMAL_SELECT_CHARACTER = 5,
     MENU_STATE_NORMAL_SELECT_SHOTTYPE = 6,
@@ -58,24 +57,7 @@ enum MenuCursorOptionsMenu
     MENU_CURSOR_OPTIONS_WINDOW_MODE,
     MENU_CURSOR_OPTIONS_SLOW_MODE,
     MENU_CURSOR_OPTIONS_RESET,
-    MENU_CURSOR_OPTIONS_KEY_CONFIG,
     MENU_CURSOR_OPTIONS_EXIT,
-};
-
-enum MenuCursorKeyConfig
-{
-    MENU_CURSOR_KEYCONFIG_SHOOT,
-    MENU_CURSOR_KEYCONFIG_BOMB,
-    MENU_CURSOR_KEYCONFIG_FOCUS,
-    MENU_CURSOR_KEYCONFIG_SKIP,
-    MENU_CURSOR_KEYCONFIG_MENU,
-    MENU_CURSOR_KEYCONFIG_UP,
-    MENU_CURSOR_KEYCONFIG_DOWN,
-    MENU_CURSOR_KEYCONFIG_LEFT,
-    MENU_CURSOR_KEYCONFIG_RIGHT,
-    MENU_CURSOR_KEYCONFIG_SHOTSLOW,
-    MENU_CURSOR_KEYCONFIG_RESET,
-    MENU_CURSOR_KEYCONFIG_EXIT,
 };
 
 enum MenuCursorSelectDifficulty
@@ -119,7 +101,6 @@ struct MainMenu
 
     u32 OnUpdatePreInput();
     u32 OnUpdateOptionsMenu();
-    u32 OnUpdateKeyConfig();
 
     u32 OnUpdateSelectDifficulty();
     u32 OnUpdateSelectCharacter();
@@ -135,7 +116,6 @@ struct MainMenu
     i32 MoveCursorHorizontal(i32 max);
     i32 MoveCursorVertical(i32 max);
     ZunResult Release();
-    void SwapMapping(i16 btnPressed, i16 oldMapping);
     ZunResult UpdateMenuDigits(AnmVm *vm, i16 number);
 
     static void InitializeTimingVars(Supervisor *arg)
@@ -215,7 +195,6 @@ struct MainMenu
     i32 demoFramesCount;
     ChainElem *calcChain;
     ChainElem *drawChain;
-    ControllerMapping controlMapping;
     // pad 2
     GameConfiguration cfg;
 };

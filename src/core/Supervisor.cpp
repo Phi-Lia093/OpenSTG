@@ -1,7 +1,6 @@
 #include "core/Supervisor.hpp"
 
 #include <SDL3/SDL.h>
-#include <SDL3/SDL_gamepad.h>
 #include <SDL3/SDL_log.h>
 #include <SDL3/SDL_timer.h>
 #include <chrono>
@@ -31,7 +30,15 @@
 #include "render/ZunGraphics.hpp"
 #include "data/AssetStore.hpp"
 
-ControllerMapping g_ControllerMapping = {0, 1, 2, 4, -1, -1, -1, -1, 3};
+// The keys the game has always used, as scancodes. Z shoots, X bombs, either shift focuses,
+// Escape opens the menu, either control skips, and the arrows move.
+const KeyMapping g_DefaultKeyMapping = {
+    SDL_SCANCODE_Z,     SDL_SCANCODE_X,      SDL_SCANCODE_LSHIFT, SDL_SCANCODE_ESCAPE,
+    SDL_SCANCODE_UP,    SDL_SCANCODE_DOWN,   SDL_SCANCODE_LEFT,   SDL_SCANCODE_RIGHT,
+    SDL_SCANCODE_LCTRL, SDL_SCANCODE_Q,      SDL_SCANCODE_R,      SDL_SCANCODE_HOME,
+};
+
+KeyMapping g_KeyMapping = g_DefaultKeyMapping;
 
 u16 g_CurFrameRawInput;
 u16 g_CurFrameGameInput;
@@ -371,33 +378,6 @@ u32 Supervisor::OnDraw(Supervisor *arg)
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-ZunResult Supervisor::SetupInput()
-{
-    if (this->cfg.disableDinput)
-    {
-        return ZUN_ERROR;
-    }
-
-    if (SDL_Init(SDL_INIT_GAMEPAD))
-    {
-        i32 numGamepads;
-        SDL_JoystickID *gamepads = SDL_GetGamepads(&numGamepads);
-        if (gamepads)
-        {
-            if (numGamepads > 0)
-            {
-                g_Supervisor.controller = SDL_OpenGamepad(gamepads[0]);
-            }
-            SDL_free(gamepads);
-        }
-        if (g_Supervisor.controller)
-        {
-            g_GameErrorContext.Log("有効なパッドを発見しました\n");
-        }
-    }
-
-    return ZUN_SUCCESS;
-}
 
 ZunResult Supervisor::LoadGameData()
 {
@@ -520,7 +500,6 @@ ZunResult Supervisor::AddedCallback(Supervisor *arg)
     arg->renderSkipFrames = 0;
     arg->lastTotalPlayTimeUpdate = SDL_GetTicks();
     g_Rng.SetSeed(arg->lastTotalPlayTimeUpdate);
-    arg->SetupInput();
     if (!arg->midiOutput)
     {
         arg->midiOutput = new MidiOutput;
@@ -603,10 +582,6 @@ ZunResult Supervisor::DeletedCallback(Supervisor *arg)
     }
     ReplayManager::SaveReplay(NULL, NULL);
     TextHelper::ReleaseTextBuffer();
-    if (arg->controller)
-    {
-        SDL_CloseGamepad(arg->controller);
-    }
     SAFE_DELETE(g_GameManager.globals);
     SAFE_DELETE(g_GameManager.defaultCfg);
     AssetStore::Close();
@@ -874,13 +849,15 @@ ZunResult Supervisor::LoadConfig(const char *configFilename)
     g_Supervisor.cfg.padAxisY = 600;
     g_Supervisor.cfg.playSounds = 1;
     g_Supervisor.cfg.defaultDifficulty = (u8)DIFF_NORMAL;
-    g_Supervisor.cfg.windowed = 0;
+    // Windowed, not fullscreen. A first run, or a run after deleting the configuration, should
+    // not take over the whole display: fullscreen is what a player asks for, not what they get by
+    // default and have to escape from.
+    g_Supervisor.cfg.windowed = 1;
     // 1280x960, which is the second entry in the resolution table. A window opens at twice the
     // game's own size rather than at 640x480: on a modern display the original is small enough to
     // read as a thumbnail, and every size offered is a whole multiple so nothing is interpolated.
     g_Supervisor.cfg.resolution = 1;
     g_Supervisor.cfg.frameskipConfig = 0;
-    g_Supervisor.cfg.controllerMapping = g_ControllerMapping;
     g_Supervisor.cfg.effectQuality = QUALITY_BEAUTIFUL;
     g_Supervisor.cfg.slowMode = 0;
     g_Supervisor.cfg.shotSlow = 1;
@@ -911,7 +888,6 @@ ZunResult Supervisor::LoadConfig(const char *configFilename)
         // get written back below, so the next launch starts from a valid file.
         g_GameErrorContext.Log("コンフィグデータが異常でしたので再初期化しました\n");
     }
-    g_ControllerMapping = g_Supervisor.cfg.controllerMapping;
     g_Supervisor.cfg.colorAddEmulation = 1;
     if (this->cfg.noVertexBuffers)
     {

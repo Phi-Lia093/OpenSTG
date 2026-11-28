@@ -123,24 +123,6 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
     case SDL_EVENT_DID_ENTER_FOREGROUND:
         g_GameWindow.isAppActive = 1;
         break;
-    case SDL_EVENT_GAMEPAD_ADDED:
-        if (!g_Supervisor.controller)
-        {
-            g_Supervisor.controller = SDL_OpenGamepad(event->gdevice.which);
-        }
-        break;
-    case SDL_EVENT_GAMEPAD_REMOVED:
-        if (g_Supervisor.controller)
-        {
-            SDL_Joystick *joy = SDL_GetGamepadJoystick(g_Supervisor.controller);
-
-            if (SDL_GetJoystickID(joy) == event->gdevice.which)
-            {
-                SDL_CloseGamepad(g_Supervisor.controller);
-                g_Supervisor.controller = nullptr;
-            }
-        }
-        break;
     case SDL_EVENT_QUIT:
         return SDL_APP_SUCCESS;
     }

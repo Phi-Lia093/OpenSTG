@@ -27,4 +27,8 @@ bool Save(const char *path, const GameConfiguration &config);
 
 // The text Save() would produce, for tests and for callers that write it themselves.
 std::string Serialize(const GameConfiguration &config);
+
+// The name of a bound key, or "none". This is what the configuration stores and what the key
+// config menu shows, so a binding reads the same in both places.
+const char *KeyNameOf(i16 scancode);
 } // namespace ConfigFile

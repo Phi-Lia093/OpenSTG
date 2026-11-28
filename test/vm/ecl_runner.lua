@@ -453,7 +453,7 @@ end
 -- The comparison itself is not recorded. The jump it replaces is, by the block it guarded never
 -- having run; recording it as well would put a line in the trace that the game's own trace has only
 -- when the jump is taken.
-function EclRunner:compare(left, test, right, opcodeName)
+function EclRunner:compare(left, test, right, opcodeName, isFloat)
     -- The comparison is recorded, because in the binary it is an instruction like any other: the
     -- trace has a line for it whether or not it jumps, and the block it skipped simply does not
     -- appear. Recording it only when it jumps would lose a line per pass.
@@ -461,18 +461,20 @@ function EclRunner:compare(left, test, right, opcodeName)
         self:record(opcodeName, left, right)
     end
 
-    -- The comparison is of the values, so a register among the arguments is read. A float register
-    -- and an int register are different tables, and only one of them holds the value.
+    -- The comparison is of the values, so a register among the arguments is read.
+    --
+    -- Which table to read depends on the instruction: the FLOAT variants compare floats and the
+    -- others compare ints, and a register number means one of them. Reading whichever table has an
+    -- entry would find the int table's default of zero for a float instruction, and a value the
+    -- script had set would be invisible.
     local function value(argument)
         if type(argument) ~= 'table' then
             return argument
         end
-        local asFloat = self.floatRegisters[argument.r]
-        local asInt = self:registerTable(argument.r)[argument.r]
-        if asFloat ~= nil then
-            return asFloat
+        if isFloat then
+            return self:floatRegister(argument.r)
         end
-        return asInt
+        return self:intRegister(argument.r)
     end
 
     left = value(left)

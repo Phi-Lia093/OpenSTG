@@ -21,6 +21,7 @@ set(SOURCES
     src/core/Chain.cpp
     src/core/Controller.cpp
     src/core/GameErrorContext.cpp
+    src/core/Log.cpp
     src/core/GameWindow.cpp
     src/core/Rng.cpp
     src/core/Supervisor.cpp

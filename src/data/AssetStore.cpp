@@ -2,7 +2,6 @@
 
 #include <SDL3/SDL_filesystem.h>
 #include <SDL3/SDL_iostream.h>
-#include <SDL3/SDL_log.h>
 
 #include <cstdio>
 #include <cstdlib>
@@ -11,6 +10,7 @@
 #include <system_error>
 
 #include "core/GameErrorContext.hpp"
+#include "core/Log.hpp"
 
 namespace AssetStore
 {
@@ -93,7 +93,7 @@ bool Open()
             }
         }
         CollectNames(dataDir);
-        SDL_Log("assets: %zu files from %s (converted assets from %s)", g_Names.size(),
+        Log::Info("assets: %zu files from %s (converted assets from %s)", g_Names.size(),
                 g_Root.c_str(), g_AssetRoot.empty() ? "(none)" : g_AssetRoot.c_str());
         return !g_Names.empty();
     }
@@ -101,11 +101,11 @@ bool Open()
     if (std::filesystem::is_regular_file(zipPath, ec))
     {
         // Reserved. The abstraction is in place; the reader is not.
-        SDL_Log("assets: %s found, but ZIP support is not implemented", zipPath.c_str());
+        Log::Info("assets: %s found, but ZIP support is not implemented", zipPath.c_str());
         return false;
     }
 
-    SDL_Log("assets: neither th07.data/ nor th07.zip found next to the executable");
+    Log::Info("assets: neither th07.data/ nor th07.zip found next to the executable");
     return false;
 }
 

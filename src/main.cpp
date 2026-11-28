@@ -13,6 +13,7 @@
 #include "core/GameErrorContext.hpp"
 #include "game/GameManager.hpp"
 #include "core/GameWindow.hpp"
+#include "core/Log.hpp"
 #include "ui/ResultScreen.hpp"
 #include "audio/SoundPlayer.hpp"
 #include "core/Supervisor.hpp"
@@ -36,6 +37,11 @@ void AnmManager::TakeScreenshotIfRequested()
 
 SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv)
 {
+    // Before anything that could log: the first message names the game, and a fatal error during
+    // start-up has to be able to write it.
+    Log::SetLogPath(FileSystem::GetPrefPath("log.txt").c_str());
+    Log::Info("東方動作記録 --------------------------------------------- \n");
+
     if (g_Supervisor.LoadConfig("th07.toml") != ZUN_SUCCESS)
     {
         return SDL_APP_FAILURE;
@@ -163,16 +169,11 @@ void SDL_AppQuit(void *appstate, SDL_AppResult result)
     SDL_ShowCursor();
     if (renderRes == RENDER_RESULT_EXIT_ERROR)
     {
-        g_GameErrorContext.m_BufferEnd = g_GameErrorContext.m_Buffer;
-        *g_GameErrorContext.m_BufferEnd = '\0';
-        g_GameErrorContext.Log("再起動を要するオプションが変更されたので再起動します\n");
-        // we normally should restart the application but thats not really possible in this
-        // model
-        // however, this is really only ever used when the application is restarting after enabling
-        // vsync. afaik, it should be pretty safe to just not have the application restart after
-        // enabling vsync since theres nothing before the checkvsync call that needs vsyncDisabled
-        // to be there beforehand
+        // The original restarted itself here, which is not possible in this model. It is reached
+        // when an option that needs a restart was changed -- in practice vsync being turned on --
+        // and nothing before the check that reads it needs the old setting.
+        Log::Info("再起動を要するオプションが変更されたので再起動します\n");
     }
     ConfigFile::Save(FileSystem::GetPrefPath("th07.toml").c_str(), g_Supervisor.cfg);
-    g_GameErrorContext.Flush();
+    Log::Flush();
 }

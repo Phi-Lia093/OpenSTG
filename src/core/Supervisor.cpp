@@ -16,6 +16,7 @@
 #include "data/ConfigFile.hpp"
 #include "data/FileSystem.hpp"
 #include "core/GameErrorContext.hpp"
+#include "core/Log.hpp"
 #include "game/GameManager.hpp"
 #include "core/GameWindow.hpp"
 #include "ui/MainMenu.hpp"
@@ -47,9 +48,12 @@ u64 g_PerformanceCounter;
 
 void Supervisor::DebugPrint(const char *fmt, ...)
 {
+    // Kept as a name, forwarded to the one logging interface. It used to write straight to SDL,
+    // which meant a message from here never reached log.txt -- so a run that ended badly had
+    // nothing in the file explaining why.
     va_list args;
     va_start(args, fmt);
-    SDL_LogMessageV(SDL_LOG_CATEGORY_APPLICATION, SDL_LOG_PRIORITY_INFO, fmt, args);
+    Log::InfoV(fmt, args);
     va_end(args);
 }
 

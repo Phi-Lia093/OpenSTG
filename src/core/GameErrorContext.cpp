@@ -1,47 +1,33 @@
 #include "core/GameErrorContext.hpp"
 
 #include <cstdarg>
-#include <cstdio>
-#include <cstring>
+
+#include "core/Log.hpp"
 
 GameErrorContext g_GameErrorContext;
 
 const char *GameErrorContext::Log(const char *fmt, ...)
 {
-    char tmp[8192];
-    size_t tmpSize;
     va_list args;
-
     va_start(args, fmt);
-    vsnprintf(tmp, sizeof(tmp), fmt, args);
-    tmpSize = strlen(tmp);
-    if (this->m_BufferEnd + tmpSize < this->m_Buffer + 0x1fff)
-    {
-        strcpy(this->m_BufferEnd, tmp);
-
-        this->m_BufferEnd += tmpSize;
-        *this->m_BufferEnd = '\0';
-    }
+    Log::InfoV(fmt, args);
     va_end(args);
     return fmt;
 }
 
 const char *GameErrorContext::Fatal(const char *fmt, ...)
 {
-    char tmp[512];
-    size_t tmpSize;
+    // Does not return: Fatal ends the process once the message is written. The signature keeps its
+    // old shape so the call sites do not have to change, and the return type is not a promise that
+    // control comes back.
     va_list args;
-
     va_start(args, fmt);
-    vsnprintf(tmp, sizeof(tmp), fmt, args);
-    tmpSize = strlen(tmp);
-    if (this->m_BufferEnd + tmpSize < this->m_Buffer + 0x1fff)
-    {
-        strcpy(this->m_BufferEnd, tmp);
-        this->m_BufferEnd += tmpSize;
-        *this->m_BufferEnd = '\0';
-    }
+    Log::FatalV(fmt, args);
     va_end(args);
-    this->m_ShowMessageBox = true;
     return fmt;
+}
+
+void GameErrorContext::Flush()
+{
+    Log::Flush();
 }

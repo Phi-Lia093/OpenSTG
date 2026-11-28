@@ -1,5 +1,7 @@
 #pragma once
 
+#include <SDL3/SDL_iostream.h>
+
 #include "core/GameErrorContext.hpp"
 #include "core/ZunResult.hpp"
 #include "core/inttypes.hpp"

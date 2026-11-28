@@ -24,7 +24,10 @@ void LogMessage(const char *format, ...)
 #define SDL_Log LogMessage
 #else
 #include <SDL3/SDL_iostream.h>
-#include <SDL3/SDL_log.h>
+#include "core/Log.hpp"
+// Through the game's one logging interface, so a complaint about the configuration reaches
+// log.txt along with everything else rather than only the console.
+#define SDL_Log Log::Info
 #endif
 
 namespace ConfigFile

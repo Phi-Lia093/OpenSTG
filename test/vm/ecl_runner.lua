@@ -572,6 +572,37 @@ function EclRunner:RAND_SIGN_FLOAT(register, value)
     self:record('RAND_SIGN_FLOAT', register, value)
 end
 
+
+function EclRunner:RAND_FLOAT(register, range)
+    range = self:derefFloat(range)
+    self:floatTable(register)[register] = self:randomFloat() * range
+    self:record('RAND_FLOAT', register, range)
+end
+
+-- The angle for an enemy to leave along, which depends on which side of it the player is on.
+--
+-- This is the one instruction whose result depends on where the player was standing, so a run has
+-- to be told: the game's trace records the enemy's position on every line but not the player's, and
+-- the two sides can only agree about this number if they both use the same one. The default is the
+-- playfield's centre, which is what a comparison that does not care about it should use.
+function EclRunner:GET_EXIT_ANGLE(register, enemyX)
+    local half = math.pi / 2.0
+    local value
+    -- The enemy's own x comes from the script's view of it, which the runner does not hold; the
+    -- playfield's middle is the stand-in, the same as the player's.
+    enemyX = enemyX or 192.0
+    if self.playerPos.x < enemyX then
+        value = self:randomFloat() * half + 3 * math.pi / 4
+    else
+        value = self:randomFloat() * half - math.pi / 4
+    end
+    -- Wrapped into [-pi, pi], the range the game keeps angles in.
+    local twoPi = 2 * math.pi
+    value = value - twoPi * math.floor((value + math.pi) / twoPi)
+    self:floatTable(register)[register] = value
+    self:record('GET_EXIT_ANGLE', register)
+end
+
 function EclRunner:END()
     self:record('END')
     self.finished = true
@@ -602,6 +633,10 @@ function EclRunner:run(script, steps, maxJumps, allSubs, difficulty, startSub, s
     -- told apart from one that never drew at all.
     self.seed = self.initialSeed or 0
     self.generationCount = 0
+    -- Where the player is standing, as far as the script can tell. Only the angle a boss leaves at
+    -- depends on it; a comparison that leaves it at the middle of the playfield is comparing
+    -- everything except where the player happened to be.
+    self.playerPos = self.playerPos or { x = 192.0, y = 384.0 }
     -- The same encoding the game uses: a bit per difficulty, Easy being bit 0.
     self.difficultyMask = 1 << (difficulty or 0)
 

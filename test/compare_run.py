@@ -36,37 +36,53 @@ LUA_LINE = re.compile(r's=(-?\d+) depth=(\d+) t=(\d+) (\w+)')
 def trace_sequence(trace: Path, enemy: str, root_sub: int) -> list[tuple[int, int, int, str]]:
     """One execution of `root_sub` by `enemy`, calls included, as (sub, offset, time, name).
 
-    Recording stops when the top-level subroutine is entered again: that is the next life, or the
-    address has been reused.
+    An instruction belongs to this execution only while the runner is inside this subroutine or one
+    it called. A `run` line naming a subroutine that is neither means the address has been reused,
+    and recording stops -- which is also what a second entry to the root subroutine means.
     """
     names = names_of()
     sequence = []
+    # The subroutine whose instructions are being added, and how deep the root was when it began.
     current = None
+    root_depth = None
     entered = False
+    in_tree = False
+
     with trace.open(encoding='utf-8', errors='replace') as handle:
         for line in handle:
             run = RUN_LINE.match(line)
             if run:
                 if run.group(1) != enemy:
-                    current = None
                     continue
                 sub, depth, clock = int(run.group(2)), int(run.group(3)), int(run.group(4))
-                if depth == 0 and sub != root_sub:
-                    if entered:
-                        break
-                    current = None
-                    continue
-                if depth == 0 and sub == root_sub:
+
+                if depth == 0:
+                    # A top-level entry. The root is only entered here, and only once.
+                    if sub != root_sub:
+                        if entered:
+                            break
+                        current = None
+                        continue
                     tick = re.search(r'instr=\+(\d+)', line)
                     if entered and clock == 0 and tick and int(tick.group(1)) == 0:
                         break
                     entered = True
-                current = (sub, clock)
+                    root_depth = depth
+                    in_tree = True
+                    current = sub
+                    continue
+
+                # Deeper: a call, which belongs to this execution if the root was running.
+                if not in_tree:
+                    current = None
+                    continue
+                current = sub
                 continue
+
             instr = INSTR_LINE.match(line)
-            if not instr or not current:
+            if not instr or current is None or instr.group(1) != enemy:
                 continue
-            sequence.append((current[0], int(instr.group(2)), int(instr.group(4)),
+            sequence.append((current, int(instr.group(2)), int(instr.group(4)),
                              names.get(int(instr.group(3)), str(instr.group(3)))))
     return sequence
 

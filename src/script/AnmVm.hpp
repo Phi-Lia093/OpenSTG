@@ -190,7 +190,20 @@ struct AnmVm : AnmVmBase
         if (out->anmFileIdx != vm->anmFileIdx || vm->currentInstruction)
         {
             *out = *vm;
+            return;
         }
+
+        // The slot already held this animation, so the whole state is not copied. The fields that
+        // decide how big the sprite is are, and they have to be: a scale that was left behind grows
+        // on every reuse, and a bullet that inherited one looked as though it grew without end.
+        out->scale = vm->scale;
+        out->prevScale = vm->prevScale;
+        out->scaleGrowth = vm->scaleGrowth;
+        out->color = vm->color;
+        out->visible = vm->visible;
+        out->active = vm->active;
+        out->currentInstruction = vm->currentInstruction;
+        out->currentTimeInScript = vm->currentTimeInScript;
     }
 
     void UpdatePrev()

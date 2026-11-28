@@ -401,6 +401,22 @@ int Lua_Instruction(lua_State *L)
         return lua_yield(L, 1);
     }
 
+    // A stream that ends. EXIT, EXIT_HIDE and EXIT_HIDE2 all report Stop, having cleared the
+    // instruction pointer themselves; the coroutine must stop there too.
+    //
+    // Leaving it to carry on is not harmless: the interpreter is a loop over a cursor, and Stop
+    // made it return from that loop. A coroutine that keeps going runs off the end of the function
+    // and finishes, which looks the same -- except that the frame's own update, the part after the
+    // instructions that adds the scale velocity and the rest, still runs for a VM whose script has
+    // ended. A bullet whose script sets a scale velocity and then exits kept growing, because the
+    // velocity was never taken away and the update never stopped applying it.
+    if (result == OpResult::Stop)
+    {
+        // -2 says the stream is over. -1 is already taken by STOP, which pauses a stream where it
+        // is and runs the same instruction again next frame; this one does not come back.
+        lua_pushinteger(L, -2);
+        return lua_yield(L, 1);
+    }
     if (result == OpResult::NotHandled)
     {
         AnmVmDebug::Note("unhandled opcode %d (%s)", (int)opcode, name);
@@ -701,6 +717,15 @@ i32 Run(AnmVm *vm, i32 time)
             requested = (i32)lua_tointeger(running->thread, -1);
         }
         lua_pop(running->thread, results > 0 ? results : 1);
+
+        // The stream ended at an exit instruction. Report it as finished and drop the coroutine,
+        // so that the frame's update -- which adds the scale velocity and the like -- stops being
+        // applied to a VM whose script is done.
+        if (requested == -2)
+        {
+            Release(vm);
+            return 1;
+        }
 
         if (requested < 0 || requested > vm->currentTimeInScript.GetCurrent())
         {

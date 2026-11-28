@@ -1462,6 +1462,27 @@ i32 AnmManager::ExecuteScript(AnmVm *vm)
     // the position, at(t) holds the time comparison, and AnmOp::Run is reached from the runtime.
     // Everything after the instruction stream -- the interpolation update at `stop:` -- still
     // runs, because it is the same for both forms.
+    if (!AnmScript::HasCoroutine(vm) && vm->anmFileIdx >= 0 &&
+        vm->anmFileIdx < ARRAY_SIZE_SIGNED(this->scriptOrigins))
+    {
+        // A VM that was copied from another one.
+        //
+        // AssignVm copies the structure, and in the binary the instruction pointer was part of it,
+        // so the copy went on running the script. The coroutine is not part of the structure: it is
+        // held outside, against the VM's address, and a copy arrives without one. Nothing then
+        // runs the script -- the VM has an instruction to be at and no thread to run it -- and
+        // every instruction the script would have executed is skipped: the sprite it picks, the
+        // size it sets, the point at which it ends.
+        //
+        // Bullets are made this way, one copy per bullet from a per-type template, which is why
+        // they were the only thing that drew wrong.
+        const ScriptOrigin &origin = this->scriptOrigins[vm->anmFileIdx];
+        if (origin.anmName[0] != '\0' && AnmScript::ShouldUseLua(vm->anmFileIdx))
+        {
+            AnmScript::Start(vm, origin.anmName, origin.entryIndex, origin.streamIndex);
+        }
+    }
+
     if (AnmScript::HasCoroutine(vm))
     {
         // Recorded before and after: a VM that enters here and never reaches the dump below is

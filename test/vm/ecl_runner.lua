@@ -699,6 +699,80 @@ function EclRunner:GET_BOSS_INT(register, which)
     self:record('GET_BOSS_INT', register, which)
 end
 
+
+-- Instructions that only report what they were given. They are part of the script's meaning -- a
+-- boss's interrupt, a callback, a laser's angle -- but none of them changes what the script does
+-- next, so recording them is all the runner has to do.
+local reporting = {
+    'SET_BOSS_RUN_INTERRUPT', 'SET_PERIODIC_CALLBACK', 'ADD_LASER_ANGLE', 'SET_LASER_POS_REL',
+    'SET_LASER_HIDE_WARNING', 'SET_LASER_ANGLE', 'FREEZE_ECL_DURING_BOMB',
+    'SET_IS_SURVIVAL_SPELLCARD', 'SET_SCRIPT_WAIT_TIME', 'SET_LASER_OFFSETS',
+    'SET_LASER_START_LEN', 'SET_GRAZE_SIZE', 'REMOVE_BULLETS_RADIUS',
+    'REMOVE_ALL_BULLETS_NO_ITEMS', 'SET_AXIS_SPEED', 'SET_SPECIAL_EFFECT_POS',
+    'SET_PRIMARY_VM_ROT_Z', 'SET_LASER_IDX',
+}
+
+for _, name in ipairs(reporting) do
+    EclRunner[name] = function(self, ...)
+        self:record(name, ...)
+    end
+end
+
+-- A linear interpolation between two values, written to a register.
+function EclRunner:LERP(register, start, finish, t)
+    start = self:derefFloat(start)
+    finish = self:derefFloat(finish)
+    t = self:derefFloat(t)
+    self:floatTable(register)[register] = start + (finish - start) * t
+    self:record('LERP', register, start, finish, t)
+end
+
+-- A velocity from an angle and a magnitude: the two components, written to two registers.
+function EclRunner:VEC_FROM_ANGLE_MAG(xRegister, yRegister, angle, magnitude)
+    angle = self:derefFloat(angle)
+    magnitude = self:derefFloat(magnitude)
+    self.floatTable(xRegister)[xRegister] = math.cos(angle) * magnitude
+    self.floatTable(yRegister)[yRegister] = math.sin(angle) * magnitude
+    self:record('VEC_FROM_ANGLE_MAG', xRegister, yRegister, angle, magnitude)
+end
+
+-- The angle of a vector, in the range the game keeps angles in.
+function EclRunner:ATAN2(register, y, x)
+    y = self:derefFloat(y)
+    x = self:derefFloat(x)
+    self:floatTable(register)[register] = math.atan(y, x)
+    self:record('ATAN2', register, y, x)
+end
+
+-- A signed decrement.
+function EclRunner:DEC(register, amount)
+    amount = self:derefInt(amount)
+    self:registerTable(register)[register] = self:intRegister(register) - amount
+    self:record('DEC', register, amount)
+end
+
+-- The angle for an enemy to leave along, drawn from the generator.
+function EclRunner:RAND_EXIT_ANGLE(register)
+    local half = math.pi / 2.0
+    local value
+    if self.playerPos.x < 192.0 then
+        value = self:randomFloat() * half + 3 * math.pi / 4
+    else
+        value = self:randomFloat() * half - math.pi / 4
+    end
+    local twoPi = 2 * math.pi
+    value = value - twoPi * math.floor((value + math.pi) / twoPi)
+    self:floatTable(register)[register] = value
+    self:record('RAND_EXIT_ANGLE', register)
+end
+
+-- A value the game holds about a boss. The runner answers zero, as it does for the integer one.
+function EclRunner:GET_BOSS_FLOAT(register, which)
+    which = self:derefInt(which)
+    self:floatTable(register)[register] = 0.0
+    self:record('GET_BOSS_FLOAT', register, which)
+end
+
 function EclRunner:END()
     self:record('END')
     self.finished = true

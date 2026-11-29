@@ -189,7 +189,42 @@ function EclRunner:floatTable(id)
     return self.floatRegisters
 end
 
+-- The variables that are not variables: they are the game's own facts, read by a script that tests
+-- them. A script branches on the difficulty, on where the player is, on the clock; the interpreter
+-- answers each from the game rather than from a register, and a comparison has to answer the same
+-- way or every branch that tests one goes the wrong way.
+--
+-- Ranges, from the enum in EclManager.hpp:
+--   10016 difficulty   10017 rank        10018..10020 enemy position
+--   10021..10023 player position        10024 angle to the player
+--   10025 current time 10026 distance    10027 life  10028 shot type
+local READ_ONLY_FIRST, READ_ONLY_LAST = 10016, 10028
+
+function EclRunner:readOnlyInt(id)
+    if id == 10016 then
+        return self.difficulty or 0
+    elseif id == 10017 then
+        -- The game's rank, which rises with the player's score. A recording played one way; the
+        -- stand-in is the middle of the range, where the difficulty's own setting starts.
+        return self.rank or 16
+    elseif id == 10018 then
+        return math.floor((self.enemyPos or { x = 192.0, y = 384.0 }).x)
+    elseif id == 10019 then
+        return math.floor((self.enemyPos or { x = 192.0, y = 384.0 }).y)
+    elseif id == 10021 then
+        return math.floor(self.playerPos.x)
+    elseif id == 10022 then
+        return math.floor(self.playerPos.y)
+    elseif id == 10025 then
+        return self.clock
+    end
+    return 0
+end
+
 function EclRunner:intRegister(id)
+    if id >= READ_ONLY_FIRST and id <= READ_ONLY_LAST then
+        return self:readOnlyInt(id)
+    end
     local table_ = self:registerTable(id)
     local value = table_[id]
     if value == nil then
@@ -206,6 +241,11 @@ end
 -- They do not record: they are the loop's bookkeeping, and the instruction that would have
 -- recorded them is the jump, which the loop replaced.
 function EclRunner:setIntRegister(id, value)
+    -- The game's own facts are not written by a script: a write to one is ignored, the way the
+    -- interpreter's pointer lookup returns the game's field for reading.
+    if id >= READ_ONLY_FIRST and id <= READ_ONLY_LAST then
+        return
+    end
     self:registerTable(id)[id] = value
 end
 
@@ -868,6 +908,8 @@ function EclRunner:run(script, steps, maxJumps, allSubs, difficulty, startSub, s
     self.playerPos = self.playerPos or { x = 192.0, y = 384.0 }
     -- The same encoding the game uses: a bit per difficulty, Easy being bit 0.
     self.difficultyMask = 1 << (difficulty or 0)
+    -- The same number, kept by name: a script reads it through 10016 and branches on it.
+    self.difficulty = difficulty or 0
 
     local routine = coroutine.create(script)
     local jumps = 0

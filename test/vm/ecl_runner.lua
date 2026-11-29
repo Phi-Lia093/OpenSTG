@@ -424,17 +424,17 @@ end
 -- The binary form falls through into a jump: it decrements, and if the result is still positive it
 -- carries on as a jump. So the counter reaching zero is what ends a loop, and the jump happens on
 -- every other pass.
-function EclRunner:DEC_JUMP(clock, target, register)
-    local value = self:intRegister(register) - 1
-    self:registerTable(register)[register] = value
-    self:record('DEC_JUMP', clock, target, value)
-    if value > 0 then
-        self.clock = clock
-        -- The jump is expressed as an offset from this instruction in the binary. The description
-        -- has already turned it into a target offset in the subroutine, and the C++ side knows
-        -- where that is.
-        coroutine.yield('jump', target)
-    end
+-- The count-down jump: decrement, and take the jump only while the count is still above zero.
+--
+-- Its arguments are the instruction's own -- the clock, the distance, the register -- and what it
+-- does is the same instruction the binary has. Whether it moved is remembered rather than acted on,
+-- because the move is the `goto` the script was written with.
+function EclRunner:DEC_JUMP(clock, distance, register)
+    self:record('DEC_JUMP', clock, distance, register)
+    local id = register.r or register
+    local value = self:intRegister(id) - 1
+    self:registerTable(id)[id] = value
+    self.jumped = value > 0
 end
 
 function EclRunner:JUMP(clock, target)
@@ -1162,20 +1162,65 @@ function EclRunner:COS(...)
     self:record('COS', ...)
 end
 
-function EclRunner:JUMP_IF_EQ(...)
-    self:record('JUMP_IF_EQ', ...)
+-- A conditional jump.
+--
+-- The comparison decides whether the jump is taken; the jump moves the cursor. Here it only
+-- decides, because the cursor is the coroutine's position and moving it is a `goto` the script was
+-- written with. `took_jump` is how the script learns whether to take it.
+--
+-- The jump happens when the comparison holds -- `JUMP_IF_EQ` jumps when the two are equal -- which
+-- is the opposite of what the old `compare` did, where the block ran when the comparison did *not*
+-- hold because the block was the code the jump skipped. The block is gone now; there is only the
+-- jump.
+local function jumpCondition(opcode, test, isFloat)
+    return function(self, left, right, ...)
+        self:record(opcode, left, right, ...)
+        local function value(argument)
+            if type(argument) ~= 'table' then
+                return argument
+            end
+            if isFloat then
+                return self:floatRegister(argument.r)
+            end
+            return self:intRegister(argument.r)
+        end
+        local a = value(left)
+        local b = value(right)
+        if test == '==' then
+            self.jumped = a == b
+        elseif test == '~=' then
+            self.jumped = a ~= b
+        elseif test == '<' then
+            self.jumped = a < b
+        elseif test == '<=' then
+            self.jumped = a <= b
+        elseif test == '>' then
+            self.jumped = a > b
+        elseif test == '>=' then
+            self.jumped = a >= b
+        else
+            self.jumped = false
+        end
+    end
 end
 
-function EclRunner:JUMP_IF_NEQ(...)
-    self:record('JUMP_IF_NEQ', ...)
-end
+EclRunner.JUMP_IF_EQ = jumpCondition('JUMP_IF_EQ', '==', false)
+EclRunner.JUMP_IF_NEQ = jumpCondition('JUMP_IF_NEQ', '~=', false)
+EclRunner.JUMP_IF_LT = jumpCondition('JUMP_IF_LT', '<', false)
+EclRunner.JUMP_IF_LEQ = jumpCondition('JUMP_IF_LEQ', '<=', false)
+EclRunner.JUMP_IF_GT = jumpCondition('JUMP_IF_GT', '>', false)
+EclRunner.JUMP_IF_GEQ = jumpCondition('JUMP_IF_GEQ', '>=', false)
 
-function EclRunner:JUMP_IF_LT(...)
-    self:record('JUMP_IF_LT', ...)
-end
+EclRunner.JUMP_IF_EQ_FLOAT = jumpCondition('JUMP_IF_EQ_FLOAT', '==', true)
+EclRunner.JUMP_IF_NEQ_FLOAT = jumpCondition('JUMP_IF_NEQ_FLOAT', '~=', true)
+EclRunner.JUMP_IF_LT_FLOAT = jumpCondition('JUMP_IF_LT_FLOAT', '<', true)
+EclRunner.JUMP_IF_LEQ_FLOAT = jumpCondition('JUMP_IF_LEQ_FLOAT', '<=', true)
+EclRunner.JUMP_IF_GT_FLOAT = jumpCondition('JUMP_IF_GT_FLOAT', '>', true)
+EclRunner.JUMP_IF_GEQ_FLOAT = jumpCondition('JUMP_IF_GEQ_FLOAT', '>=', true)
 
-function EclRunner:JUMP_IF_GT(...)
-    self:record('JUMP_IF_GT', ...)
+-- What the last conditional decided, for the script to act on.
+function EclRunner:took_jump()
+    return self.jumped == true
 end
 
 function EclRunner:SET_WAIT_TIMER(...)

@@ -181,6 +181,9 @@ class Converter:
         # and the instructions inside it must not also be emitted where they sit.
         self.loops = self.find_loops()
         self.consumed = set()
+        # How many instructions have been written, which is what a runaway expansion grows. It is
+        # bounded rather than the memory being allowed to run out.
+        self.emitted = 0
         # Ranges a forward jump passes over, for the report at the end.
         self.skipped = []
 
@@ -291,7 +294,7 @@ class Converter:
         target = ins['offset'] + as_int(ins['args'][3])
         return self.by_offset.get(target, len(self.instructions))
 
-    def emit_condition(self, ins: dict, index: int) -> list[str]:
+    def emit_condition(self, ins: dict, index: int, depth: int = 0) -> list[str]:
         """A conditional jump and the block it skips, as an `if`.
 
         The jump happens when the comparison holds, so the block between here and the target runs
@@ -299,7 +302,17 @@ class Converter:
 
         A jump whose target is behind it cannot be written this way -- the block would have to wrap
         around the earlier code -- and is reported instead.
+
+        `depth` bounds the descent, and a budget bounds the whole subroutine. A condition whose
+        block contains a condition that jumps back to the first is a cycle rather than a nesting:
+        each level doubles the work, so a limit on depth alone still lets one subroutine expand to
+        hundreds of megabytes before the limit is reached. The budget is what stops that, and it is
+        counted in instructions emitted rather than in bytes because that is what grows.
         """
+        if depth > 8 or self.emitted > 20000:
+            raise RecursionError(
+                f'condition nesting at +{ins["offset"]} does not terminate '
+                f'(depth {depth}, {self.emitted} instructions so far)')
         compare, is_float = CONDITIONS[ins['opcode']]
         target = ins['offset'] + as_int(ins['args'][3])
 
@@ -400,7 +413,7 @@ class Converter:
                 if item['opcode'] in CONDITIONS:
                     # A condition inside the else is written the same way as one outside, and it
                     # consumes the instructions it guards.
-                    inner_lines, next_index = self.emit_condition(item, position_index)
+                    inner_lines, next_index = self.emit_condition(item, position_index, depth + 1)
                     lines.extend('    ' + line for line in inner_lines)
                     position_index = next_index
                     else_time = None
@@ -420,6 +433,8 @@ class Converter:
         return [line for line in lines if line], first
 
     def emit_instruction(self, ins: dict) -> str:
+        # Counted against the subroutine's budget, which is what stops an expansion that never ends.
+        self.emitted += 1
         name = self.names.get(ins['opcode'], f'OP{ins["opcode"]}')
         args = [argument_text(ins, i, self.names) for i in range(len(ins['args']))]
         # A line that exists on some difficulties only.

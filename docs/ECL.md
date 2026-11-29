@@ -83,6 +83,22 @@ The first stage, on Lunatic:
 | Reach into a manager that is not there | 19 |
 | Differ for a reason that is not a difference | 12 |
 
+Every stage, as it stands:
+
+| Stage | Subroutines | Agree | Differ | Need the game |
+| --- | --- | --- | --- | --- |
+| 1 | 58 | 26 | 12 | 20 |
+| 2 | 77 | 24 | 23 | 30 |
+| 3 | 60 | 21 | 4 | 35 |
+| 4 | 153 | 56 | 18 | 79 |
+| 5 | 78 | 29 | 13 | 36 |
+| 6 | 74 | 16 | 8 | 50 |
+| 7 | 126 | — | — | — |
+| 8 | 136 | — | — | — |
+
+The first six are in `assets/ecl/`. The seventh and eighth convert but two subroutines of the seventh
+and two of the eighth cannot be generated and are being written by hand (see below).
+
 (The last two overlap: a subroutine can stop on a manager and never get far enough to differ.)
 
 The twelve that differ do so for two reasons, and neither is a disagreement about the script:
@@ -145,10 +161,23 @@ instead of stopping, and a fault in one would be found by a recording that reach
 ## Converting another stage
 
     python test/convert_stage.py ecldata2        # the whole stage as Lua
-    python test/build_stage.py  ecldata2         # with test/manual spliced in
-    python test/compare_run.py --stage test/ecldata2_lua.lua --sub 1 --difficulty 3
+    python test/build_stage.py  ecldata2         # with test/manual/ecldata2/ spliced in
+    python test/compare_interpreters.py --stage test/ecldata2_lua.lua --ecl ecldata2.ecl
 
-A subroutine the generator mis-nests is written by hand as `test/manual/N.lua` -- a bare
+A subroutine the generator mis-nests is written by hand as `test/manual/<stage>/N.lua` -- a bare
 `return function(e) ... end` with a comment saying what the subroutine does and why the generator
 could not express it -- and `build_stage.py` splices it in. When a stage's count is as high as it can
 be, `tools/promote_ecl.py N` moves it into `assets/ecl/`.
+
+A subroutine is put there for one of two reasons. The generator's block-at-a-time approach
+mis-nests any control flow deeper or less regular than a single if/else over loops; and a jump whose
+target lies inside the block a condition guards makes the generator infer a nesting that is really a
+cycle, which it then expands until it runs out of memory.
+
+That second failure now has a budget: a condition may nest eight deep and a subroutine may emit
+twenty thousand instructions before the converter gives up. Without it the first seventh-stage
+subroutine that hit it took the whole batch down by consuming the machine's memory; with it, the
+converter fails in a fraction of a second and `build_stage.py` writes a subroutine that raises when
+called, so a stage can be built, compared and shipped while that one is being written.
+
+Hand-written so far: 111 and 121 of the seventh stage; 115 and 125 of the eighth are outstanding.

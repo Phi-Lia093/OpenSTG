@@ -58,6 +58,7 @@ def main() -> int:
     out.append('return {')
     generated = 0
     hand = 0
+    failed: list[tuple[int, str]] = []
     for index in range(sub_count):
         if index in manual:
             text = manual[index]
@@ -71,7 +72,15 @@ def main() -> int:
             continue
         converter = ecl_to_lua_flow.Converter(ecl_to_lua_flow.read_sub(data, index), names)
         out.append(f'  [{index}] = function(e)')
-        out.extend(converter.emit())
+        try:
+            out.extend(converter.emit())
+        except RecursionError as error:
+            # The converter gave up on this one. What is written instead says so, so that a stage
+            # can be built and the rest of it compared while this subroutine is being written by
+            # hand -- and so that running the stage without doing so fails loudly rather than
+            # quietly doing nothing.
+            failed.append((index, str(error)))
+            out.append(f'    error("subroutine {index} was not converted: {error}")')
         out.append('  end,')
         generated += 1
     out.append('}')
@@ -80,6 +89,10 @@ def main() -> int:
     target.write_text('\n'.join(out) + '\n', encoding='utf-8')
     print(f'{name}: {sub_count} subroutines, {generated} generated, {hand} hand-written')
     print(f'  written to {target.name}')
+    if failed:
+        print(f'  {len(failed)} the converter could not write, and need doing by hand:')
+        for index, why in failed:
+            print(f'    [{index}] {why}')
     if manual:
         print(f'  hand-written: {sorted(manual)}')
     return 0

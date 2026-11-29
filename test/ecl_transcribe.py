@@ -69,6 +69,30 @@ class Transcription:
             elif ins['opcode'] in (JUMP, DEC_JUMP):
                 self.targets.add(ins['offset'] + binary.as_int(ins['args'][1]))
 
+    def instruction_name(self, ins: dict) -> str:
+        return self.names.get(ins['opcode'], f'OP{ins["opcode"]}')
+
+    def call(self, ins: dict, arguments: str) -> str:
+        """The line that performs one instruction.
+
+        Most instructions run on every difficulty and are a plain method call. The rest carry a mask,
+        and a mask cannot be part of a method's name -- `e:SET_ANM|8` is not Lua -- so those go
+        through `op` with the mask as its first argument.
+
+        The mask is part of the instruction and has to travel with it: the interpreter skips an
+        instruction that has no bit for the difficulty being played, and without the mask a
+        Lunatic-only instruction would run on Normal, which looks like a script that fires far too
+        many bullets because it is doing exactly that.
+        """
+        name = self.instruction_name(ins)
+        mask = ins.get('skip', 0xFF)
+        if mask == 0xFF:
+            return f'e:{name}({arguments})'
+        inner = f'0x{mask:02x}, {name!r}'
+        if arguments:
+            inner += ', ' + arguments
+        return f'e:op({inner})'
+
     def argument(self, ins: dict, index: int) -> str:
         return binary.argument_text(ins, index, self.names)
 
@@ -123,8 +147,8 @@ class Transcription:
                 # instruction the first argument is a destination.
                 arguments = ', '.join(self.read_argument(ins, i, binary.CONDITIONS[opcode][1])
                                       for i in range(len(ins['args'])))
-                name = self.names.get(opcode, f'OP{opcode}')
-                lines.append(f'      e:{name}({arguments})')
+                name = self.instruction_name(ins)
+                lines.append('      ' + self.call(ins, arguments))
                 lines.append('      if e:took_jump() then')
                 lines.append(f'        e:setClock({binary.as_int(ins["args"][2])})')
                 lines.append(f'        goto {label(offset + binary.as_int(ins["args"][3]))}')
@@ -170,8 +194,8 @@ class Transcription:
                 # What follows a return is reached from somewhere else, never from here.
                 continue
 
-            lines.append(f'      e:{self.names.get(opcode, f"OP{opcode}")}'
-                         f'({", ".join(self.argument(ins, i) for i in range(len(ins["args"])))})')
+            lines.append('      ' + self.call(
+                ins, ', '.join(self.argument(ins, i) for i in range(len(ins['args'])))))
 
         return lines, resolved
 

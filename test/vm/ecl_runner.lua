@@ -22,7 +22,21 @@
 --   runner:run(subFunction, steps, sink)
 
 local EclRunner = {}
+-- Every method is on the table itself, so a plain lookup is what the metatable falls back to.
 EclRunner.__index = EclRunner
+
+-- An instruction whose difficulty mask is not every difficulty.
+--
+-- The mask decides which difficulties run the instruction. The comparison here is of the sequence the
+-- script produces, so the mask is dropped and the instruction recorded under its own name -- which
+-- difficulty it belongs to is the game's decision, made where the instruction runs.
+function EclRunner:op(mask, name, ...)
+    local method = self[name]
+    if method then
+        return method(self, ...)
+    end
+    self:record(name, ...)
+end
 
 function EclRunner.new()
     return setmetatable({

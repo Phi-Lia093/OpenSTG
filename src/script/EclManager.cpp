@@ -1110,6 +1110,14 @@ ZunResult EclManager::ExecuteInstruction(Enemy *enemy, EclRawInstr *instr)
                 return ZUN_RESTART_FRAME;
             case ECL_SUB_CALL:
                 arg = instr->args[0].i;
+                if (EclManager::RunningFromScript)
+                {
+                    // The script has already moved to the callee: a call is a nested coroutine, and
+                    // it remade the arguments and clock the way `CallEclSub` does. Switching the
+                    // enemy's context here as well would move a cursor the script does not use and
+                    // overwrite the context it does.
+                    return ZUN_RESTART_LOOP;
+                }
                 enemy->currentContext.curInstr = (EclRawInstr *)((u8 *)instr + instr->size);
                 if (!enemy->noStackRet)
                 {
@@ -1123,6 +1131,18 @@ ZunResult EclManager::ExecuteInstruction(Enemy *enemy, EclRawInstr *instr)
                 }
                 return ZUN_RESTART_LOOP;
             case ECL_SUB_RET:
+                if (EclManager::RunningFromScript)
+                {
+                    // The script's return is the callee's coroutine ending; the caller's context was
+                    // never replaced, so there is nothing to put back. Restoring here would install
+                    // a context from a stack the script is not using.
+                    if (enemy->currentContext.isPeriodicSub)
+                    {
+                        enemy->savedEclContextArgs = enemy->currentContext.eclContextArgs;
+                        enemy->currentContext.isPeriodicSub = 0;
+                    }
+                    return ZUN_RESTART_LOOP;
+                }
                 if (enemy->noStackRet)
                 {
                     Supervisor::DebugPrint("error : no Stack Ret\n");

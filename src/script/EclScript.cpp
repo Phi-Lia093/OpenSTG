@@ -255,7 +255,11 @@ int Instruction(lua_State *L)
     }
 
     const i32 opcode = found->second;
-    const int count = lua_gettop(L) - 1;
+    // What is on the stack, in order: the name, the difficulty mask the script attached to it, the
+    // object the method was taken from, then the arguments. `e:MOVE_DIR_TIME(60, 4, a, b)` reaches
+    // here as ("MOVE_DIR_TIME", 255, e, 60, 4, a, b).
+    const i32 mask = (i32)luaL_checkinteger(L, 2);
+    const int count = lua_gettop(L) - 3;
 
     // Room for the head plus its arguments; the largest instruction takes thirteen.
     constexpr int MAX_ARGS = 16;
@@ -264,12 +268,25 @@ int Instruction(lua_State *L)
     EclRawInstr *instr = (EclRawInstr *)storage;
     instr->id = (i16)opcode;
     instr->time = (u32)(g_current ? g_current->currentContext.time.current : 0);
-    instr->skipInstrOnDifficulty = 255;
+    // Which difficulties this instruction runs on, as a bit per difficulty.
+    //
+    // From the script, not a constant. The interpreter skips an instruction whose mask has no bit for
+    // the difficulty being played, so a constant 255 runs the Lunatic-only instructions on Normal --
+    // which looks like a script that fires far more bullets than it should, because it is doing
+    // exactly that.
+    instr->skipInstrOnDifficulty = (u8)mask;
+
+    // The interpreter skips it the same way here, so that both paths make the same decision in the
+    // same place rather than one of them doing it in the script.
+    if ((instr->skipInstrOnDifficulty & g_GameManager.difficultyMask) == 0)
+    {
+        return 0;
+    }
 
     const int kept = count < MAX_ARGS ? count : MAX_ARGS;
     for (int index = 0; index < kept; index++)
     {
-        const int position = index + 2;
+        const int position = index + 4;
         const int type = lua_type(L, position);
         if (type == LUA_TTABLE)
         {
@@ -316,6 +333,69 @@ int Instruction(lua_State *L)
     return 0;
 }
 
+// The subroutine a call names, as a Lua function the caller can run directly.
+int Subroutine(lua_State *L)
+{
+    const i32 subId = (i32)luaL_checkinteger(L, 1);
+    const int table = StageTable(g_GameManager.currentStage);
+    if (!table)
+    {
+        lua_pushnil(L);
+        return 1;
+    }
+    lua_rawgeti(g_state, LUA_REGISTRYINDEX, table);
+    lua_pushinteger(g_state, subId);
+    lua_rawget(g_state, -2);
+    lua_remove(g_state, -2);
+    return 1;
+}
+
+// Entering a callee: a fresh context, the way `CallEclSub` makes one.
+//
+// The saved one goes on the enemy's own stack, so returning restores what the caller had without
+// this side keeping a stack of its own: the caller's Lua frame is already suspended and holds
+// everything else.
+int EnterSub(lua_State *L)
+{
+    const i32 subId = (i32)luaL_checkinteger(L, 1);
+    if (!g_current)
+    {
+        return 0;
+    }
+    if (!g_current->noStackRet && g_current->stackDepth < ENEMY_STACK_SIZE)
+    {
+        g_current->savedContextStack[g_current->stackDepth] = g_current->currentContext;
+        g_current->stackDepth++;
+    }
+    g_EclManager.CallEclSub(&g_current->currentContext, (i16)subId);
+    g_current->currentContext.eclContextArgs.globalVars = g_GlobalEclVars;
+
+    // `CallEclSub` leaves the cursor at the callee's first instruction; a script has no cursor, and
+    // the value it set points into the file, which is fine to keep but never read from here.
+    return 0;
+}
+
+// Leaving a callee: put the caller's context back.
+int LeaveSub(lua_State *L)
+{
+    (void)L;
+    if (!g_current)
+    {
+        return 0;
+    }
+    if (g_current->currentContext.isPeriodicSub)
+    {
+        g_current->savedEclContextArgs = g_current->currentContext.eclContextArgs;
+        g_current->currentContext.isPeriodicSub = 0;
+    }
+    if (!g_current->noStackRet && g_current->stackDepth > 0)
+    {
+        g_current->stackDepth--;
+        g_current->currentContext = g_current->savedContextStack[g_current->stackDepth];
+    }
+    return 0;
+}
+
 void Drop(Enemy *enemy)
 {
     auto found = g_running.find(enemy);
@@ -348,6 +428,9 @@ bool Available()
                 lua_register(g_state, "ecl_set_clock", SetClock);
                 lua_register(g_state, "ecl_at", At);
                 lua_register(g_state, "ecl_took_jump", TookJump);
+                lua_register(g_state, "ecl_subroutine", Subroutine);
+                lua_register(g_state, "ecl_enter_sub", EnterSub);
+                lua_register(g_state, "ecl_leave_sub", LeaveSub);
                 BuildOpcodeNames();
                 g_hostRef = LoadAsset("ecl/host.lua");
                 g_available = g_hostRef != 0;
@@ -452,8 +535,13 @@ ZunResult Run(Enemy *enemy)
     // One resume per frame. `at` yields for as long as the clock is behind, so a resume either ends
     // in a wait or in the script finishing; a second resume here would run the next group of
     // instructions in the same frame.
+    //
+    // A call is not a separate coroutine: `SUB_CALL` runs the callee as an ordinary Lua call inside
+    // the same one, so the callee's `at` yields straight out to here and the stack is Lua's own. That
+    // is why nothing in this function has to know about calls at all.
     int results = 0;
     const int resumed = lua_resume(thread, g_state, 0, &results);
+
     g_current = nullptr;
 
     if (resumed == LUA_YIELD)

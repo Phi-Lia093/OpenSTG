@@ -1094,8 +1094,13 @@ end
 -- game does with them is the game's, and what is being checked is that the script
 -- asks for the same things, in the same order, at the same moments.
 
-function EclRunner:INC(...)
-    self:record('INC', ...)
+-- Adds one to an int register. Used as a loop counter, so it has to actually count: a method that
+-- only recorded it left the loop running forever, and a script that tests the counter never saw it
+-- change.
+function EclRunner:INC(register, ...)
+    self:record('INC', register, ...)
+    local id = register
+    self:registerTable(id)[id] = self:intRegister(id) + 1
 end
 
 function EclRunner:SIN(...)

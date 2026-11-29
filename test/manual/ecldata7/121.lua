@@ -58,7 +58,8 @@ return function(e)
       e:SET_INT(10001, 1)
     end
     e:SET_LASER_IDX({r = 10000})
-    e:SPAWN_LASER_PATTERN_FIXED(655425540, {r = 1176260608}, 0, 1132462080)
+    e:SPAWN_LASER_PATTERN_FIXED(655425540, {r = 1176260608}, 0, 1132462080, 1136656384, 1124073472,
+                                1103101952, 60, 360000, 16, 60, 16, 4)
     e:ADD_FLOAT(1176260608, {r = 1176260608}, 1065749138)
     e:NORMALIZE_ANGLE(1176260608)
     e:INC(10000)
@@ -91,16 +92,18 @@ return function(e)
     e:setIntRegister(10012, e:intRegister(10012) - 1)
   until e:intRegister(10012) <= 0
 
+  -- The tail: one more at the angle the last loop stopped on, then a step down, for as long as the
+  -- angle is still positive. The test is at the end, so it always runs at least once.
   e:at(2)
-  while e:compare({r = 1176260608}, ">", 1109393408, "JUMP_IF_LEQ_FLOAT", true, 2, 52) do
+  repeat
     e:setClock(2)
     e:SET_FLOAT(1176298496, {r = 1176260608})
     e:SET_FLOAT(1176299520, 1128267776)
     e:SET_FLOAT(1176300544, 1012299600)
     e:SUB_CALL(122)
     e:SUB_FLOAT(1176260608, {r = 1176260608}, 1034147594)
-    e:jumped("JUMP", 2, 2, -128)
-  end
+    e:jumped("JUMP", 3, 2, -128)
+  until e:compare({r = 1176260608}, "<=", 1109393408, "JUMP_IF_LEQ_FLOAT", true, 2, 52)
 
   e:at(103)
   e:SET_PRIMARY_VM_INTERRUPT(1)

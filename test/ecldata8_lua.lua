@@ -3117,8 +3117,89 @@ return {
       end
       e:END()
   end,
+  -- [115] written by hand, from test/manual/ecldata8/115.lua
   [115] = function(e)
-    error("subroutine 115 was not converted: condition nesting at +532 does not terminate (depth 2, 20001 instructions so far)")
+-- Subroutine 115 of the eighth stage, written by hand.
+--
+-- The converter cannot finish this one. It is a chain of six conditions, each of which jumps past
+-- the rest to a common tail, and the generator reads that as nesting rather than as a chain: the
+-- block of one contains the next, whose block contains the next, and it expands until the budget
+-- runs out.
+--
+-- The shape is a state machine. A flag in r10000 says which arm runs this pass; each arm sets the
+-- position the enemy moves to, advances the flag, and jumps to +948 where the enemy is spawned and
+-- started moving:
+--
+--   +312  arm 0 -> +424   angle 16, spread random,   flag 1
+--   +424  arm 1 -> +532   angle from a register, 560, flag 2
+--   +532  arm 2 -> +640   angle from a register, 16,  flag 3
+--   +640  arm 3 -> +752   angle 304, spread random,   flag 4
+--   +752  arm 4 -> +860   angle from a register, 560, flag 5
+--   +860  arm 5          angle from a register, 16,  flag 0
+--   +948  SPAWN_ENEMY_ABS 116, then MOVE_POS_TIME
+--
+-- The arms wrap: the last sets the flag back to zero, so the six repeat.
+
+  e:at(0)
+  e:SET_ANM(0)
+  e:SET_HITBOX_SIZE(32.0, 32.0, 32.0)
+  e:SET_DEATH_ANM(768)
+  e:SET_ANM(134)
+  e:SET_MOVE_ANM(8978566, 8847498, 136)
+  e:SET_BOSS(5)
+  e:SET_CAN_BE_DAMAGED(0)
+  e:SET_HAS_CONTACT_HITBOX(1)
+  e:SPAWN_ENEMY_REL(118, 0, 0, 0, 240, -2, 10)
+  e:SET_INVINCIBILITY_TIMER(360)
+  e:DISABLE_MOVEMENT_BOUNDS()
+  e:SET_FLOAT(1176260608, 16.0)
+  e:SET_INT(10000, 0)
+  e:SET_INTERRUPT(117, 1)
+  e:INIT_BULLET_CMD(0, 16, 0, 120, -1, 1020054733, -998653952)
+
+  if e:compare({r = 10000}, "==", 0, "JUMP_IF_NEQ", false, 0, 112) then
+    e:SET_FLOAT(1176260608, 16.0)
+    e:RAND_FLOAT_ADD(1176261632, 128.0, 160.0)
+    e:SET_INT(10000, 1)
+  elseif e:compare({r = 10000}, "==", 1, "JUMP_IF_NEQ", false, 0, 108) then
+    e:SET_FLOAT(1176260608, {r = 1176278016})
+    e:SET_FLOAT(1176261632, 560.0)
+    e:SET_INT(10000, 2)
+  elseif e:compare({r = 10000}, "==", 2, "JUMP_IF_NEQ", false, 0, 108) then
+    e:SET_FLOAT(1176260608, {r = 1176278016})
+    e:SET_FLOAT(1176261632, 16.0)
+    e:SET_INT(10000, 3)
+  elseif e:compare({r = 10000}, "==", 3, "JUMP_IF_NEQ", false, 0, 112) then
+    e:SET_FLOAT(1176260608, 304.0)
+    e:RAND_FLOAT_ADD(1176261632, 128.0, 160.0)
+    e:SET_INT(10000, 4)
+  elseif e:compare({r = 10000}, "==", 4, "JUMP_IF_NEQ", false, 0, 108) then
+    e:SET_FLOAT(1176260608, {r = 1176278016})
+    e:SET_FLOAT(1176261632, 560.0)
+    e:SET_INT(10000, 5)
+  elseif e:compare({r = 10000}, "==", 5, "JUMP_IF_NEQ", false, 0, 88) then
+    e:SET_FLOAT(1176260608, {r = 1176278016})
+    e:SET_FLOAT(1176261632, 16.0)
+    e:SET_INT(10000, 0)
+  end
+
+  e:SPAWN_ENEMY_ABS(116, {r = 1176260608}, {r = 1176261632}, 0, 240, -2, 10)
+  e:MOVE_POS_TIME(70, 4, {r = 1176260608}, {r = 1176261632}, 0)
+
+  e:at(70)
+  e:SET_INT(10001, 1)
+  e:MOD(10003, {r = 10000}, 2)
+  if e:compare({r = 10003}, "==", 1, "JUMP_IF_NEQ", false, 70, 48) then
+    e:SET_INT(10001, 3)
+  end
+  e:SPAWN_BULLET_PATTERN_RING_ABS(655425544, {r = 20}, 2, 1073741824, 1065353216, 0, 0, 514)
+  e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(655425544, {r = 8}, 2, 1090519040, 1065353216,
+                                      1070141403, 1044975579, 0)
+  e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(655425544, {r = 8}, 2, 1090519040, 1065353216,
+                                      -1077342245, 1044975579, 0)
+  e:PLAY_SOUND(15)
+  e:jumped("JUMP", 70, 0, -948)
+  e:END()
   end,
   [116] = function(e)
       e:at(0)
@@ -3484,8 +3565,120 @@ return {
       until e:intRegister(10012) <= 0
       e:END()
   end,
+  -- [125] written by hand, from test/manual/ecldata8/125.lua
   [125] = function(e)
-    error("subroutine 125 was not converted: condition nesting at +204 does not terminate (depth 0, 20003 instructions so far)")
+-- Subroutine 125 of the eighth stage, written by hand.
+--
+-- The converter cannot finish this one, for the reason it could not finish subroutine 111: the
+-- nesting it infers from the jumps is a cycle, and it expands until memory runs out.
+--
+-- Three counted loops, each setting a register float and calling subroutine 122 with it:
+--
+--   +124  SET_INT r10000, 0
+--   +144  SET_INT r10012, 12
+--   +164  SET_FLOAT angle, 0
+--   +184  SET_INT r10001, 14
+--   +204  JUMP_IF_NEQ r10000, 6 -> +252   (the sixth laser gets a different set-up)
+--   +232  ...
+--   +252  SET_LASER_IDX r10000
+--   +268  SPAWN_LASER_PATTERN_FIXED
+--   +332  ADD_FLOAT angle, angle, 0.15708   (a twelfth of a turn)
+--   +356  NORMALIZE_ANGLE
+--   +372  INC r10000
+--   +388  DEC_JUMP r10012 -> +204          twelve lasers, a ring
+--
+--   +412  SET_FLOAT angle, 180.0
+--   +432  SET_INT r10012, 120
+--   +452  SET_FLOAT 1176298496, angle
+--   +472  SET_FLOAT 1176299520, 192.0
+--   +492  SET_FLOAT 1176300544, 0.2
+--   +512  SUB_CALL 122
+--   +528  SUB_FLOAT angle, angle, 0.2618   (a fifteenth of a turn)
+--   +552  DEC_JUMP r10012 -> +452          120 of them, turning
+--
+--   +576  SET_INT r10012, 3000
+--   +596  SET_FLOAT 1176298496, angle
+--   +616  SET_FLOAT 1176299520, 192.0
+--   +636  SET_FLOAT 1176300544, 0.2
+--   +656  SUB_CALL 122
+--   +672  DEC_JUMP r10012 -> +596          3000, at the angle it stopped at
+--
+--   +696  ... one more, then the tail
+--   +824  JUMP -> +696 while the angle is still above 0.35
+
+  e:at(0)
+  e:SET_ANM(12)
+  e:SET_HITBOX_SIZE(16.0, 16.0, 32.0)
+  e:SET_DEATH_ANM(1023)
+  e:SET_HAS_NO_COLLISION(1)
+  e:OP0(0)
+  e:SET_EX_INS(0, 0)
+  e:PLAY_SOUND(13)
+  e:SET_INT(10000, 0)
+  e:SET_INT(10012, 12)
+  e:SET_FLOAT(1176260608, 0.0)
+  e:SET_INT(10001, 14)
+
+  -- The ring: twelve lasers, a twelfth of a turn apart.
+  repeat
+    e:setClock(0)
+    if e:compare({r = 10000}, "==", 6, "JUMP_IF_NEQ", false, 0, 48) then
+      e:SET_INT(10001, 1)
+    end
+    e:SET_LASER_IDX({r = 10000})
+    e:SPAWN_LASER_PATTERN_FIXED(655425540, {r = 1176260608}, 0, 1132462080, 1136656384, 1124073472,
+                                1103101952, 60, 360000, 16, 60, 16, 4)
+    e:ADD_FLOAT(1176260608, {r = 1176260608}, 1065749138)
+    e:NORMALIZE_ANGLE(1176260608)
+    e:INC(10000)
+    e:jumped("DEC_JUMP", 0, 0, -184, {r = 10012})
+    e:setIntRegister(10012, e:intRegister(10012) - 1)
+  until e:intRegister(10012) <= 0
+
+  e:SET_FLOAT(1176260608, 1134559232)
+  e:SET_INT(10012, 120)
+  repeat
+    e:setClock(0)
+    e:SET_FLOAT(1176298496, {r = 1176260608})
+    e:SET_FLOAT(1176299520, 1128267776)
+    e:SET_FLOAT(1176300544, 1012299600)
+    e:SUB_CALL(126)
+    e:SUB_FLOAT(1176260608, {r = 1176260608}, 1072623343)
+    e:jumped("DEC_JUMP", 1, 0, -100, {r = 10012})
+    e:setIntRegister(10012, e:intRegister(10012) - 1)
+  until e:intRegister(10012) <= 0
+
+  e:at(1)
+  e:SET_INT(10012, 3000)
+  repeat
+    e:setClock(1)
+    e:SET_FLOAT(1176298496, {r = 1176260608})
+    e:SET_FLOAT(1176299520, 1128267776)
+    e:SET_FLOAT(1176300544, 1012299600)
+    e:SUB_CALL(126)
+    e:jumped("DEC_JUMP", 2, 1, -76, {r = 10012})
+    e:setIntRegister(10012, e:intRegister(10012) - 1)
+  until e:intRegister(10012) <= 0
+
+  -- The tail: one more at the angle the last loop stopped on, then a step down, for as long as the
+  -- angle is still positive. The test is at the end, so it always runs at least once.
+  e:at(2)
+  repeat
+    e:setClock(2)
+    e:SET_FLOAT(1176298496, {r = 1176260608})
+    e:SET_FLOAT(1176299520, 1128267776)
+    e:SET_FLOAT(1176300544, 1012299600)
+    e:SUB_CALL(126)
+    e:SUB_FLOAT(1176260608, {r = 1176260608}, 1034147594)
+    e:jumped("JUMP", 3, 2, -128)
+  until e:compare({r = 1176260608}, "<=", 1109393408, "JUMP_IF_LEQ_FLOAT", true, 2, 52)
+
+  e:at(103)
+  e:SET_PRIMARY_VM_INTERRUPT(1)
+  e:SET_EX_INS(-1, 0)
+  e:at(143)
+  e:UNIMP()
+  e:END()
   end,
   [126] = function(e)
       e:at(0)

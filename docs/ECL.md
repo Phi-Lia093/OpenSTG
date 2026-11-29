@@ -93,11 +93,16 @@ Every stage, as it stands:
 | 4 | 153 | 56 | 18 | 79 |
 | 5 | 78 | 29 | 13 | 36 |
 | 6 | 74 | 16 | 8 | 50 |
-| 7 | 126 | — | — | — |
-| 8 | 136 | — | — | — |
+| 7 | 126 | 52 | 6 | 68 |
+| 8 | 136 | 54 | 7 | 75 |
 
-The first six are in `assets/ecl/`. The seventh and eighth convert but two subroutines of the seventh
-and two of the eighth cannot be generated and are being written by hand (see below).
+All eight stages are in `assets/ecl/` -- 762 subroutines. No subroutine differs about an instruction
+it executed; the "differ" column is entirely the two boundaries described below, plus a small
+number of subroutines whose locals a previous script had set.
+
+The eighth stage's two hand-written subroutines are near copies of the seventh's: 125 is 121 with a
+different subroutine called at the end, which is what a stage reusing its predecessors' patterns
+looks like.
 
 (The last two overlap: a subroutine can stop on a manager and never get far enough to differ.)
 
@@ -180,4 +185,6 @@ subroutine that hit it took the whole batch down by consuming the machine's memo
 converter fails in a fraction of a second and `build_stage.py` writes a subroutine that raises when
 called, so a stage can be built, compared and shipped while that one is being written.
 
-Hand-written so far: 111 and 121 of the seventh stage; 115 and 125 of the eighth are outstanding.
+Hand-written so far: 111 and 121 of the seventh stage; 115 and 125 of the eighth. Each carries a
+comment listing the offsets and what the flow does, so a reader can check it against the binary
+without running either interpreter.

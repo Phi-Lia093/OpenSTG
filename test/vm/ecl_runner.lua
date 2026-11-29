@@ -341,6 +341,16 @@ function EclRunner:floatRegister(id)
     return value
 end
 
+-- An opcode the format does not name.
+--
+-- The interpreter's switch has no default clause of its own for these, so an unknown opcode falls
+-- through and the script carries on: it is recorded, and nothing happens. Zero is one of them --
+-- the enum starts at one -- and a few of the later stages use it as a no-operation.
+function EclRunner:OP0(...)
+    -- Reported under the name the original gives an opcode it has no name for.
+    self:record('?', ...)
+end
+
 -- Waiting. A subroutine suspends here until the clock reaches t.
 --
 -- The coroutine is what makes this a wait rather than a jump: the runner resumes the subroutine
@@ -928,11 +938,12 @@ function EclRunner:RAND_EXIT_ANGLE(register)
 end
 
 -- A value the game holds about a boss. The runner answers zero, as it does for the integer one.
-function EclRunner:GET_BOSS_FLOAT(register, which)
-    self:record('GET_BOSS_FLOAT', register, which)
-which = self:derefInt(which)
-    self:floatTable(register)[register] = 0.0
-
+function EclRunner:GET_BOSS_FLOAT(register, which, ...)
+    -- Three words, as the file holds: where it writes, which fact it asks for, and one more. The
+    -- game reads a boss's field; here it answers zero.
+    self:record('GET_BOSS_FLOAT', register, which, ...)
+    local key = asFloatRegister(register)
+    self:floatTable(key)[key] = 0.0
 end
 
 

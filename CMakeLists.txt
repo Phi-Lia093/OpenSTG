@@ -52,6 +52,7 @@ set(SOURCES
     src/script/AnmEntryFile.cpp
     src/script/AnmVm.cpp
     src/script/EclManager.cpp
+    src/script/EclScript.cpp
     src/script/EnemyEclInstr.cpp
     src/support/Lzss.cpp
     src/support/sj2utf8/sj2utf8.cpp

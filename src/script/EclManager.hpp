@@ -354,6 +354,36 @@ struct EclManager
 {
     ZunResult Load(const char *path);
     void Unload();
+
+    // Whether the last conditional jump was taken.
+    //
+    // A conditional in the binary decides whether to move the cursor. Nothing outside needed to know
+    // the answer until the scripts became a transcription, where the jump is a `goto` the script was
+    // written with and the script has to be told whether to take it.
+    inline static bool LastComparisonHeld = false;
+
+    // The switch from RunEcl's loop, on its own.
+    //
+    // Returns ZUN_ERROR for the opcodes that end the script, ZUN_RESTART_FRAME for the ones that only
+    // move the cursor -- a plain jump or a taken conditional, which went back to the loop's time test
+    // with a `continue` -- and ZUN_RESTART_LOOP for the ones that also want the frame's checks re-run,
+    // which went back through `goto restart`: a call, a return, an interrupt.
+    static constexpr ZunResult ZUN_RESTART_LOOP = (ZunResult)1;
+    static constexpr ZunResult ZUN_RESTART_FRAME = (ZunResult)2;
+
+    // Whether the instruction being executed was built by a script rather than read from the file.
+    // A case that computes the next cursor from the instruction's address can only do that when the
+    // instruction is in the file.
+    static inline bool RunningFromScript = false;
+
+    // Everything a frame does that is not an instruction: the clock, the move interpolators, the
+    // periodic callbacks. Both interpreters need it.
+    static void UpdateFrame(Enemy *enemy);
+
+    static ZunResult ExecuteInstruction(Enemy *enemy, EclRawInstr *instr);
+
+    // Enters a pending interrupt as a call on the enemy's context.
+    static void RunInterrupt(Enemy *enemy, EclRawInstr *instr);
     ZunResult CallEclSub(struct EnemyEclContext *ctx, i16 subId);
     static i32 *GetVar(Enemy *enemy, i32 *eclVarId, u16 paramMask, i32 param_4);
     static i32 GetVarValue(Enemy *enemy, i32 eclVarId);

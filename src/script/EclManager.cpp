@@ -1,5 +1,6 @@
 #include "script/EclManager.hpp"
 #include "script/EclDebug.hpp"
+#include "script/EclScript.hpp"
 
 #include <cstdio>
 
@@ -20,17 +21,17 @@
 #include "core/Supervisor.hpp"
 #include "core/ZunMath.hpp"
 
-#define GET_INT_PTR(enemy, argIdx) GetVar(enemy, &instr->args[argIdx].i, instr->paramMask, argIdx)
+#define GET_INT_PTR(enemy, argIdx) EclManager::GetVar(enemy, &instr->args[argIdx].i, instr->paramMask, argIdx)
 
 #define GET_FLOAT_PTR(enemy, argIdx)                                                               \
-    GetFloatVar(enemy, &instr->args[argIdx].f, instr->paramMask, argIdx)
+    EclManager::GetFloatVar(enemy, &instr->args[argIdx].f, instr->paramMask, argIdx)
 
 #define GET_INT_VALUE(enemy, argIdx)                                                               \
-    (((instr->paramMask & (1 << argIdx)) != 0) ? GetVarValue(enemy, instr->args[argIdx].i)         \
+    (((instr->paramMask & (1 << argIdx)) != 0) ? EclManager::GetVarValue(enemy, instr->args[argIdx].i)         \
                                                : instr->args[argIdx].i)
 
 #define GET_FLOAT_VALUE(enemy, argIdx)                                                             \
-    (((instr->paramMask & (1 << argIdx)) != 0) ? GetFloatVarValue(enemy, instr->args[argIdx].f)    \
+    (((instr->paramMask & (1 << argIdx)) != 0) ? EclManager::GetFloatVarValue(enemy, instr->args[argIdx].f)    \
                                                : instr->args[argIdx].f)
 
 #define GET_INT_VALUE_D(enemy, args, argIdx, bitIdx)                                               \
@@ -38,7 +39,7 @@
                                                : args[argIdx].i)
 
 #define GET_FLOAT_VALUE_D(enemy, args, argIdx, bitIdx)                                             \
-    (((instr->paramMask & (1 << bitIdx)) != 0) ? GetFloatVarValue(enemy, args[argIdx].f)           \
+    (((instr->paramMask & (1 << bitIdx)) != 0) ? EclManager::GetFloatVarValue(enemy, args[argIdx].f)           \
                                                : args[argIdx].f)
 
 const char *g_EclPaths[10] = {
@@ -821,84 +822,68 @@ void EclManager::EndSpellcard()
     g_Stage.spellCardState = SPELLCARD_STATE_INACTIVE;
 }
 
-ZunResult EclManager::RunEcl(Enemy *enemy)
+// An interrupt, entered as a call.
+//
+// The interpreter reached this by a label inside the instruction switch, from two places: the
+// `SET_RUN_INTERRUPT` case and the top of the loop when an interrupt was pending. It is its own
+// function now because the switch has moved into one, and the label would have had to travel with it
+// into a scope the loop could not jump into.
+void EclManager::RunInterrupt(Enemy *enemy, EclRawInstr *instr)
 {
-    EclInterp *interp2;
-    i32 posModified;
-    f32 t2;
-    i32 interpIdx2;
-    u32 anmDirection;
-    f32 t1;
-    ZunVec3 unused_e4;
+    if (!EclManager::RunningFromScript)
+    {
+        enemy->currentContext.curInstr = (EclRawInstr *)((u8 *)instr + instr->size);
+    }
+    if (!enemy->noStackRet)
+    {
+        enemy->savedContextStack[enemy->stackDepth] = enemy->currentContext;
+    }
+    g_EclManager.CallEclSub(&enemy->currentContext, enemy->interrupts[enemy->runInterrupt]);
+    if (enemy->stackDepth < ENEMY_STACK_SIZE)
+    {
+        enemy->stackDepth = enemy->stackDepth + 1;
+    }
+    enemy->runInterrupt = -1;
+}
+
+// One instruction, with the game's own meaning for it.
+//
+// This is the second half of RunEcl's loop, on its own. The loop asked whether the
+// instruction at the cursor runs this frame; this is what happens when the answer was yes.
+// A case that moves the cursor itself -- a call, a return, an interrupt -- says so by
+// returning ZUN_RESTART_LOOP, which means the same thing the `goto restart` it replaced did.
+ZunResult EclManager::ExecuteInstruction(Enemy *enemy, EclRawInstr *instr)
+{
     ZunVec3 moveVec;
     ZunVec3 relEnemySpawnPos;
-    AnyArg relSpawnInstrArgs[7];
     ZunVec3 absEnemySpawnPos;
-    AnyArg absSpawnInstrArgs[7];
     ZunVec3 pointItemPos;
-    i32 pointItemIdx;
-    i32 numPointItems;
     ZunVec3 itemDropPos;
-    i32 itemDropIdx;
-    i32 numDrops;
     ZunVec3 particleVel;
+    AnyArg relSpawnInstrArgs[7];
+    AnyArg absSpawnInstrArgs[7];
+    i32 arg;
     i32 bossIdx;
     i32 healthIdx;
-    f32 exitAngle;
-    AnyArg *effectInstrArgs;
-    i32 laserIdx;
-    AnyArg *laserInstrArgs;
-    EnemyLaserShooter *laserProps;
-    BulletCommand *bulletCommand;
-    EnemyBulletShooter *bulletProps;
-    AnyArg *bulletInstrArgs;
-    EclInterp *interp;
     i32 interpIdx;
+    i32 itemDropIdx;
+    i32 laserIdx;
+    i32 numDrops;
+    i32 numPointItems;
+    i32 pointItemIdx;
+    EnemyBulletShooter * bulletProps;
+    EnemyLaserShooter * laserProps;
+    BulletCommand * bulletCommand;
+    AnyArg * bulletInstrArgs;
+    AnyArg * laserInstrArgs;
+    AnyArg * effectInstrArgs;
+    EclInterp * interp;
+    i32 arg2;
+    f32 angle;
+    f32 speed;
+    f32 delta;
+    f32 exitAngle;
     f32 lerpDelta;
-    EclRawInstr *instr;
-    i32 arg;
-
-restart:
-    instr = enemy->currentContext.curInstr;
-    EclDebug::Run(enemy);
-    if (enemy->runInterrupt >= 0)
-    {
-        goto handle_interrupt;
-    }
-
-    if (enemy->periodicCallbackSub >= 0)
-    {
-        enemy->periodicCounter++;
-        if (enemy->periodicCounter.GetCurrent() >= enemy->periodicTimer.GetCurrent())
-        {
-            enemy->periodicCounter = 0;
-            enemy->savedContextStack[enemy->stackDepth] = enemy->currentContext;
-            enemy->currentContext.eclContextArgs = enemy->savedEclContextArgs;
-            g_EclManager.CallEclSub(&enemy->currentContext, (i16)enemy->periodicCallbackSub);
-            if (enemy->stackDepth < ENEMY_STACK_SIZE)
-            {
-                enemy->stackDepth++;
-            }
-            instr = enemy->currentContext.curInstr;
-            enemy->currentContext.isPeriodicSub = 1;
-        }
-    }
-    for (;;)
-    {
-        if (enemy->currentContext.waitTimer.GetCurrent() > 0)
-        {
-            enemy->currentContext.waitTimer--;
-            enemy->currentContext.time--;
-            goto exit;
-        }
-        if (enemy->currentContext.time == instr->time)
-        {
-            EclDebug::Instr(enemy, instr, instr->size);
-            EclDebug::EclSequence::Instruction(enemy, instr);
-            if ((instr->skipInstrOnDifficulty & g_GameManager.difficultyMask) == 0)
-            {
-                goto skip;
-            }
             switch (instr->id)
             {
             case ECL_UNIMP:
@@ -915,7 +900,7 @@ restart:
             case ECL_JUMP:
                 enemy->currentContext.time.current = instr->args[0].i;
                 instr = (EclRawInstr *)((u8 *)instr + instr->args[1].i);
-                continue;
+                return ZUN_RESTART_LOOP;
             case ECL_SET_INT:
                 *GET_INT_PTR(enemy, 0) = GET_INT_VALUE(enemy, 1);
                 break;
@@ -1016,7 +1001,7 @@ restart:
                 {
                     if (interp->fn && interp->args[7].f != instr->args[0].f)
                     {
-                        continue;
+                        return ZUN_RESTART_LOOP;
                     }
                     interp->timer = 0;
                     interp->args[7].i = instr->args[0].i;
@@ -1104,9 +1089,13 @@ restart:
                 }
                 break;
             jump:
+                // A conditional reached its answer and it was "jump". Recorded for anything that
+                // needs to know -- a transcription asks, because the jump it guards is a `goto` the
+                // script was written with rather than one this function performs.
+                EclManager::LastComparisonHeld = true;
                 enemy->currentContext.time.current = instr->args[2].i;
                 instr = (EclRawInstr *)((u8 *)instr + instr->args[3].i);
-                continue;
+                return ZUN_RESTART_LOOP;
             case ECL_SUB_CALL:
                 arg = instr->args[0].i;
                 enemy->currentContext.curInstr = (EclRawInstr *)((u8 *)instr + instr->size);
@@ -1120,7 +1109,7 @@ restart:
                 {
                     enemy->stackDepth++;
                 }
-                goto restart;
+                return ZUN_RESTART_LOOP;
             case ECL_SUB_RET:
                 if (enemy->noStackRet)
                 {
@@ -1133,7 +1122,7 @@ restart:
                     enemy->currentContext.isPeriodicSub = 0;
                 }
                 enemy->currentContext = enemy->savedContextStack[enemy->stackDepth];
-                goto restart;
+                return ZUN_RESTART_LOOP;
             case ECL_SET_ANM:
                 g_AnmManager->SetAnmIdxAndExecuteScript(
                     &enemy->primaryVm, GET_INT_VALUE(enemy, 0) + ANM_SCRIPT_ENEMY_ARRAY);
@@ -1585,20 +1574,8 @@ restart:
                 break;
             case ECL_SET_RUN_INTERRUPT:
                 enemy->runInterrupt = GET_INT_VALUE(enemy, 0);
-            handle_interrupt:
-                enemy->currentContext.curInstr = (EclRawInstr *)((u8 *)instr + instr->size);
-                if (!enemy->noStackRet)
-                {
-                    enemy->savedContextStack[enemy->stackDepth] = enemy->currentContext;
-                }
-                g_EclManager.CallEclSub(&enemy->currentContext,
-                                        enemy->interrupts[enemy->runInterrupt]);
-                if (enemy->stackDepth < ENEMY_STACK_SIZE)
-                {
-                    enemy->stackDepth = enemy->stackDepth + 1;
-                }
-                enemy->runInterrupt = -1;
-                goto restart;
+                EclManager::RunInterrupt(enemy, instr);
+                return ZUN_RESTART_LOOP;
             case ECL_SET_LIFE:
                 enemy->life = enemy->maxLife = GET_INT_VALUE(enemy, 0);
                 if (enemy->bossId == 0 && enemy->isBoss)
@@ -1874,6 +1851,409 @@ restart:
                 enemy->freezeEclDuringBombs = GET_INT_VALUE(enemy, 0);
                 break;
             }
+    return ZUN_SUCCESS;
+}
+
+// Everything that happens at the end of a frame, whether or not an instruction ran.
+//
+// This was the tail of RunEcl's loop: the clock advances, the move interpolators step, the
+// periodic callbacks are checked, and a boss's script can be moved on by its timer. None of
+// it is an instruction, and all of it has to happen for a script to make progress -- a
+// clock that stands still means every `at` waits for ever.
+void EclManager::UpdateFrame(Enemy *enemy)
+{
+    // The locals the block used while it lived in RunEcl's function body.
+    EclInterp *interp2;
+    EclInterp *interp;
+    i32 interpIdx;
+    i32 interpIdx2;
+    i32 posModified;
+    i32 arg;
+    f32 t1;
+    f32 t2;
+    u32 anmDirection;
+    ZunVec3 moveVec;
+
+
+        switch (enemy->moveMode)
+        {
+        case ENEMY_MOVE_ORBIT:
+            enemy->orbitAngle = utils::AddNormalizeAngle(
+                enemy->orbitAngle,
+                g_Supervisor.effectiveFramerateMultiplier * enemy->orbitAngleVel);
+            enemy->orbitRadius =
+                g_Supervisor.effectiveFramerateMultiplier * enemy->orbitRadialVel +
+                enemy->orbitRadius;
+            moveVec.FromAngleMagnitude(enemy->orbitAngle, enemy->orbitRadius);
+            enemy->velocity.x = moveVec.x + enemy->moveInterpStartPos.x - enemy->pos.x;
+            enemy->velocity.y = moveVec.y + enemy->moveInterpStartPos.y - enemy->pos.y;
+            enemy->angle = atan2f(enemy->velocity.y, enemy->velocity.x);
+            if (enemy->moveInterpStartTime > 0)
+            {
+                enemy->moveInterpTimer--;
+                if (enemy->moveInterpTimer <= 0)
+                {
+                    enemy->moveMode = ENEMY_MOVE_AXIS;
+                }
+            }
+            break;
+        case ENEMY_MOVE_POLAR:
+            enemy->angle = utils::AddNormalizeAngle(
+                enemy->angle, g_Supervisor.effectiveFramerateMultiplier * enemy->angleVel);
+            enemy->speed =
+                g_Supervisor.effectiveFramerateMultiplier * enemy->accel + enemy->speed;
+            enemy->velocity.FromAngleMagnitude(enemy->angle, enemy->speed);
+            enemy->velocity.z = 0.0f;
+            if (enemy->moveInterpStartTime > 0)
+            {
+                enemy->moveInterpTimer--;
+                if (enemy->moveInterpTimer <= 0)
+                {
+                    enemy->moveMode = ENEMY_MOVE_AXIS;
+                }
+            }
+            break;
+        case ENEMY_MOVE_INTERP:
+            enemy->moveInterpTimer--;
+            t1 = 1.0f - enemy->moveInterpTimer.AsFloat() / (f32)enemy->moveInterpStartTime;
+            if (t1 < 0.0f)
+            {
+                t1 = 0.0f;
+            }
+            switch (enemy->interpEasing)
+            {
+            case ANM_EASE_IN_QUAD: {
+                t1 = t1 * t1;
+                break;
+            }
+            case ANM_EASE_IN_CUBIC: {
+                t1 = t1 * t1 * t1;
+                break;
+            }
+            case ANM_EASE_IN_QUART: {
+                t1 = t1 * t1 * t1 * t1;
+                break;
+            }
+            case ANM_EASE_OUT_QUAD: {
+                t1 = 1.0f - t1;
+                t1 = t1 * t1;
+                t1 = 1.0f - t1;
+                break;
+            }
+            case ANM_EASE_OUT_CUBIC: {
+                t1 = 1.0f - t1;
+                t1 = t1 * t1 * t1;
+                t1 = 1.0f - t1;
+                break;
+            }
+            case ANM_EASE_OUT_QUART: {
+                t1 = 1.0f - t1;
+                t1 = t1 * t1 * t1 * t1;
+                t1 = 1.0f - t1;
+                break;
+            }
+            }
+            enemy->velocity = t1 * enemy->moveInterp + enemy->moveInterpStartPos - enemy->pos;
+            if (enemy->mirror)
+            {
+                enemy->velocity.x = -enemy->velocity.x;
+            }
+            enemy->angle = atan2f(enemy->velocity.y, enemy->velocity.x);
+            if (enemy->moveInterpTimer <= 0)
+            {
+                enemy->moveMode = ENEMY_MOVE_AXIS;
+                enemy->pos = enemy->moveInterpStartPos + enemy->moveInterp;
+                enemy->velocity = ZunVec3(0.0f, 0.0f, 0.0f);
+            }
+            break;
+        }
+        if (enemy->life > 0)
+        {
+            if (enemy->shootInterval > 0)
+            {
+                enemy->shootIntervalTimer++;
+                if (enemy->shootIntervalTimer >= enemy->shootInterval)
+                {
+                    enemy->bulletProps.pos = enemy->pos + enemy->shootOffset;
+                    g_BulletManager.SpawnBulletPattern(&enemy->bulletProps);
+                    enemy->shootIntervalTimer = 0;
+                }
+            }
+            if (enemy->anmExLeft >= 0)
+            {
+                anmDirection = 0;
+                if (!enemy->mirror)
+                {
+                    if (enemy->velocity.x < -0.01f)
+                    {
+                        anmDirection = 1;
+                    }
+                    else if (enemy->velocity.x > 0.01f)
+                    {
+                        anmDirection = 2;
+                    }
+                }
+                else
+                {
+                    if (enemy->velocity.x < -0.01f)
+                    {
+                        anmDirection = 2;
+                    }
+                    else if (enemy->velocity.x > 0.01f)
+                    {
+                        anmDirection = 1;
+                    }
+                }
+                if (enemy->anmExFlags != anmDirection)
+                {
+                    switch (anmDirection)
+                    {
+                    case 0:
+                        if (enemy->anmExFlags == 255)
+                        {
+                            g_AnmManager->SetAnmIdxAndExecuteScript(&enemy->primaryVm,
+                                                                    enemy->anmExDefaults +
+                                                                        ANM_SCRIPT_ENEMY_ARRAY);
+                        }
+                        else if (enemy->anmExFlags == 1)
+                        {
+                            g_AnmManager->SetAnmIdxAndExecuteScript(&enemy->primaryVm,
+                                                                    enemy->anmExFarLeft +
+                                                                        ANM_SCRIPT_ENEMY_ARRAY);
+                        }
+                        else
+                        {
+                            g_AnmManager->SetAnmIdxAndExecuteScript(&enemy->primaryVm,
+                                                                    enemy->anmExFarRight +
+                                                                        ANM_SCRIPT_ENEMY_ARRAY);
+                        }
+                        break;
+                    case 1:
+                        g_AnmManager->SetAnmIdxAndExecuteScript(
+                            &enemy->primaryVm, enemy->anmExLeft + ANM_SCRIPT_ENEMY_ARRAY);
+                        break;
+                    case 2:
+                        g_AnmManager->SetAnmIdxAndExecuteScript(
+                            &enemy->primaryVm, enemy->anmExRight + ANM_SCRIPT_ENEMY_ARRAY);
+                        break;
+                    }
+                    enemy->anmExFlags = anmDirection;
+                }
+            }
+            if (enemy->currentContext.func)
+            {
+                enemy->currentContext.func(enemy, enemy->currentContext.eclExInstr);
+            }
+            posModified = false;
+            interp2 = enemy->currentContext.interps;
+            ZunVec3 oldPos = enemy->pos;
+            for (interpIdx2 = 0; interpIdx2 < ARRAY_SIZE_SIGNED(enemy->currentContext.interps);
+                 interpIdx2++, interp2++)
+            {
+                if (interp2->fn)
+                {
+                    interp2->timer++;
+                    if (interp2->timer >= interp2->args[0].i)
+                    {
+                        interp2->timer = interp2->args[0].i;
+                    }
+                    t2 = interp2->timer.AsFloat() / (f32)interp2->args[0].i;
+                    switch (interp2->args[2].i)
+                    {
+                    case 1: {
+                        t2 = t2 * t2;
+                        break;
+                    }
+                    case 2: {
+                        t2 = t2 * t2 * t2;
+                        break;
+                    }
+                    case 3: {
+                        t2 = t2 * t2 * t2 * t2;
+                        break;
+                    }
+                    case 4: {
+                        t2 = 1.0f - t2;
+                        t2 = t2 * t2;
+                        t2 = 1.0f - t2;
+                        break;
+                    }
+                    case 5: {
+                        t2 = 1.0f - t2;
+                        t2 = t2 * t2 * t2;
+                        t2 = 1.0f - t2;
+                        break;
+                    }
+                    case 6: {
+                        t2 = 1.0f - t2;
+                        t2 = t2 * t2 * t2 * t2;
+                        t2 = 1.0f - t2;
+                        break;
+                    }
+                    }
+                    interp2->fn(enemy, interp2, t2);
+                    if (interp2->timer >= interp2->args[0].i)
+                    {
+                        interp2->fn = NULL;
+                    }
+                    if (interp2->args[7].f == 10018.0f || interp2->args[7].f == 10019.0f ||
+                        interp2->args[7].f == 10020.0f)
+                    {
+                        posModified = true;
+                    }
+                }
+            }
+            if (posModified)
+            {
+                enemy->velocity.x = enemy->pos.x - oldPos.x;
+                enemy->velocity.y = enemy->pos.y - oldPos.y;
+                enemy->angle = atan2f(enemy->velocity.y, enemy->velocity.x);
+                enemy->pos = oldPos;
+            }
+        }
+        // The cursor write that used to be here belongs to the instruction loop, not to the
+        // frame. A script keeps its own position, so this only advances the clock and the things
+        // that are not instructions.
+        enemy->currentContext.time++;
+        if (enemy->isBoss && enemy->bossId == 0 &&
+            (g_EnemyManager.spellcardInfo.isActive && g_EnemyManager.spellcardInfo.isCapturing))
+        {
+            if (!enemy->isSurvivalSpellcard)
+            {
+                g_EnemyManager.spellcardInfo.captureScore =
+                    (i32)((f32)(i32)
+                              g_SpellcardScore[g_EnemyManager.spellcardInfo.spellcardIdx] -
+                          g_EnemyManager.timer.AsFloat() *
+                              (f32)g_EnemyManager.spellcardInfo.scoreDrainRate / 60.0f);
+                g_EnemyManager.spellcardInfo.captureScore =
+                    g_EnemyManager.spellcardInfo.captureScore -
+                    g_EnemyManager.spellcardInfo.captureScore % 10;
+            }
+            g_EnemyManager.timer++;
+        }
+        if (enemy->isBoss && g_GameManager.currentStage >= EXTRASTAGE)
+        {
+            if (g_Player.bombInfo.isInUse && g_EnemyManager.spellcardInfo.isActive &&
+                g_EnemyManager.spellcardInfo.spellcardIdx >= SPELLCARD_EX_BOSS_1)
+            {
+                enemy->invisibleOnBomb = 1;
+                enemy->spellcardDelayTimer = 1;
+            }
+            else if (enemy->spellcardDelayTimer > 0)
+            {
+                enemy->spellcardDelayTimer--;
+            }
+            else
+            {
+                enemy->invisibleOnBomb = 0;
+            }
+        }
+}
+
+ZunResult EclManager::RunEcl(Enemy *enemy)
+{
+    // A script from assets/ecl/, if there is one and it has been asked for.
+    //
+    // The whole of the loop below is skipped when it runs: the script owns the control flow the loop
+    // implements, and calls back into ExecuteInstruction for what an instruction means. When there is
+    // no script -- the default, and what TH07_ECL_LUA_SKIP leaves behind -- the binary interpreter
+    // runs exactly as it always did.
+    if (EclScript::Wants(enemy))
+    {
+        if (EclScript::Active(enemy) || EclScript::Start(enemy))
+        {
+            const ZunResult scripted = EclScript::Run(enemy);
+            EclManager::UpdateFrame(enemy);
+            return scripted;
+        }
+    }
+
+    EclInterp *interp2;
+    i32 posModified;
+    f32 t2;
+    i32 interpIdx2;
+    u32 anmDirection;
+    f32 t1;
+    ZunVec3 unused_e4;
+    ZunVec3 moveVec;
+    ZunVec3 relEnemySpawnPos;
+    AnyArg relSpawnInstrArgs[7];
+    ZunVec3 absEnemySpawnPos;
+    AnyArg absSpawnInstrArgs[7];
+    ZunVec3 pointItemPos;
+    i32 pointItemIdx;
+    i32 numPointItems;
+    ZunVec3 itemDropPos;
+    i32 itemDropIdx;
+    i32 numDrops;
+    ZunVec3 particleVel;
+    i32 bossIdx;
+    i32 healthIdx;
+    f32 exitAngle;
+    AnyArg *effectInstrArgs;
+    i32 laserIdx;
+    AnyArg *laserInstrArgs;
+    EnemyLaserShooter *laserProps;
+    BulletCommand *bulletCommand;
+    EnemyBulletShooter *bulletProps;
+    AnyArg *bulletInstrArgs;
+    EclInterp *interp;
+    i32 interpIdx;
+    f32 lerpDelta;
+    EclRawInstr *instr;
+    i32 arg;
+
+restart:
+    instr = enemy->currentContext.curInstr;
+    EclDebug::Run(enemy);
+    if (enemy->runInterrupt >= 0)
+    {
+        EclManager::RunInterrupt(enemy, instr);
+        goto restart;
+    }
+
+    if (enemy->periodicCallbackSub >= 0)
+    {
+        enemy->periodicCounter++;
+        if (enemy->periodicCounter.GetCurrent() >= enemy->periodicTimer.GetCurrent())
+        {
+            enemy->periodicCounter = 0;
+            enemy->savedContextStack[enemy->stackDepth] = enemy->currentContext;
+            enemy->currentContext.eclContextArgs = enemy->savedEclContextArgs;
+            g_EclManager.CallEclSub(&enemy->currentContext, (i16)enemy->periodicCallbackSub);
+            if (enemy->stackDepth < ENEMY_STACK_SIZE)
+            {
+                enemy->stackDepth++;
+            }
+            instr = enemy->currentContext.curInstr;
+            enemy->currentContext.isPeriodicSub = 1;
+        }
+    }
+    for (;;)
+    {
+        if (enemy->currentContext.waitTimer.GetCurrent() > 0)
+        {
+            enemy->currentContext.waitTimer--;
+            enemy->currentContext.time--;
+            goto exit;
+        }
+        if (enemy->currentContext.time == instr->time)
+        {
+            EclDebug::Instr(enemy, instr, instr->size);
+            EclDebug::EclSequence::Instruction(enemy, instr);
+            if ((instr->skipInstrOnDifficulty & g_GameManager.difficultyMask) == 0)
+            {
+                goto skip;
+            }
+            const ZunResult executed = EclManager::ExecuteInstruction(enemy, instr);
+            if (executed == ZUN_ERROR)
+            {
+                return ZUN_ERROR;
+            }
+            if (executed == ZUN_RESTART_LOOP)
+            {
+                goto restart;
+            }
 
         skip:
             instr = (EclRawInstr *)((u8 *)instr + instr->size);
@@ -1882,277 +2262,7 @@ restart:
         else
         {
         exit:
-            switch (enemy->moveMode)
-            {
-            case ENEMY_MOVE_ORBIT:
-                enemy->orbitAngle = utils::AddNormalizeAngle(
-                    enemy->orbitAngle,
-                    g_Supervisor.effectiveFramerateMultiplier * enemy->orbitAngleVel);
-                enemy->orbitRadius =
-                    g_Supervisor.effectiveFramerateMultiplier * enemy->orbitRadialVel +
-                    enemy->orbitRadius;
-                moveVec.FromAngleMagnitude(enemy->orbitAngle, enemy->orbitRadius);
-                enemy->velocity.x = moveVec.x + enemy->moveInterpStartPos.x - enemy->pos.x;
-                enemy->velocity.y = moveVec.y + enemy->moveInterpStartPos.y - enemy->pos.y;
-                enemy->angle = atan2f(enemy->velocity.y, enemy->velocity.x);
-                if (enemy->moveInterpStartTime > 0)
-                {
-                    enemy->moveInterpTimer--;
-                    if (enemy->moveInterpTimer <= 0)
-                    {
-                        enemy->moveMode = ENEMY_MOVE_AXIS;
-                    }
-                }
-                break;
-            case ENEMY_MOVE_POLAR:
-                enemy->angle = utils::AddNormalizeAngle(
-                    enemy->angle, g_Supervisor.effectiveFramerateMultiplier * enemy->angleVel);
-                enemy->speed =
-                    g_Supervisor.effectiveFramerateMultiplier * enemy->accel + enemy->speed;
-                enemy->velocity.FromAngleMagnitude(enemy->angle, enemy->speed);
-                enemy->velocity.z = 0.0f;
-                if (enemy->moveInterpStartTime > 0)
-                {
-                    enemy->moveInterpTimer--;
-                    if (enemy->moveInterpTimer <= 0)
-                    {
-                        enemy->moveMode = ENEMY_MOVE_AXIS;
-                    }
-                }
-                break;
-            case ENEMY_MOVE_INTERP:
-                enemy->moveInterpTimer--;
-                t1 = 1.0f - enemy->moveInterpTimer.AsFloat() / (f32)enemy->moveInterpStartTime;
-                if (t1 < 0.0f)
-                {
-                    t1 = 0.0f;
-                }
-                switch (enemy->interpEasing)
-                {
-                case ANM_EASE_IN_QUAD: {
-                    t1 = t1 * t1;
-                    break;
-                }
-                case ANM_EASE_IN_CUBIC: {
-                    t1 = t1 * t1 * t1;
-                    break;
-                }
-                case ANM_EASE_IN_QUART: {
-                    t1 = t1 * t1 * t1 * t1;
-                    break;
-                }
-                case ANM_EASE_OUT_QUAD: {
-                    t1 = 1.0f - t1;
-                    t1 = t1 * t1;
-                    t1 = 1.0f - t1;
-                    break;
-                }
-                case ANM_EASE_OUT_CUBIC: {
-                    t1 = 1.0f - t1;
-                    t1 = t1 * t1 * t1;
-                    t1 = 1.0f - t1;
-                    break;
-                }
-                case ANM_EASE_OUT_QUART: {
-                    t1 = 1.0f - t1;
-                    t1 = t1 * t1 * t1 * t1;
-                    t1 = 1.0f - t1;
-                    break;
-                }
-                }
-                enemy->velocity = t1 * enemy->moveInterp + enemy->moveInterpStartPos - enemy->pos;
-                if (enemy->mirror)
-                {
-                    enemy->velocity.x = -enemy->velocity.x;
-                }
-                enemy->angle = atan2f(enemy->velocity.y, enemy->velocity.x);
-                if (enemy->moveInterpTimer <= 0)
-                {
-                    enemy->moveMode = ENEMY_MOVE_AXIS;
-                    enemy->pos = enemy->moveInterpStartPos + enemy->moveInterp;
-                    enemy->velocity = ZunVec3(0.0f, 0.0f, 0.0f);
-                }
-                break;
-            }
-            if (enemy->life > 0)
-            {
-                if (enemy->shootInterval > 0)
-                {
-                    enemy->shootIntervalTimer++;
-                    if (enemy->shootIntervalTimer >= enemy->shootInterval)
-                    {
-                        enemy->bulletProps.pos = enemy->pos + enemy->shootOffset;
-                        g_BulletManager.SpawnBulletPattern(&enemy->bulletProps);
-                        enemy->shootIntervalTimer = 0;
-                    }
-                }
-                if (enemy->anmExLeft >= 0)
-                {
-                    anmDirection = 0;
-                    if (!enemy->mirror)
-                    {
-                        if (enemy->velocity.x < -0.01f)
-                        {
-                            anmDirection = 1;
-                        }
-                        else if (enemy->velocity.x > 0.01f)
-                        {
-                            anmDirection = 2;
-                        }
-                    }
-                    else
-                    {
-                        if (enemy->velocity.x < -0.01f)
-                        {
-                            anmDirection = 2;
-                        }
-                        else if (enemy->velocity.x > 0.01f)
-                        {
-                            anmDirection = 1;
-                        }
-                    }
-                    if (enemy->anmExFlags != anmDirection)
-                    {
-                        switch (anmDirection)
-                        {
-                        case 0:
-                            if (enemy->anmExFlags == 255)
-                            {
-                                g_AnmManager->SetAnmIdxAndExecuteScript(&enemy->primaryVm,
-                                                                        enemy->anmExDefaults +
-                                                                            ANM_SCRIPT_ENEMY_ARRAY);
-                            }
-                            else if (enemy->anmExFlags == 1)
-                            {
-                                g_AnmManager->SetAnmIdxAndExecuteScript(&enemy->primaryVm,
-                                                                        enemy->anmExFarLeft +
-                                                                            ANM_SCRIPT_ENEMY_ARRAY);
-                            }
-                            else
-                            {
-                                g_AnmManager->SetAnmIdxAndExecuteScript(&enemy->primaryVm,
-                                                                        enemy->anmExFarRight +
-                                                                            ANM_SCRIPT_ENEMY_ARRAY);
-                            }
-                            break;
-                        case 1:
-                            g_AnmManager->SetAnmIdxAndExecuteScript(
-                                &enemy->primaryVm, enemy->anmExLeft + ANM_SCRIPT_ENEMY_ARRAY);
-                            break;
-                        case 2:
-                            g_AnmManager->SetAnmIdxAndExecuteScript(
-                                &enemy->primaryVm, enemy->anmExRight + ANM_SCRIPT_ENEMY_ARRAY);
-                            break;
-                        }
-                        enemy->anmExFlags = anmDirection;
-                    }
-                }
-                if (enemy->currentContext.func)
-                {
-                    enemy->currentContext.func(enemy, enemy->currentContext.eclExInstr);
-                }
-                posModified = false;
-                interp2 = enemy->currentContext.interps;
-                ZunVec3 oldPos = enemy->pos;
-                for (interpIdx2 = 0; interpIdx2 < ARRAY_SIZE_SIGNED(enemy->currentContext.interps);
-                     interpIdx2++, interp2++)
-                {
-                    if (interp2->fn)
-                    {
-                        interp2->timer++;
-                        if (interp2->timer >= interp2->args[0].i)
-                        {
-                            interp2->timer = interp2->args[0].i;
-                        }
-                        t2 = interp2->timer.AsFloat() / (f32)interp2->args[0].i;
-                        switch (interp2->args[2].i)
-                        {
-                        case 1: {
-                            t2 = t2 * t2;
-                            break;
-                        }
-                        case 2: {
-                            t2 = t2 * t2 * t2;
-                            break;
-                        }
-                        case 3: {
-                            t2 = t2 * t2 * t2 * t2;
-                            break;
-                        }
-                        case 4: {
-                            t2 = 1.0f - t2;
-                            t2 = t2 * t2;
-                            t2 = 1.0f - t2;
-                            break;
-                        }
-                        case 5: {
-                            t2 = 1.0f - t2;
-                            t2 = t2 * t2 * t2;
-                            t2 = 1.0f - t2;
-                            break;
-                        }
-                        case 6: {
-                            t2 = 1.0f - t2;
-                            t2 = t2 * t2 * t2 * t2;
-                            t2 = 1.0f - t2;
-                            break;
-                        }
-                        }
-                        interp2->fn(enemy, interp2, t2);
-                        if (interp2->timer >= interp2->args[0].i)
-                        {
-                            interp2->fn = NULL;
-                        }
-                        if (interp2->args[7].f == 10018.0f || interp2->args[7].f == 10019.0f ||
-                            interp2->args[7].f == 10020.0f)
-                        {
-                            posModified = true;
-                        }
-                    }
-                }
-                if (posModified)
-                {
-                    enemy->velocity.x = enemy->pos.x - oldPos.x;
-                    enemy->velocity.y = enemy->pos.y - oldPos.y;
-                    enemy->angle = atan2f(enemy->velocity.y, enemy->velocity.x);
-                    enemy->pos = oldPos;
-                }
-            }
-            enemy->currentContext.curInstr = instr;
-            enemy->currentContext.time++;
-            if (enemy->isBoss && enemy->bossId == 0 &&
-                (g_EnemyManager.spellcardInfo.isActive && g_EnemyManager.spellcardInfo.isCapturing))
-            {
-                if (!enemy->isSurvivalSpellcard)
-                {
-                    g_EnemyManager.spellcardInfo.captureScore =
-                        (i32)((f32)(i32)
-                                  g_SpellcardScore[g_EnemyManager.spellcardInfo.spellcardIdx] -
-                              g_EnemyManager.timer.AsFloat() *
-                                  (f32)g_EnemyManager.spellcardInfo.scoreDrainRate / 60.0f);
-                    g_EnemyManager.spellcardInfo.captureScore =
-                        g_EnemyManager.spellcardInfo.captureScore -
-                        g_EnemyManager.spellcardInfo.captureScore % 10;
-                }
-                g_EnemyManager.timer++;
-            }
-            if (enemy->isBoss && g_GameManager.currentStage >= EXTRASTAGE)
-            {
-                if (g_Player.bombInfo.isInUse && g_EnemyManager.spellcardInfo.isActive &&
-                    g_EnemyManager.spellcardInfo.spellcardIdx >= SPELLCARD_EX_BOSS_1)
-                {
-                    enemy->invisibleOnBomb = 1;
-                    enemy->spellcardDelayTimer = 1;
-                }
-                else if (enemy->spellcardDelayTimer > 0)
-                {
-                    enemy->spellcardDelayTimer--;
-                }
-                else
-                {
-                    enemy->invisibleOnBomb = 0;
-                }
-            }
+            EclManager::UpdateFrame(enemy);
             return ZUN_SUCCESS;
         }
     }

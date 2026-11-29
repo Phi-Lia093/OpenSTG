@@ -1,26 +1,9 @@
--- Stage 1 enemy scripts, as Lua.
+-- Stage 1 enemy scripts, transcribed from ecldata1.ecl.
 --
--- 58 subroutines. Each is one script a enemy runs: a run of instructions, waits, and
--- jumps written as loops and conditions over a clock.
---
--- Two things about the form, which the whole file relies on:
---
---   e:at(t)      waits for the script clock to reach t. The instructions of one time are a
---                run of calls between two of these.
---
---   e:compare(a, op, b, name, isFloat)
---                a conditional jump as a value. The block it guards runs when the
---                comparison does *not* hold, because the jump happens when it does.
---
--- A jump is not written as a jump: Lua has no cursor to move. A backwards one becomes a
--- loop, a forwards one the middle of an if/else, and the instruction itself is reported
--- with e:jumped so that the sequence stays comparable with the game's own.
---
--- Instructions a difficulty does not reach are written e:only(mask).NAME(...): the
--- instruction is reported either way, and takes effect only where its mask says.
---
--- Written by hand rather than generated, because the generator mis-nests them:
---   35, 36
+-- One call per instruction, in the order the binary has them, with the arguments the
+-- binary holds. A jump is Lua's own `goto` to a label named after the offset it targets;
+-- a conditional jump is an instruction the game evaluates, and the `goto` it guards is the
+-- one written here. Nothing is folded, merged, reordered or skipped.
 return {
   [0] = function(e)
       e:at(0)
@@ -41,111 +24,103 @@ return {
       e:SET_GLOBAL_EFFECT_COLOR_MUL(1.0, 1.0, 1.0, 1.0)
       e:SPAWN_PARTICLES(20, 64, -1)
       e:SET_INT(10012, 133)
-      -- loop +176..+200: jumps back with clock 0
-      repeat
-        -- the count is taken after the body runs, as the jump does
-        e:setClock(0)
-        e:SPAWN_PARTICLES(20, 4, -1)
-        e:jumped("DEC_JUMP", 3, 0, -24, {r = 10012})
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
-      until e:intRegister(10012) <= 0
+      ::J176::
+      e:SPAWN_PARTICLES(20, 4, -1)
       e:at(3)
+      e:DEC_JUMP(0, -24, {r = 10012})
+      if e:took_jump() then
+        e:setClock(0)
+        goto J176
+      end
       e:SET_INT(10012, 700)
-      -- loop +244..+268: jumps back with clock 3
-      repeat
-        -- the count is taken after the body runs, as the jump does
-        e:setClock(3)
-        e:SPAWN_PARTICLES(20, 2, -1)
-        e:jumped("DEC_JUMP", 6, 3, -24, {r = 10012})
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
-      until e:intRegister(10012) <= 0
+      ::J244::
+      e:SPAWN_PARTICLES(20, 2, -1)
       e:at(6)
+      e:DEC_JUMP(3, -24, {r = 10012})
+      if e:took_jump() then
+        e:setClock(3)
+        goto J244
+      end
       e:SET_INT(10012, 60)
       e:SET_FLOAT(1176260608, 1.0)
       e:SET_FLOAT(1176261632, 1.0)
       e:SET_FLOAT(1176262656, 1.0)
-      -- loop +372..+696: jumps back with clock 6
-      repeat
-        -- the count is taken after the body runs, as the jump does
-        e:setClock(6)
-        e:SPAWN_PARTICLES(20, 1, -1)
-        e:SUB_FLOAT(1176260608, {r = 1176260608}, 0.0016666667070239782)
-        e:SUB_FLOAT(1176261632, {r = 1176261632}, 0.0011111111380159855)
-        e:SUB_FLOAT(1176262656, {r = 1176262656}, 0.0005555555690079927)
-        e:at(7)
-        e:SET_GLOBAL_EFFECT_COLOR_MUL(1.0, {r = 1176261632}, {r = 1176262656}, {r = 1176260608})
-        e:SUB_FLOAT(1176260608, {r = 1176260608}, 0.0016666667070239782)
-        e:SUB_FLOAT(1176261632, {r = 1176261632}, 0.0011111111380159855)
-        e:SUB_FLOAT(1176262656, {r = 1176262656}, 0.0005555555690079927)
-        e:at(8)
-        e:SET_GLOBAL_EFFECT_COLOR_MUL(1.0, {r = 1176261632}, {r = 1176262656}, {r = 1176260608})
-        e:SUB_FLOAT(1176260608, {r = 1176260608}, 0.0016666667070239782)
-        e:SUB_FLOAT(1176261632, {r = 1176261632}, 0.0011111111380159855)
-        e:SUB_FLOAT(1176262656, {r = 1176262656}, 0.0005555555690079927)
-        e:at(9)
-        e:SET_GLOBAL_EFFECT_COLOR_MUL(1.0, {r = 1176261632}, {r = 1176262656}, {r = 1176260608})
-        e:jumped("DEC_JUMP", 9, 6, -324, {r = 10012})
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
-      until e:intRegister(10012) <= 0
+      ::J372::
+      e:SPAWN_PARTICLES(20, 1, -1)
+      e:SUB_FLOAT(1176260608, {r = 1176260608}, 0.0016666667070239782)
+      e:SUB_FLOAT(1176261632, {r = 1176261632}, 0.0011111111380159855)
+      e:SUB_FLOAT(1176262656, {r = 1176262656}, 0.0005555555690079927)
+      e:at(7)
+      e:SET_GLOBAL_EFFECT_COLOR_MUL(1.0, {r = 1176261632}, {r = 1176262656}, {r = 1176260608})
+      e:SUB_FLOAT(1176260608, {r = 1176260608}, 0.0016666667070239782)
+      e:SUB_FLOAT(1176261632, {r = 1176261632}, 0.0011111111380159855)
+      e:SUB_FLOAT(1176262656, {r = 1176262656}, 0.0005555555690079927)
+      e:at(8)
+      e:SET_GLOBAL_EFFECT_COLOR_MUL(1.0, {r = 1176261632}, {r = 1176262656}, {r = 1176260608})
+      e:SUB_FLOAT(1176260608, {r = 1176260608}, 0.0016666667070239782)
+      e:SUB_FLOAT(1176261632, {r = 1176261632}, 0.0011111111380159855)
+      e:SUB_FLOAT(1176262656, {r = 1176262656}, 0.0005555555690079927)
       e:at(9)
+      e:SET_GLOBAL_EFFECT_COLOR_MUL(1.0, {r = 1176261632}, {r = 1176262656}, {r = 1176260608})
+      e:DEC_JUMP(6, -324, {r = 10012})
+      if e:took_jump() then
+        e:setClock(6)
+        goto J372
+      end
       e:SET_INT(10012, 60)
       e:SET_FLOAT(1176260608, 0.0)
       e:SET_FLOAT(1176261632, 0.0)
-      -- loop +780..+840: jumps back with clock 9
-      repeat
-        -- the count is taken after the body runs, as the jump does
-        e:setClock(9)
-        e:SPAWN_MOVING_PARTICLES(20, 1, -1, {r = 1176260608}, {r = 1176261632}, 0)
-        e:SUB_FLOAT(1176260608, {r = 1176260608}, 0.008333333767950535)
-        e:jumped("DEC_JUMP", 12, 9, -60, {r = 10012})
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
-      until e:intRegister(10012) <= 0
+      ::J780::
+      e:SPAWN_MOVING_PARTICLES(20, 1, -1, {r = 1176260608}, {r = 1176261632}, 0)
+      e:SUB_FLOAT(1176260608, {r = 1176260608}, 0.008333333767950535)
       e:at(12)
-      e:SET_INT(10012, 933)
-      -- loop +884..+920: jumps back with clock 12
-      repeat
-        -- the count is taken after the body runs, as the jump does
-        e:setClock(12)
-        e:SPAWN_MOVING_PARTICLES(20, 1, -1, {r = 1176260608}, {r = 1176261632}, 0)
-        e:jumped("DEC_JUMP", 15, 12, -36, {r = 10012})
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
-      until e:intRegister(10012) <= 0
-      e:at(15)
-      e:SET_INT(10012, 80)
-      -- loop +964..+1048: jumps back with clock 15
-      repeat
-        -- the count is taken after the body runs, as the jump does
-        e:setClock(15)
-        e:SPAWN_MOVING_PARTICLES(20, 1, -1, {r = 1176260608}, {r = 1176261632}, 0)
-        e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.009999999776482582)
-        e:ADD_FLOAT(1176261632, {r = 1176261632}, 0.004999999888241291)
-        e:jumped("DEC_JUMP", 18, 15, -84, {r = 10012})
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
-      until e:intRegister(10012) <= 0
-      -- loop +1072..+1108: jumps back with clock 18
-      while true do
-        e:tick()
-        e:setClock(18)
-        e:SPAWN_MOVING_PARTICLES(20, 1, -1, {r = 1176260608}, {r = 1176261632}, 0)
-        e:jumped("JUMP", 21, 18, -36)
+      e:DEC_JUMP(9, -60, {r = 10012})
+      if e:took_jump() then
+        e:setClock(9)
+        goto J780
       end
+      e:SET_INT(10012, 933)
+      ::J884::
+      e:SPAWN_MOVING_PARTICLES(20, 1, -1, {r = 1176260608}, {r = 1176261632}, 0)
+      e:at(15)
+      e:DEC_JUMP(12, -36, {r = 10012})
+      if e:took_jump() then
+        e:setClock(12)
+        goto J884
+      end
+      e:SET_INT(10012, 80)
+      ::J964::
+      e:SPAWN_MOVING_PARTICLES(20, 1, -1, {r = 1176260608}, {r = 1176261632}, 0)
+      e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.009999999776482582)
+      e:ADD_FLOAT(1176261632, {r = 1176261632}, 0.004999999888241291)
+      e:at(18)
+      e:DEC_JUMP(15, -84, {r = 10012})
+      if e:took_jump() then
+        e:setClock(15)
+        goto J964
+      end
+      ::J1072::
+      e:SPAWN_MOVING_PARTICLES(20, 1, -1, {r = 1176260608}, {r = 1176261632}, 0)
+      e:at(21)
+      e:JUMP(18, -36)
+      e:setClock(18)
+      goto J1072
       e:END()
   end,
   [2] = function(e)
       e:at(0)
       e:SET_INT(10012, {r = 10029})
       e:PLAY_SOUND(5)
-      -- loop +36..+60: jumps back with clock 0
-      repeat
-        -- the count is taken after the body runs, as the jump does
-        e:setClock(0)
-        e:SPAWN_PARTICLES(17, {r = 10030}, -8355585)
-        e:jumped("DEC_JUMP", 4, 0, -24, {r = 10012})
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
-      until e:intRegister(10012) <= 0
+      ::J36::
+      e:SPAWN_PARTICLES(17, {r = 10030}, -8355585)
       e:at(4)
+      e:DEC_JUMP(0, -24, {r = 10012})
+      if e:took_jump() then
+        e:setClock(0)
+        goto J36
+      end
       e:SUB_RET()
-      return
+      e:END()
   end,
   [3] = function(e)
       e:at(0)
@@ -159,7 +134,7 @@ return {
       e:RAND_FLOAT_ADD(1176260608, 1040583314, 1051168054)
       e:RAND_FLOAT_ADD(1176261632, 1061997773, 1071225242)
       e:MOVE_DIR_TIME(0, 0, {r = 1176260608}, {r = 1176261632})
-      e:only(8).SPAWN_BULLET_PATTERN_SPREAD_AIMED(393216, 2, 1, 2.0, 1.0, 0.0, 0.09817477315664291, 516)
+      e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(393216, 2, 1, 2.0, 1.0, 0.0, 0.09817477315664291, 516)
       e:at(2060)
       e:UNIMP()
       e:END()
@@ -175,20 +150,20 @@ return {
       e:SET_INT(10001, 3)
       e:SET_INT(10002, 2)
       e:SET_FLOAT(1176261632, 1.5)
-      e:only(1).SUB(10001, {r = 10001}, 1)
-      e:only(1).SUB_FLOAT(1176261632, {r = 1176261632}, 0.20000000298023224)
-      e:only(4).ADD(10002, {r = 10002}, 1)
-      e:only(4).ADD_FLOAT(1176261632, {r = 1176261632}, 0.699999988079071)
-      e:only(8).ADD(10001, {r = 10001}, 2)
-      e:only(8).ADD(10002, {r = 10002}, 2)
-      e:only(8).ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
-      -- condition +352: jumps to +400 when {r = 10001} > 0, so this block runs otherwise
-      e:at(0)
-      if e:compare({r = 10001}, "<=", 0, "JUMP_IF_GT", false, 0, 48) then
-        e:at(0)
-        e:SET_INT(10001, 1)
+      e:SUB(10001, {r = 10001}, 1)
+      e:SUB_FLOAT(1176261632, {r = 1176261632}, 0.20000000298023224)
+      e:ADD(10002, {r = 10002}, 1)
+      e:ADD_FLOAT(1176261632, {r = 1176261632}, 0.699999988079071)
+      e:ADD(10001, {r = 10001}, 2)
+      e:ADD(10002, {r = 10002}, 2)
+      e:ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
+      e:JUMP_IF_GT({r = 10001}, 0, 0, 48)
+      if e:took_jump() then
+        e:setClock(0)
+        goto J400
       end
-      e:at(0)
+      e:SET_INT(10001, 1)
+      ::J400::
       e:at(60)
       e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(393217, 10001, {r = 10002}, {r = 1176261632}, {r = 1065353216}, 0.0, 0.7853981852531433, 516)
       e:MOVE_DIR_TIME(40, 4, -0.39269909262657166, 0.800000011920929)
@@ -211,20 +186,20 @@ return {
       e:SET_INT(10001, 1)
       e:SET_INT(10002, 2)
       e:SET_FLOAT(1176261632, 1.5)
-      e:only(1).SUB(10001, {r = 10001}, 1)
-      e:only(1).SUB_FLOAT(1176261632, {r = 1176261632}, 0.20000000298023224)
-      e:only(4).ADD(10002, {r = 10002}, 1)
-      e:only(4).ADD_FLOAT(1176261632, {r = 1176261632}, 0.699999988079071)
-      e:only(8).ADD(10001, {r = 10001}, 2)
-      e:only(8).ADD(10002, {r = 10002}, 2)
-      e:only(8).ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
-      -- condition +352: jumps to +400 when {r = 10001} > 0, so this block runs otherwise
-      e:at(0)
-      if e:compare({r = 10001}, "<=", 0, "JUMP_IF_GT", false, 0, 48) then
-        e:at(0)
-        e:SET_INT(10001, 1)
+      e:SUB(10001, {r = 10001}, 1)
+      e:SUB_FLOAT(1176261632, {r = 1176261632}, 0.20000000298023224)
+      e:ADD(10002, {r = 10002}, 1)
+      e:ADD_FLOAT(1176261632, {r = 1176261632}, 0.699999988079071)
+      e:ADD(10001, {r = 10001}, 2)
+      e:ADD(10002, {r = 10002}, 2)
+      e:ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
+      e:JUMP_IF_GT({r = 10001}, 0, 0, 48)
+      if e:took_jump() then
+        e:setClock(0)
+        goto J400
       end
-      e:at(0)
+      e:SET_INT(10001, 1)
+      ::J400::
       e:at(60)
       e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(393217, 10001, {r = 10002}, {r = 1176261632}, {r = 1065353216}, 0.0, 0.7853981852531433, 516)
       e:MOVE_DIR_TIME(40, 4, 0.39269909262657166, 0.800000011920929)
@@ -247,20 +222,20 @@ return {
       e:SET_INT(10001, 1)
       e:SET_INT(10002, 2)
       e:SET_FLOAT(1176261632, 1.5)
-      e:only(1).SUB(10001, {r = 10001}, 1)
-      e:only(1).SUB_FLOAT(1176261632, {r = 1176261632}, 0.20000000298023224)
-      e:only(4).ADD(10002, {r = 10002}, 1)
-      e:only(4).ADD_FLOAT(1176261632, {r = 1176261632}, 0.699999988079071)
-      e:only(8).ADD(10001, {r = 10001}, 2)
-      e:only(8).ADD(10002, {r = 10002}, 2)
-      e:only(8).ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
-      -- condition +352: jumps to +400 when {r = 10001} > 0, so this block runs otherwise
-      e:at(0)
-      if e:compare({r = 10001}, "<=", 0, "JUMP_IF_GT", false, 0, 48) then
-        e:at(0)
-        e:SET_INT(10001, 1)
+      e:SUB(10001, {r = 10001}, 1)
+      e:SUB_FLOAT(1176261632, {r = 1176261632}, 0.20000000298023224)
+      e:ADD(10002, {r = 10002}, 1)
+      e:ADD_FLOAT(1176261632, {r = 1176261632}, 0.699999988079071)
+      e:ADD(10001, {r = 10001}, 2)
+      e:ADD(10002, {r = 10002}, 2)
+      e:ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
+      e:JUMP_IF_GT({r = 10001}, 0, 0, 48)
+      if e:took_jump() then
+        e:setClock(0)
+        goto J400
       end
-      e:at(0)
+      e:SET_INT(10001, 1)
+      ::J400::
       e:at(60)
       e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(393217, 10001, {r = 10002}, {r = 1176261632}, {r = 1065353216}, 0.0, 0.7853981852531433, 516)
       e:MOVE_DIR_TIME(40, 4, 0.0, 0.800000011920929)
@@ -282,7 +257,7 @@ return {
       e:MOVE_DIR_TIME(60, 4, 1.5707963705062866, 2.5)
       e:at(60)
       e:MOVE_DIR_TIME(40, 4, -0.39269909262657166, 0.800000011920929)
-      e:only(8).SPAWN_BULLET_PATTERN_SPREAD_AIMED(393217, 1, 1, 1.2000000476837158, 1.0, 0.0, 0.09817477315664291, 516)
+      e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(393217, 1, 1, 1.2000000476837158, 1.0, 0.0, 0.09817477315664291, 516)
       e:at(110)
       e:MOVE_DIR_TIME(40, 4, 1.9634953737258911, 0.800000011920929)
       e:at(160)
@@ -301,7 +276,7 @@ return {
       e:MOVE_DIR_TIME(60, 4, 1.5707963705062866, 2.5)
       e:at(60)
       e:MOVE_DIR_TIME(40, 4, 0.39269909262657166, 0.800000011920929)
-      e:only(8).SPAWN_BULLET_PATTERN_SPREAD_AIMED(393217, 1, 1, 1.2000000476837158, 1.0, 0.0, 0.09817477315664291, 516)
+      e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(393217, 1, 1, 1.2000000476837158, 1.0, 0.0, 0.09817477315664291, 516)
       e:at(110)
       e:MOVE_DIR_TIME(40, 4, -1.9634953737258911, 0.800000011920929)
       e:at(160)
@@ -320,7 +295,7 @@ return {
       e:MOVE_DIR_TIME(60, 4, 1.5707963705062866, 2.5)
       e:at(60)
       e:MOVE_DIR_TIME(40, 4, 0.0, 0.800000011920929)
-      e:only(8).SPAWN_BULLET_PATTERN_SPREAD_AIMED(393217, 1, 1, 1.2000000476837158, 1.0, 0.0, 0.09817477315664291, 516)
+      e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(393217, 1, 1, 1.2000000476837158, 1.0, 0.0, 0.09817477315664291, 516)
       e:at(110)
       e:MOVE_DIR_TIME(40, 4, -2.7488934993743896, 0.800000011920929)
       e:at(160)
@@ -340,20 +315,20 @@ return {
       e:SET_INT(10001, 1)
       e:SET_INT(10002, 4)
       e:SET_FLOAT(1176261632, 2.9000000953674316)
-      e:only(1).SUB(10001, {r = 10001}, 1)
-      e:only(1).SUB_FLOAT(1176261632, {r = 1176261632}, 0.20000000298023224)
-      e:only(4).ADD(10002, {r = 10002}, 1)
-      e:only(4).ADD_FLOAT(1176261632, {r = 1176261632}, 0.699999988079071)
-      e:only(8).ADD(10001, {r = 10001}, 2)
-      e:only(8).ADD(10002, {r = 10002}, 2)
-      e:only(8).ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
-      -- condition +352: jumps to +400 when {r = 10001} > 0, so this block runs otherwise
-      e:at(0)
-      if e:compare({r = 10001}, "<=", 0, "JUMP_IF_GT", false, 0, 48) then
-        e:at(0)
-        e:SET_INT(10001, 1)
+      e:SUB(10001, {r = 10001}, 1)
+      e:SUB_FLOAT(1176261632, {r = 1176261632}, 0.20000000298023224)
+      e:ADD(10002, {r = 10002}, 1)
+      e:ADD_FLOAT(1176261632, {r = 1176261632}, 0.699999988079071)
+      e:ADD(10001, {r = 10001}, 2)
+      e:ADD(10002, {r = 10002}, 2)
+      e:ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
+      e:JUMP_IF_GT({r = 10001}, 0, 0, 48)
+      if e:took_jump() then
+        e:setClock(0)
+        goto J400
       end
-      e:at(0)
+      e:SET_INT(10001, 1)
+      ::J400::
       e:at(60)
       e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(393217, 10001, {r = 10002}, {r = 1176261632}, {r = 1074580685}, 0.0, 0.7853981852531433, 516)
       e:MOVE_DIR_TIME(40, 4, -0.39269909262657166, 0.800000011920929)
@@ -376,20 +351,20 @@ return {
       e:SET_INT(10001, 1)
       e:SET_INT(10002, 4)
       e:SET_FLOAT(1176261632, 2.9000000953674316)
-      e:only(1).SUB(10001, {r = 10001}, 1)
-      e:only(1).SUB_FLOAT(1176261632, {r = 1176261632}, 0.20000000298023224)
-      e:only(4).ADD(10002, {r = 10002}, 1)
-      e:only(4).ADD_FLOAT(1176261632, {r = 1176261632}, 0.699999988079071)
-      e:only(8).ADD(10001, {r = 10001}, 2)
-      e:only(8).ADD(10002, {r = 10002}, 2)
-      e:only(8).ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
-      -- condition +352: jumps to +400 when {r = 10001} > 0, so this block runs otherwise
-      e:at(0)
-      if e:compare({r = 10001}, "<=", 0, "JUMP_IF_GT", false, 0, 48) then
-        e:at(0)
-        e:SET_INT(10001, 1)
+      e:SUB(10001, {r = 10001}, 1)
+      e:SUB_FLOAT(1176261632, {r = 1176261632}, 0.20000000298023224)
+      e:ADD(10002, {r = 10002}, 1)
+      e:ADD_FLOAT(1176261632, {r = 1176261632}, 0.699999988079071)
+      e:ADD(10001, {r = 10001}, 2)
+      e:ADD(10002, {r = 10002}, 2)
+      e:ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
+      e:JUMP_IF_GT({r = 10001}, 0, 0, 48)
+      if e:took_jump() then
+        e:setClock(0)
+        goto J400
       end
-      e:at(0)
+      e:SET_INT(10001, 1)
+      ::J400::
       e:at(60)
       e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(393217, 10001, {r = 10002}, {r = 1176261632}, {r = 1074580685}, 0.0, 0.7853981852531433, 516)
       e:MOVE_DIR_TIME(40, 4, 0.39269909262657166, 0.800000011920929)
@@ -412,20 +387,20 @@ return {
       e:SET_INT(10001, 1)
       e:SET_INT(10002, 4)
       e:SET_FLOAT(1176261632, 2.9000000953674316)
-      e:only(1).SUB(10001, {r = 10001}, 1)
-      e:only(1).SUB_FLOAT(1176261632, {r = 1176261632}, 0.20000000298023224)
-      e:only(4).ADD(10002, {r = 10002}, 1)
-      e:only(4).ADD_FLOAT(1176261632, {r = 1176261632}, 0.699999988079071)
-      e:only(8).ADD(10001, {r = 10001}, 2)
-      e:only(8).ADD(10002, {r = 10002}, 2)
-      e:only(8).ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
-      -- condition +352: jumps to +400 when {r = 10001} > 0, so this block runs otherwise
-      e:at(0)
-      if e:compare({r = 10001}, "<=", 0, "JUMP_IF_GT", false, 0, 48) then
-        e:at(0)
-        e:SET_INT(10001, 1)
+      e:SUB(10001, {r = 10001}, 1)
+      e:SUB_FLOAT(1176261632, {r = 1176261632}, 0.20000000298023224)
+      e:ADD(10002, {r = 10002}, 1)
+      e:ADD_FLOAT(1176261632, {r = 1176261632}, 0.699999988079071)
+      e:ADD(10001, {r = 10001}, 2)
+      e:ADD(10002, {r = 10002}, 2)
+      e:ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
+      e:JUMP_IF_GT({r = 10001}, 0, 0, 48)
+      if e:took_jump() then
+        e:setClock(0)
+        goto J400
       end
-      e:at(0)
+      e:SET_INT(10001, 1)
+      ::J400::
       e:at(60)
       e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(393217, 10001, {r = 10002}, {r = 1176261632}, {r = 1074580685}, 0.0, 0.7853981852531433, 516)
       e:MOVE_DIR_TIME(40, 4, 0.0, 0.800000011920929)
@@ -448,20 +423,20 @@ return {
       e:SET_INT(10001, 6)
       e:SET_INT(10002, 4)
       e:SET_FLOAT(1176261632, 2.799999952316284)
-      e:only(1).SUB(10001, {r = 10001}, 1)
-      e:only(1).SUB_FLOAT(1176261632, {r = 1176261632}, 0.20000000298023224)
-      e:only(4).ADD(10002, {r = 10002}, 1)
-      e:only(4).ADD_FLOAT(1176261632, {r = 1176261632}, 0.699999988079071)
-      e:only(8).ADD(10001, {r = 10001}, 2)
-      e:only(8).ADD(10002, {r = 10002}, 2)
-      e:only(8).ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
-      -- condition +352: jumps to +400 when {r = 10001} > 0, so this block runs otherwise
-      e:at(0)
-      if e:compare({r = 10001}, "<=", 0, "JUMP_IF_GT", false, 0, 48) then
-        e:at(0)
-        e:SET_INT(10001, 1)
+      e:SUB(10001, {r = 10001}, 1)
+      e:SUB_FLOAT(1176261632, {r = 1176261632}, 0.20000000298023224)
+      e:ADD(10002, {r = 10002}, 1)
+      e:ADD_FLOAT(1176261632, {r = 1176261632}, 0.699999988079071)
+      e:ADD(10001, {r = 10001}, 2)
+      e:ADD(10002, {r = 10002}, 2)
+      e:ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
+      e:JUMP_IF_GT({r = 10001}, 0, 0, 48)
+      if e:took_jump() then
+        e:setClock(0)
+        goto J400
       end
-      e:at(0)
+      e:SET_INT(10001, 1)
+      ::J400::
       e:at(60)
       e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(393217, 10001, {r = 10002}, {r = 1176261632}, {r = 1065353216}, 0.0, 0.7853981852531433, 516)
       e:at(110)
@@ -481,20 +456,20 @@ return {
       e:SET_INT(10001, 6)
       e:SET_INT(10002, 4)
       e:SET_FLOAT(1176261632, 2.799999952316284)
-      e:only(1).SUB(10001, {r = 10001}, 1)
-      e:only(1).SUB_FLOAT(1176261632, {r = 1176261632}, 0.20000000298023224)
-      e:only(4).ADD(10002, {r = 10002}, 1)
-      e:only(4).ADD_FLOAT(1176261632, {r = 1176261632}, 0.699999988079071)
-      e:only(8).ADD(10001, {r = 10001}, 2)
-      e:only(8).ADD(10002, {r = 10002}, 2)
-      e:only(8).ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
-      -- condition +352: jumps to +400 when {r = 10001} > 0, so this block runs otherwise
-      e:at(0)
-      if e:compare({r = 10001}, "<=", 0, "JUMP_IF_GT", false, 0, 48) then
-        e:at(0)
-        e:SET_INT(10001, 1)
+      e:SUB(10001, {r = 10001}, 1)
+      e:SUB_FLOAT(1176261632, {r = 1176261632}, 0.20000000298023224)
+      e:ADD(10002, {r = 10002}, 1)
+      e:ADD_FLOAT(1176261632, {r = 1176261632}, 0.699999988079071)
+      e:ADD(10001, {r = 10001}, 2)
+      e:ADD(10002, {r = 10002}, 2)
+      e:ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
+      e:JUMP_IF_GT({r = 10001}, 0, 0, 48)
+      if e:took_jump() then
+        e:setClock(0)
+        goto J400
       end
-      e:at(0)
+      e:SET_INT(10001, 1)
+      ::J400::
       e:at(60)
       e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(393217, 10001, {r = 10002}, {r = 1176261632}, {r = 1065353216}, 0.0, 0.7853981852531433, 516)
       e:at(110)
@@ -514,20 +489,20 @@ return {
       e:SET_INT(10001, 6)
       e:SET_INT(10002, 4)
       e:SET_FLOAT(1176261632, 2.799999952316284)
-      e:only(1).SUB(10001, {r = 10001}, 1)
-      e:only(1).SUB_FLOAT(1176261632, {r = 1176261632}, 0.20000000298023224)
-      e:only(4).ADD(10002, {r = 10002}, 1)
-      e:only(4).ADD_FLOAT(1176261632, {r = 1176261632}, 0.699999988079071)
-      e:only(8).ADD(10001, {r = 10001}, 2)
-      e:only(8).ADD(10002, {r = 10002}, 2)
-      e:only(8).ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
-      -- condition +352: jumps to +400 when {r = 10001} > 0, so this block runs otherwise
-      e:at(0)
-      if e:compare({r = 10001}, "<=", 0, "JUMP_IF_GT", false, 0, 48) then
-        e:at(0)
-        e:SET_INT(10001, 1)
+      e:SUB(10001, {r = 10001}, 1)
+      e:SUB_FLOAT(1176261632, {r = 1176261632}, 0.20000000298023224)
+      e:ADD(10002, {r = 10002}, 1)
+      e:ADD_FLOAT(1176261632, {r = 1176261632}, 0.699999988079071)
+      e:ADD(10001, {r = 10001}, 2)
+      e:ADD(10002, {r = 10002}, 2)
+      e:ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
+      e:JUMP_IF_GT({r = 10001}, 0, 0, 48)
+      if e:took_jump() then
+        e:setClock(0)
+        goto J400
       end
-      e:at(0)
+      e:SET_INT(10001, 1)
+      ::J400::
       e:at(60)
       e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(393217, 10001, {r = 10002}, {r = 1176261632}, {r = 1065353216}, 0.0, 0.7853981852531433, 516)
       e:at(110)
@@ -551,18 +526,18 @@ return {
       e:at(90)
       e:SET_INT(10012, 8)
       e:SUB_FLOAT(1176260608, {r = 1176281088}, 3.1415927410125732)
-      -- loop +240..+440: jumps back with clock 90
-      repeat
-        -- the count is taken after the body runs, as the jump does
+      ::J240::
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(393217, 1, 1, 1075838976, 1065353216, 1176260608, {r = 0}, 516)
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(393217, 1, 3, 1077936128, 1065353216, 1176260608, {r = 0}, 516)
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(393217, 1, 4, 1080033280, 1065353216, 1176260608, {r = 0}, 516)
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(393217, 2, 5, 1082130432, 1065353216, 1176260608, {r = 1036586971}, 516)
+      e:SUB_FLOAT(1176260608, {r = 1176260608}, 0.6283185482025146)
+      e:at(92)
+      e:DEC_JUMP(90, -200, {r = 10012})
+      if e:took_jump() then
         e:setClock(90)
-        e:only(1).SPAWN_BULLET_PATTERN_SPREAD_ABS(393217, 1, 1, 1075838976, 1065353216, 1176260608, {r = 0}, 516)
-        e:only(2).SPAWN_BULLET_PATTERN_SPREAD_ABS(393217, 1, 3, 1077936128, 1065353216, 1176260608, {r = 0}, 516)
-        e:only(4).SPAWN_BULLET_PATTERN_SPREAD_ABS(393217, 1, 4, 1080033280, 1065353216, 1176260608, {r = 0}, 516)
-        e:only(8).SPAWN_BULLET_PATTERN_SPREAD_ABS(393217, 2, 5, 1082130432, 1065353216, 1176260608, {r = 1036586971}, 516)
-        e:SUB_FLOAT(1176260608, {r = 1176260608}, 0.6283185482025146)
-        e:jumped("DEC_JUMP", 92, 90, -200, {r = 10012})
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
-      until e:intRegister(10012) <= 0
+        goto J240
+      end
       e:at(142)
       e:MOVE_DIR_TIME(0, 0, 1.5707963705062866, 2.0)
       e:at(2142)
@@ -584,18 +559,18 @@ return {
       e:at(90)
       e:SET_INT(10012, 8)
       e:SUB_FLOAT(1176260608, {r = 1176281088}, 3.1415927410125732)
-      -- loop +240..+440: jumps back with clock 90
-      repeat
-        -- the count is taken after the body runs, as the jump does
+      ::J240::
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655361, 1, 1, 1075838976, 1065353216, 1176260608, {r = 0}, 516)
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655361, 1, 3, 1077936128, 1065353216, 1176260608, {r = 0}, 516)
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655361, 1, 4, 1080033280, 1065353216, 1176260608, {r = 0}, 516)
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655361, 2, 5, 1082130432, 1065353216, 1176260608, {r = 1036586971}, 516)
+      e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.6283185482025146)
+      e:at(92)
+      e:DEC_JUMP(90, -200, {r = 10012})
+      if e:took_jump() then
         e:setClock(90)
-        e:only(1).SPAWN_BULLET_PATTERN_SPREAD_ABS(655361, 1, 1, 1075838976, 1065353216, 1176260608, {r = 0}, 516)
-        e:only(2).SPAWN_BULLET_PATTERN_SPREAD_ABS(655361, 1, 3, 1077936128, 1065353216, 1176260608, {r = 0}, 516)
-        e:only(4).SPAWN_BULLET_PATTERN_SPREAD_ABS(655361, 1, 4, 1080033280, 1065353216, 1176260608, {r = 0}, 516)
-        e:only(8).SPAWN_BULLET_PATTERN_SPREAD_ABS(655361, 2, 5, 1082130432, 1065353216, 1176260608, {r = 1036586971}, 516)
-        e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.6283185482025146)
-        e:jumped("DEC_JUMP", 92, 90, -200, {r = 10012})
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
-      until e:intRegister(10012) <= 0
+        goto J240
+      end
       e:at(142)
       e:MOVE_DIR_TIME(0, 0, 1.5707963705062866, 2.0)
       e:at(2142)
@@ -609,10 +584,10 @@ return {
       e:SET_DEATH_ANM(768)
       e:SET_ANM(10)
       e:MOVE_DIR_TIME(0, 0, 0.0, 4.0)
-      e:only(8).DISABLE_BULLETS()
-      e:only(8).SPAWN_BULLET_PATTERN_RING_ABS(589825, 12, 1, 1073741824, 1065353216, 1176260608, {r = 0}, 516)
-      e:only(8).ENABLE_BULLETS()
-      e:only(8).SET_SHOOT_INTERVAL_RAND(90)
+      e:DISABLE_BULLETS()
+      e:SPAWN_BULLET_PATTERN_RING_ABS(589825, 12, 1, 1073741824, 1065353216, 1176260608, {r = 0}, 516)
+      e:ENABLE_BULLETS()
+      e:SET_SHOOT_INTERVAL_RAND(90)
       e:at(60)
       e:SET_ANGULAR_VEL(1029076816)
       e:RAND_FLOAT_ADD(1176260608, 1086918619, -1068953637)
@@ -651,17 +626,16 @@ return {
       e:SET_DEATH_CALLBACK_SUB(27)
       e:SET_TIMER_CALLBACK_THRESHOLD(1680)
       e:SET_TIMER_CALLBACK_SUB(28)
-      -- condition +268: jumps to +380 when {r = 10016} < 2, so this block runs otherwise
-      e:at(0)
-      if e:compare({r = 10016}, ">=", 2, "JUMP_IF_LT", false, 0, 112) then
-        e:at(0)
-        e:SET_LIFE_CALLBACK(0, 1200, 29)
-        e:SET_TIMER_CALLBACK_THRESHOLD(1680)
-        e:SET_TIMER_CALLBACK_SUB(29)
-        e:SET_BOSS_HEALTH(0, 0, 1200, 16752800)
+      e:JUMP_IF_LT({r = 10016}, 2, 0, 112)
+      if e:took_jump() then
+        e:setClock(0)
+        goto J380
       end
-      e:at(0)
-      e:at(0)
+      e:SET_LIFE_CALLBACK(0, 1200, 29)
+      e:SET_TIMER_CALLBACK_THRESHOLD(1680)
+      e:SET_TIMER_CALLBACK_SUB(29)
+      e:SET_BOSS_HEALTH(0, 0, 1200, 16752800)
+      ::J380::
       e:SET_POS(-1040187392, 1107296256, 0)
       e:MOVE_POS_TIME(60, 4, 1128267776, 1124073472, 0)
       e:SPAWN_EFFECT(6, -1097229926, -1087163597, -1097229926, 1119879168)
@@ -686,44 +660,44 @@ return {
       e:SET_INT(10038, 1)
       e:SUB_CALL(2)
       e:INIT_BULLET_CMD(0, 1, 0, -1, -1, -1082130432, -1082130432)
-      e:only(1).SPAWN_BULLET_PATTERN_RING_ABS(393219, 8, 1, 1069547520, 1065353216, 0, 0, 3)
-      e:only(1).SPAWN_BULLET_PATTERN_RING_ABS(393219, 8, 1, 1065353216, 1065353216, 1044975579, 0, 3)
-      e:only(2).SPAWN_BULLET_PATTERN_RING_ABS(393219, 16, 1, 1069547520, 1065353216, 0, 0, 3)
-      e:only(2).SPAWN_BULLET_PATTERN_RING_ABS(393219, 16, 1, 1065353216, 1065353216, 1038469370, 0, 3)
-      e:only(4).SPAWN_BULLET_PATTERN_RING_ABS(393219, 20, 2, 1073741824, 1065353216, 0, 0, 3)
-      e:only(4).SPAWN_BULLET_PATTERN_RING_ABS(393219, 20, 2, 1069547520, 1065353216, 1032194706, 0, 3)
-      e:only(8).SPAWN_BULLET_PATTERN_RING_ABS(393219, 32, 2, 1073741824, 1065353216, 0, 0, 3)
-      e:only(8).SPAWN_BULLET_PATTERN_RING_ABS(393219, 32, 2, 1069547520, 1065353216, 1028198363, 0, 3)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393219, 8, 1, 1069547520, 1065353216, 0, 0, 3)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393219, 8, 1, 1065353216, 1065353216, 1044975579, 0, 3)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393219, 16, 1, 1069547520, 1065353216, 0, 0, 3)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393219, 16, 1, 1065353216, 1065353216, 1038469370, 0, 3)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393219, 20, 2, 1073741824, 1065353216, 0, 0, 3)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393219, 20, 2, 1069547520, 1065353216, 1032194706, 0, 3)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393219, 32, 2, 1073741824, 1065353216, 0, 0, 3)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393219, 32, 2, 1069547520, 1065353216, 1028198363, 0, 3)
       e:at(1)
-      e:only(1).SPAWN_BULLET_PATTERN_RING_SHIFTED_ABS(393219, 8, 1, 1075838976, 1065353216, 0, 0, 2)
-      e:only(1).SPAWN_BULLET_PATTERN_RING_SHIFTED_ABS(393219, 8, 1, 1073741824, 1065353216, 1053364187, 0, 2)
-      e:only(2).SPAWN_BULLET_PATTERN_RING_SHIFTED_ABS(393219, 12, 1, 1075838976, 1065353216, 0, 0, 2)
-      e:only(2).SPAWN_BULLET_PATTERN_RING_SHIFTED_ABS(393219, 12, 1, 1073741824, 1065353216, 1038469370, 0, 2)
-      e:only(4).SPAWN_BULLET_PATTERN_RING_SHIFTED_ABS(393219, 20, 2, 1077936128, 1065353216, 0, 0, 2)
-      e:only(4).SPAWN_BULLET_PATTERN_RING_SHIFTED_ABS(393219, 20, 2, 1080033280, 1065353216, 1032194706, 0, 2)
-      e:only(8).SPAWN_BULLET_PATTERN_RING_SHIFTED_ABS(393219, 32, 2, 1077936128, 1065353216, 0, 0, 0)
-      e:only(8).SPAWN_BULLET_PATTERN_RING_SHIFTED_ABS(393219, 32, 2, 1080033280, 1065353216, 1028198363, 0, 0)
+      e:SPAWN_BULLET_PATTERN_RING_SHIFTED_ABS(393219, 8, 1, 1075838976, 1065353216, 0, 0, 2)
+      e:SPAWN_BULLET_PATTERN_RING_SHIFTED_ABS(393219, 8, 1, 1073741824, 1065353216, 1053364187, 0, 2)
+      e:SPAWN_BULLET_PATTERN_RING_SHIFTED_ABS(393219, 12, 1, 1075838976, 1065353216, 0, 0, 2)
+      e:SPAWN_BULLET_PATTERN_RING_SHIFTED_ABS(393219, 12, 1, 1073741824, 1065353216, 1038469370, 0, 2)
+      e:SPAWN_BULLET_PATTERN_RING_SHIFTED_ABS(393219, 20, 2, 1077936128, 1065353216, 0, 0, 2)
+      e:SPAWN_BULLET_PATTERN_RING_SHIFTED_ABS(393219, 20, 2, 1080033280, 1065353216, 1032194706, 0, 2)
+      e:SPAWN_BULLET_PATTERN_RING_SHIFTED_ABS(393219, 32, 2, 1077936128, 1065353216, 0, 0, 0)
+      e:SPAWN_BULLET_PATTERN_RING_SHIFTED_ABS(393219, 32, 2, 1080033280, 1065353216, 1028198363, 0, 0)
       e:SPAWN_BULLET_PATTERN_RING_ABS(327683, 4, 5, 1080033280, 1065353216, 1058458596, 0, 2)
       e:SPAWN_BULLET_PATTERN_RING_ABS(327683, 4, 5, 1080033280, 1065353216, 1065046993, 0, 2)
       e:PLAY_SOUND(7)
       e:at(61)
       e:SUB_RET()
-      return
+      e:END()
   end,
   [22] = function(e)
       e:at(0)
       e:DISABLE_BULLETS()
       e:SET_BULLET_SOUND(7, 25)
-      e:only(1).SPAWN_BULLET_PATTERN_RANDOM(393217, 2, 1, 1069547520, 1065353216, 1078530011, -1068953637, 517)
-      e:only(2).SPAWN_BULLET_PATTERN_RANDOM(393217, 8, 1, 1069547520, 1065353216, 1078530011, -1068953637, 517)
-      e:only(4).SPAWN_BULLET_PATTERN_RANDOM(393217, 10, 1, 1069547520, 1065353216, 1078530011, -1068953637, 517)
-      e:only(8).SPAWN_BULLET_PATTERN_RANDOM(393217, 16, 1, 1069547520, 1065353216, 1078530011, -1068953637, 517)
+      e:SPAWN_BULLET_PATTERN_RANDOM(393217, 2, 1, 1069547520, 1065353216, 1078530011, -1068953637, 517)
+      e:SPAWN_BULLET_PATTERN_RANDOM(393217, 8, 1, 1069547520, 1065353216, 1078530011, -1068953637, 517)
+      e:SPAWN_BULLET_PATTERN_RANDOM(393217, 10, 1, 1069547520, 1065353216, 1078530011, -1068953637, 517)
+      e:SPAWN_BULLET_PATTERN_RANDOM(393217, 16, 1, 1069547520, 1065353216, 1078530011, -1068953637, 517)
       e:ENABLE_BULLETS()
       e:at(60)
       e:SET_SHOOT_INTERVAL(0)
       e:at(110)
       e:SUB_RET()
-      return
+      e:END()
   end,
   [23] = function(e)
       e:at(0)
@@ -731,14 +705,14 @@ return {
       e:SET_BULLET_SOUND(7, 25)
       e:SPAWN_BULLET_PATTERN_RING_AIMED(393221, 10, 1, 1069547520, 1065353216, 0, 0, 517)
       e:ENABLE_BULLETS()
-      e:only(1).SET_SHOOT_INTERVAL(80)
-      e:only(2).SET_SHOOT_INTERVAL(40)
-      e:only(4).SET_SHOOT_INTERVAL(12)
-      e:only(8).SET_SHOOT_INTERVAL(8)
+      e:SET_SHOOT_INTERVAL(80)
+      e:SET_SHOOT_INTERVAL(40)
+      e:SET_SHOOT_INTERVAL(12)
+      e:SET_SHOOT_INTERVAL(8)
       e:at(90)
       e:SET_SHOOT_INTERVAL(0)
       e:SUB_RET()
-      return
+      e:END()
   end,
   [24] = function(e)
       e:at(0)
@@ -747,20 +721,20 @@ return {
       e:SUB_CALL(2)
       e:SPAWN_BULLET_PATTERN_RING_ABS(393218, 8, 3, 1075838976, 1065353216, 0, 0, 5)
       e:SPAWN_BULLET_PATTERN_RING_ABS(393218, 10, 3, 1073741824, 1065353216, 0, 0, 5)
-      e:only(1).SPAWN_BULLET_PATTERN_RING_ABS(393218, 4, 3, 1074580685, 1065353216, 1044975579, 0, 2)
-      e:only(1).SPAWN_BULLET_PATTERN_RING_ABS(393218, 8, 3, 1073741824, 1065353216, 1044975579, 0, 2)
-      e:only(2).SPAWN_BULLET_PATTERN_RING_ABS(393218, 4, 3, 1075838976, 1065353216, 1044975579, 0, 2)
-      e:only(2).SPAWN_BULLET_PATTERN_RING_ABS(393218, 8, 3, 1073741824, 1065353216, 1044975579, 0, 2)
-      e:only(4).SPAWN_BULLET_PATTERN_RING_ABS(393218, 10, 3, 1077936128, 1065353216, 1044975579, 0, 2)
-      e:only(4).SPAWN_BULLET_PATTERN_RING_ABS(393218, 12, 3, 1075838976, 1065353216, 1044975579, 0, 2)
-      e:only(8).SPAWN_BULLET_PATTERN_RING_ABS(393218, 14, 3, 1080033280, 1065353216, 1044975579, 0, 2)
-      e:only(8).SPAWN_BULLET_PATTERN_RING_ABS(393218, 16, 3, 1077936128, 1065353216, 1044975579, 0, 2)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393218, 4, 3, 1074580685, 1065353216, 1044975579, 0, 2)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393218, 8, 3, 1073741824, 1065353216, 1044975579, 0, 2)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393218, 4, 3, 1075838976, 1065353216, 1044975579, 0, 2)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393218, 8, 3, 1073741824, 1065353216, 1044975579, 0, 2)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393218, 10, 3, 1077936128, 1065353216, 1044975579, 0, 2)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393218, 12, 3, 1075838976, 1065353216, 1044975579, 0, 2)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393218, 14, 3, 1080033280, 1065353216, 1044975579, 0, 2)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393218, 16, 3, 1077936128, 1065353216, 1044975579, 0, 2)
       e:SPAWN_BULLET_PATTERN_RING_ABS(327683, 4, 5, 1080033280, 1065353216, 1058458596, 0, 4)
       e:SPAWN_BULLET_PATTERN_RING_ABS(327683, 4, 5, 1080033280, 1065353216, 1065046993, 0, 4)
       e:PLAY_SOUND(7)
       e:at(60)
       e:SUB_RET()
-      return
+      e:END()
   end,
   [25] = function(e)
       e:at(0)
@@ -770,56 +744,55 @@ return {
       e:INIT_BULLET_CMD(0, 1, 0, -1, -1, -1082130432, -1082130432)
       e:INIT_BULLET_CMD(1, 32, 1, 60, -1, 0, 1029076816)
       e:INIT_BULLET_CMD(2, 64, 1, 60, 1, 1076882911, -998653952)
-      e:only(1).SPAWN_BULLET_PATTERN_RING_ABS(393222, 4, 4, 1075838976, 1065353216, 0, -1102508069, 101)
-      e:only(2).SPAWN_BULLET_PATTERN_RING_ABS(393222, 6, 5, 1075838976, 1065353216, 0, -1102508069, 101)
-      e:only(4).SPAWN_BULLET_PATTERN_RING_ABS(393222, 8, 6, 1077936128, 1065353216, 0, -1102508069, 101)
-      e:only(8).SPAWN_BULLET_PATTERN_RING_ABS(393222, 12, 6, 1078774989, 1065353216, 0, -1102508069, 101)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393222, 4, 4, 1075838976, 1065353216, 0, -1102508069, 101)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393222, 6, 5, 1075838976, 1065353216, 0, -1102508069, 101)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393222, 8, 6, 1077936128, 1065353216, 0, -1102508069, 101)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393222, 12, 6, 1078774989, 1065353216, 0, -1102508069, 101)
       e:INIT_BULLET_CMD(0, 32, 1, 60, -1, 0, -1118406832)
       e:INIT_BULLET_CMD(1, 64, 1, 60, 1, -1074048047, -998653952)
       e:INIT_BULLET_CMD(2, 32, 0, 60, -1, 0, 1020688208)
-      e:only(1).SPAWN_BULLET_PATTERN_RING_ABS(393222, 4, 4, 1075838976, 1065353216, 1044975579, -1102508069, 100)
-      e:only(2).SPAWN_BULLET_PATTERN_RING_ABS(393222, 6, 5, 1075838976, 1065353216, 1044975579, -1102508069, 100)
-      e:only(4).SPAWN_BULLET_PATTERN_RING_ABS(393222, 8, 6, 1077936128, 1065353216, 1044975579, -1102508069, 100)
-      e:only(8).SPAWN_BULLET_PATTERN_RING_ABS(393222, 12, 6, 1078774989, 1065353216, 1044975579, -1102508069, 100)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393222, 4, 4, 1075838976, 1065353216, 1044975579, -1102508069, 100)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393222, 6, 5, 1075838976, 1065353216, 1044975579, -1102508069, 100)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393222, 8, 6, 1077936128, 1065353216, 1044975579, -1102508069, 100)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393222, 12, 6, 1078774989, 1065353216, 1044975579, -1102508069, 100)
       e:INIT_BULLET_CMD(0, 1, 0, -1, -1, -1082130432, -1082130432)
       e:INIT_BULLET_CMD(1, 32, 1, 60, -1, 0, 1020688208)
       e:INIT_BULLET_CMD(2, 64, 1, 60, 1, -1070600737, -998653952)
-      e:only(1).SPAWN_BULLET_PATTERN_RING_ABS(393222, 4, 4, 1073741824, 1065353216, 0, 1044975579, 101)
-      e:only(2).SPAWN_BULLET_PATTERN_RING_ABS(393222, 6, 5, 1073741824, 1065353216, 0, 1044975579, 101)
-      e:only(4).SPAWN_BULLET_PATTERN_RING_ABS(393222, 8, 6, 1073741824, 1065353216, 0, 1044975579, 101)
-      e:only(8).SPAWN_BULLET_PATTERN_RING_ABS(393222, 12, 6, 1073741824, 1065353216, 0, 1044975579, 101)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393222, 4, 4, 1073741824, 1065353216, 0, 1044975579, 101)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393222, 6, 5, 1073741824, 1065353216, 0, 1044975579, 101)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393222, 8, 6, 1073741824, 1065353216, 0, 1044975579, 101)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393222, 12, 6, 1073741824, 1065353216, 0, 1044975579, 101)
       e:INIT_BULLET_CMD(0, 32, 1, 60, -1, 0, -1126795440)
       e:INIT_BULLET_CMD(1, 64, 1, 60, 1, 1073435601, -998653952)
       e:INIT_BULLET_CMD(2, 32, 0, 60, -1, 0, 1012299600)
-      e:only(1).SPAWN_BULLET_PATTERN_RING_ABS(393222, 4, 3, 1073741824, 1065353216, 1044975579, 1044975579, 100)
-      e:only(2).SPAWN_BULLET_PATTERN_RING_ABS(393222, 6, 5, 1073741824, 1065353216, 1044975579, 1044975579, 100)
-      e:only(4).SPAWN_BULLET_PATTERN_RING_ABS(393222, 8, 6, 1073741824, 1065353216, 1044975579, 1044975579, 100)
-      e:only(8).SPAWN_BULLET_PATTERN_RING_ABS(393222, 12, 6, 1073741824, 1065353216, 1044975579, 1044975579, 100)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393222, 4, 3, 1073741824, 1065353216, 1044975579, 1044975579, 100)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393222, 6, 5, 1073741824, 1065353216, 1044975579, 1044975579, 100)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393222, 8, 6, 1073741824, 1065353216, 1044975579, 1044975579, 100)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393222, 12, 6, 1073741824, 1065353216, 1044975579, 1044975579, 100)
       e:SPAWN_BULLET_PATTERN_RING_ABS(327683, 4, 5, 1080033280, 1065353216, 1058458596, 0, 4)
       e:SPAWN_BULLET_PATTERN_RING_ABS(327683, 4, 5, 1080033280, 1065353216, 1065046993, 0, 4)
       e:PLAY_SOUND(7)
       e:at(60)
       e:SUB_RET()
-      return
+      e:END()
   end,
   [26] = function(e)
       e:at(0)
       e:SET_CAN_BE_DAMAGED(1)
       e:SET_HAS_CONTACT_HITBOX(1)
-      -- loop +32..+208: jumps back with clock 0
-      while true do
-        e:tick()
-        e:setClock(0)
-        e:SUB_CALL(25)
-        e:MOVE_POS_TIME(60, 4, 1132462080, 1126170624, 0)
-        e:SUB_CALL(22)
-        e:SUB_CALL(21)
-        e:MOVE_POS_TIME(90, 0, 1124073472, 1126170624, 0)
-        e:SUB_CALL(23)
-        e:SUB_CALL(24)
-        e:MOVE_POS_TIME(60, 4, 1128267776, 1124073472, 0)
-        e:jumped("JUMP", 120, 0, -176)
-      end
+      ::J32::
+      e:SUB_CALL(25)
+      e:MOVE_POS_TIME(60, 4, 1132462080, 1126170624, 0)
+      e:SUB_CALL(22)
+      e:SUB_CALL(21)
+      e:MOVE_POS_TIME(90, 0, 1124073472, 1126170624, 0)
+      e:SUB_CALL(23)
+      e:SUB_CALL(24)
+      e:MOVE_POS_TIME(60, 4, 1128267776, 1124073472, 0)
+      e:at(120)
+      e:JUMP(0, -176)
+      e:setClock(0)
+      goto J32
       e:END()
   end,
   [27] = function(e)
@@ -848,77 +821,77 @@ return {
       e:at(0)
       e:SET_FLOAT(1176290304, 192.0)
       e:SET_FLOAT(1176291328, 140.0)
-      -- condition +40: jumps to +368 when {r = 10016} ~= 2, so this block runs otherwise
-      e:at(0)
-      if e:compare({r = 10016}, "==", 2, "JUMP_IF_NEQ", false, 120, 328) then
-        e:at(0)
-        e:SET_SHOOT_INTERVAL(0)
-        e:REMOVE_ALL_ENEMIES()
-        e:SET_BULLET_SOUND(-1, -1)
-        e:SET_CAN_BE_DAMAGED(0)
-        e:SET_SHOOT_OFFSET(0, 0, 0)
-        e:SET_TIMER_CALLBACK_THRESHOLD(2280)
-        e:BIND_TIMER_CALLBACK_TO_DEATH()
-        e:SET_TIMER(0)
-        e:SET_INT(10015, 0)
-        e:MOVE_POS_TIME(120, 4, {r = 1176290304}, {r = 1176291328}, 0)
-        e:BEGIN_SPELLCARD(3, 775893051, -567681237, -232184023, -131478231, 707339049, -601099735, -1431655766, -1431655766, -1431655766, -1431655766, -1431655766, -1431655766)
-        e:at(120)
-        e:SET_CAN_BE_DAMAGED(1)
-        e:SET_INVINCIBILITY_TIMER(60)
-        e:jumped("JUMP", 120, 240, 300)
-      else
-        e:at(120)
-        e:SET_SHOOT_INTERVAL(0)
-        e:REMOVE_ALL_ENEMIES()
-        e:SET_BULLET_SOUND(-1, -1)
-        e:SET_CAN_BE_DAMAGED(0)
-        e:SET_SHOOT_OFFSET(0, 0, 0)
-        e:SET_TIMER_CALLBACK_THRESHOLD(2280)
-        e:BIND_TIMER_CALLBACK_TO_DEATH()
-        e:SET_TIMER(0)
-        e:SET_INT(10015, 0)
-        e:MOVE_POS_TIME(120, 4, {r = 1176290304}, {r = 1176291328}, 0)
-        e:BEGIN_SPELLCARD(65539, 775893051, -567681237, -232184023, -131478231, 707339049, -2020937175, -876290074, -2016820258, -1431643093, -1431655766, -1431655766, -1431655766)
-        e:at(240)
-        e:SET_CAN_BE_DAMAGED(1)
-        e:SET_INVINCIBILITY_TIMER(60)
+      e:JUMP_IF_NEQ({r = 10016}, 2, 120, 328)
+      if e:took_jump() then
+        e:setClock(120)
+        goto J368
       end
+      e:SET_SHOOT_INTERVAL(0)
+      e:REMOVE_ALL_ENEMIES()
+      e:SET_BULLET_SOUND(-1, -1)
+      e:SET_CAN_BE_DAMAGED(0)
+      e:SET_SHOOT_OFFSET(0, 0, 0)
+      e:SET_TIMER_CALLBACK_THRESHOLD(2280)
+      e:BIND_TIMER_CALLBACK_TO_DEATH()
+      e:SET_TIMER(0)
+      e:SET_INT(10015, 0)
+      e:MOVE_POS_TIME(120, 4, {r = 1176290304}, {r = 1176291328}, 0)
+      e:BEGIN_SPELLCARD(3, 775893051, -567681237, -232184023, -131478231, 707339049, -601099735, -1431655766, -1431655766, -1431655766, -1431655766, -1431655766, -1431655766)
+      e:at(120)
+      e:SET_CAN_BE_DAMAGED(1)
+      e:SET_INVINCIBILITY_TIMER(60)
+      e:JUMP(240, 300)
+      e:setClock(240)
+      goto J648
+      ::J368::
+      e:SET_SHOOT_INTERVAL(0)
+      e:REMOVE_ALL_ENEMIES()
+      e:SET_BULLET_SOUND(-1, -1)
+      e:SET_CAN_BE_DAMAGED(0)
+      e:SET_SHOOT_OFFSET(0, 0, 0)
+      e:SET_TIMER_CALLBACK_THRESHOLD(2280)
+      e:BIND_TIMER_CALLBACK_TO_DEATH()
+      e:SET_TIMER(0)
+      e:SET_INT(10015, 0)
+      e:MOVE_POS_TIME(120, 4, {r = 1176290304}, {r = 1176291328}, 0)
+      e:BEGIN_SPELLCARD(65539, 775893051, -567681237, -232184023, -131478231, 707339049, -2020937175, -876290074, -2016820258, -1431643093, -1431655766, -1431655766, -1431655766)
       e:at(240)
+      e:SET_CAN_BE_DAMAGED(1)
+      e:SET_INVINCIBILITY_TIMER(60)
+      ::J648::
       e:SET_DEATH_TYPE(1)
       e:SET_DEATH_CALLBACK_SUB(27)
       e:SET_TIMER_CALLBACK_SUB(28)
-      -- loop +696..+1252: jumps back with clock 240
-      while true do
-        e:tick()
-        e:setClock(240)
-        e:SET_INT(10037, 20)
-        e:SET_INT(10038, 4)
-        e:SUB_CALL(2)
-        e:SET_FLOAT(1176290304, {r = 1176281088})
-        e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
-        e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 1.25)
-        e:SPAWN_ENEMY_REL(30, 0, 0, 0, 1, -2, 10)
-        e:ADD_FLOAT(1176290304, {r = 1176290304}, 0.2617993950843811)
-        e:at(300)
-        e:SPAWN_ENEMY_REL(30, 0, 0, 0, 1, -2, 10)
-        e:ADD_FLOAT(1176290304, {r = 1176290304}, 0.2617993950843811)
-        e:at(360)
-        e:SPAWN_ENEMY_REL(30, 0, 0, 0, 1, -2, 10)
-        e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
-        e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 1.25)
-        e:SUB_FLOAT(1176290304, {r = 1176290304}, 1.3089969158172607)
-        e:at(420)
-        e:SPAWN_ENEMY_REL(30, 0, 0, 0, 1, -2, 10)
-        e:ADD_FLOAT(1176290304, {r = 1176290304}, 0.2617993950843811)
-        e:at(480)
-        e:SPAWN_ENEMY_REL(30, 0, 0, 0, 1, -2, 10)
-        e:ADD_FLOAT(1176290304, {r = 1176290304}, 0.2617993950843811)
-        e:at(540)
-        e:SPAWN_ENEMY_REL(30, 0, 0, 0, 1, -2, 10)
-        e:INC(10015)
-        e:jumped("JUMP", 580, 240, -556)
-      end
+      ::J696::
+      e:SET_INT(10037, 20)
+      e:SET_INT(10038, 4)
+      e:SUB_CALL(2)
+      e:SET_FLOAT(1176290304, {r = 1176281088})
+      e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
+      e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 1.25)
+      e:SPAWN_ENEMY_REL(30, 0, 0, 0, 1, -2, 10)
+      e:ADD_FLOAT(1176290304, {r = 1176290304}, 0.2617993950843811)
+      e:at(300)
+      e:SPAWN_ENEMY_REL(30, 0, 0, 0, 1, -2, 10)
+      e:ADD_FLOAT(1176290304, {r = 1176290304}, 0.2617993950843811)
+      e:at(360)
+      e:SPAWN_ENEMY_REL(30, 0, 0, 0, 1, -2, 10)
+      e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
+      e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 1.25)
+      e:SUB_FLOAT(1176290304, {r = 1176290304}, 1.3089969158172607)
+      e:at(420)
+      e:SPAWN_ENEMY_REL(30, 0, 0, 0, 1, -2, 10)
+      e:ADD_FLOAT(1176290304, {r = 1176290304}, 0.2617993950843811)
+      e:at(480)
+      e:SPAWN_ENEMY_REL(30, 0, 0, 0, 1, -2, 10)
+      e:ADD_FLOAT(1176290304, {r = 1176290304}, 0.2617993950843811)
+      e:at(540)
+      e:SPAWN_ENEMY_REL(30, 0, 0, 0, 1, -2, 10)
+      e:INC(10015)
+      e:at(580)
+      e:JUMP(240, -556)
+      e:setClock(240)
+      goto J696
       e:END()
   end,
   [30] = function(e)
@@ -945,19 +918,18 @@ return {
       e:SET_FLOAT(1176262656, 0.800000011920929)
       e:RAND_SIGN_FLOAT(1176260608, 1046857978)
       e:ADD_FLOAT(1176260608, {r = 1176260608}, {r = 1176263680})
-      -- loop +448..+648: jumps back with clock 0
-      repeat
-        -- the count is taken after the body runs, as the jump does
-        e:setClock(0)
-        e:SUB_FLOAT(1176262656, 3.4000000953674316, {r = 1176262656})
-        e:only(4).SPAWN_BULLET_PATTERN_RING_ABS(393221, 4, 1, 1176262656, {r = 1065353216}, 1176263680, {r = 0}, 512)
-        e:only(4).SPAWN_BULLET_PATTERN_RING_ABS(983045, 3, 1, 1176262656, {r = 1065353216}, 1176260608, {r = 0}, 517)
-        e:only(8).SPAWN_BULLET_PATTERN_RING_ABS(393221, 8, 1, 1176262656, {r = 1065353216}, 1176263680, {r = 0}, 512)
-        e:only(8).SPAWN_BULLET_PATTERN_RING_ABS(983045, 4, 1, 1176262656, {r = 1065353216}, 1176260608, {r = 0}, 517)
-        e:jumped("DEC_JUMP", 6, 0, -200, {r = 10012})
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
-      until e:intRegister(10012) <= 0
+      ::J448::
+      e:SUB_FLOAT(1176262656, 3.4000000953674316, {r = 1176262656})
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393221, 4, 1, 1176262656, {r = 1065353216}, 1176263680, {r = 0}, 512)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(983045, 3, 1, 1176262656, {r = 1065353216}, 1176260608, {r = 0}, 517)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393221, 8, 1, 1176262656, {r = 1065353216}, 1176263680, {r = 0}, 512)
+      e:SPAWN_BULLET_PATTERN_RING_ABS(983045, 4, 1, 1176262656, {r = 1065353216}, 1176260608, {r = 0}, 517)
       e:at(6)
+      e:DEC_JUMP(0, -200, {r = 10012})
+      if e:took_jump() then
+        e:setClock(0)
+        goto J448
+      end
       e:UNIMP()
       e:END()
   end,
@@ -978,12 +950,11 @@ return {
       e:SET_POS(-1040187392, 1107296256, 0)
       e:MOVE_POS_TIME(60, 4, 1128267776, 1124073472, 0)
       e:SET_INTERRUPT(38, 0)
-      -- loop +284..+284: jumps back with clock 0
-      while true do
-        e:tick()
-        e:setClock(0)
-        e:jumped("JUMP", 10000, 0, 0)
-      end
+      ::J284::
+      e:at(10000)
+      e:JUMP(0, 0)
+      e:setClock(0)
+      goto J284
       e:at(10060)
       e:UNIMP()
       e:END()
@@ -994,23 +965,22 @@ return {
       e:SET_FLOAT(1176260608, 0.0)
       e:SET_FLOAT(1176261632, -1.5707963705062866)
       e:INIT_BULLET_CMD(0, 1, 0, -1, -1, -1082130432, -1082130432)
-      -- loop +100..+368: jumps back with clock 0
-      repeat
-        -- the count is taken after the body runs, as the jump does
-        e:setClock(0)
-        e:only(1).SPAWN_BULLET_PATTERN_SPREAD_ABS(655362, 3, 1, 1069547520, 1065353216, 1176260608, {r = 1057360530}, 517)
-        e:only(2).SPAWN_BULLET_PATTERN_SPREAD_ABS(655362, 5, 1, 1069547520, 1065353216, 1176260608, {r = 1050728828}, 517)
-        e:only(4).SPAWN_BULLET_PATTERN_SPREAD_ABS(655362, 5, 1, 1073741824, 1065353216, 1176260608, {r = 1044975579}, 517)
-        e:only(8).SPAWN_BULLET_PATTERN_SPREAD_ABS(655362, 7, 2, 1075838976, 1069547520, 1176260608, {r = 1044975579}, 517)
-        e:ADD_FLOAT(1176260608, {r = 1176260608}, {r = 1176290304})
-        e:SPAWN_BULLET_PATTERN_SPREAD_ABS(393219, 1, 5, 1082130432, 1065353216, 1176261632, {r = 0}, 4)
-        e:SUB_FLOAT(1176261632, {r = 1176261632}, {r = 1176290304})
-        e:jumped("DEC_JUMP", 8, 0, -268, {r = 10012})
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
-      until e:intRegister(10012) <= 0
+      ::J100::
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655362, 3, 1, 1069547520, 1065353216, 1176260608, {r = 1057360530}, 517)
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655362, 5, 1, 1069547520, 1065353216, 1176260608, {r = 1050728828}, 517)
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655362, 5, 1, 1073741824, 1065353216, 1176260608, {r = 1044975579}, 517)
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655362, 7, 2, 1075838976, 1069547520, 1176260608, {r = 1044975579}, 517)
+      e:ADD_FLOAT(1176260608, {r = 1176260608}, {r = 1176290304})
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(393219, 1, 5, 1082130432, 1065353216, 1176261632, {r = 0}, 4)
+      e:SUB_FLOAT(1176261632, {r = 1176261632}, {r = 1176290304})
       e:at(8)
+      e:DEC_JUMP(0, -268, {r = 10012})
+      if e:took_jump() then
+        e:setClock(0)
+        goto J100
+      end
       e:SUB_RET()
-      return
+      e:END()
   end,
   [33] = function(e)
       e:at(0)
@@ -1021,25 +991,24 @@ return {
       e:DIV_FLOAT(1176263680, {r = 1176290304}, 1106247680)
       e:SET_ANM(137)
       e:ADD_FLOAT(1176290304, {r = 1176281088}, {r = 1176290304})
-      -- loop +140..+364: jumps back with clock 0
-      repeat
-        -- the count is taken after the body runs, as the jump does
-        e:setClock(0)
-        e:RAND_FLOAT_ADD(1176291328, 1069547520, -1093874483)
-        e:RAND_ADD(10029, 20, 100)
-        e:RAND_FLOAT_ADD(1176262656, 1107296256, 1107296256)
-        e:COS(1176260608, {r = 1176290304})
-        e:MUL_FLOAT(1176260608, {r = 1176260608}, {r = 1176262656})
-        e:SIN(1176261632, {r = 1176290304})
-        e:MUL_FLOAT(1176261632, {r = 1176261632}, {r = 1176262656})
-        e:SPAWN_ENEMY_REL(35, {r = 1176260608}, {r = 1176261632}, 0, 1, -2, 10)
-        e:SUB_FLOAT(1176290304, {r = 1176290304}, {r = 1176263680})
-        e:jumped("DEC_JUMP", 2, 0, -224, {r = 10012})
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
-      until e:intRegister(10012) <= 0
+      ::J140::
+      e:RAND_FLOAT_ADD(1176291328, 1069547520, -1093874483)
+      e:RAND_ADD(10029, 20, 100)
+      e:RAND_FLOAT_ADD(1176262656, 1107296256, 1107296256)
+      e:COS(1176260608, {r = 1176290304})
+      e:MUL_FLOAT(1176260608, {r = 1176260608}, {r = 1176262656})
+      e:SIN(1176261632, {r = 1176290304})
+      e:MUL_FLOAT(1176261632, {r = 1176261632}, {r = 1176262656})
+      e:SPAWN_ENEMY_REL(35, {r = 1176260608}, {r = 1176261632}, 0, 1, -2, 10)
+      e:SUB_FLOAT(1176290304, {r = 1176290304}, {r = 1176263680})
       e:at(2)
+      e:DEC_JUMP(0, -224, {r = 10012})
+      if e:took_jump() then
+        e:setClock(0)
+        goto J140
+      end
       e:SUB_RET()
-      return
+      e:END()
   end,
   [34] = function(e)
       e:at(0)
@@ -1047,209 +1016,174 @@ return {
       e:SET_FLOAT(1176260608, 0.0)
       e:SET_FLOAT(1176261632, -1.5707963705062866)
       e:INIT_BULLET_CMD(0, 1, 0, -1, -1, -1082130432, -1082130432)
-      -- loop +100..+464: jumps back with clock 0
-      repeat
-        -- the count is taken after the body runs, as the jump does
+      ::J100::
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655362, 3, 1, 1069547520, 1065353216, 1176260608, {r = 1053364187}, 516)
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655362, 5, 1, 1069547520, 1065353216, 1176260608, {r = 1044975579}, 516)
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655362, 7, 1, 1073741824, 1065353216, 1176260608, {r = 1044975579}, 516)
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655362, 7, 2, 1075838976, 1069547520, 1176260608, {r = 1044975579}, 516)
+      e:ADD_FLOAT(1176260608, {r = 1176260608}, {r = 1176290304})
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(393219, 1, 5, 1074580685, 1065353216, 1176261632, {r = 0}, 4)
+      e:SUB_FLOAT(1176261632, {r = 1176261632}, {r = 1176290304})
+      e:MOD(10000, {r = 10012}, 4)
+      e:JUMP_IF_NEQ({r = 10000}, 0, 0, 72)
+      if e:took_jump() then
         e:setClock(0)
-        e:only(1).SPAWN_BULLET_PATTERN_SPREAD_ABS(655362, 3, 1, 1069547520, 1065353216, 1176260608, {r = 1053364187}, 516)
-        e:only(2).SPAWN_BULLET_PATTERN_SPREAD_ABS(655362, 5, 1, 1069547520, 1065353216, 1176260608, {r = 1044975579}, 516)
-        e:only(4).SPAWN_BULLET_PATTERN_SPREAD_ABS(655362, 7, 1, 1073741824, 1065353216, 1176260608, {r = 1044975579}, 516)
-        e:only(8).SPAWN_BULLET_PATTERN_SPREAD_ABS(655362, 7, 2, 1075838976, 1069547520, 1176260608, {r = 1044975579}, 516)
-        e:ADD_FLOAT(1176260608, {r = 1176260608}, {r = 1176290304})
-        e:SPAWN_BULLET_PATTERN_SPREAD_ABS(393219, 1, 5, 1074580685, 1065353216, 1176261632, {r = 0}, 4)
-        e:SUB_FLOAT(1176261632, {r = 1176261632}, {r = 1176290304})
-        e:MOD(10000, {r = 10012}, 4)
-        e:JUMP_IF_NEQ(10000, 0, 0, 72)
-        e:SPAWN_BULLET_PATTERN_RING_AIMED(393217, 16, 1, 1065353216, 1065353216, 1176261632, {r = 0}, 5)
-        e:jumped("DEC_JUMP", 8, 0, -364, {r = 10012})
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
-      until e:intRegister(10012) <= 0
+        goto J464
+      end
+      e:SPAWN_BULLET_PATTERN_RING_AIMED(393217, 16, 1, 1065353216, 1065353216, 1176261632, {r = 0}, 5)
+      ::J464::
       e:at(8)
+      e:DEC_JUMP(0, -364, {r = 10012})
+      if e:took_jump() then
+        e:setClock(0)
+        goto J100
+      end
       e:SUB_RET()
-      return
+      e:END()
   end,
-  -- [35] written by hand, from test/manual/ecldata1/35.lua
   [35] = function(e)
--- Subroutine 35 of the first stage, written by hand.
---
--- The converter cannot express this one. Its control flow is three conditions deep and each level
--- jumps past the next, which the generator's block-at-a-time approach mis-nests: the block it
--- wrote stopped at the first forward jump inside it and never reached the instructions the
--- condition jumps to. Writing it out makes the shape visible.
---
--- The shape, from the file's own offsets:
---
---   +412  RAND_ADD
---   +436  JUMP_IF_NEQ difficulty, 0  -> +576   (Easy falls through, everything else jumps)
---   +464     RAND
---   +484     JUMP_IF_NEQ r, 0        -> +556   (when the draw was not zero, skip the shot)
---   +512       fire one
---   +556     JUMP                     -> +756
---   +576  JUMP_IF_NEQ difficulty, 1  -> +668   (Normal falls through, the rest jump)
---   +604     fire one
---   +648     JUMP                     -> +756
---   +668  fire two
---   +712  fire two
---   +756  SET_PRIMARY_VM_INTERRUPT
---
--- So: Easy fires one when its draw says so, Normal fires one, and Hard and Lunatic fire two -- and
--- Hard and Lunatic fire the pair whether or not the draw was zero, because the level that tests the
--- draw is only reached on Easy.
-
-    e:at(0)
-    e:SET_ANM(0)
-    e:SET_HITBOX_SIZE(0.0, 0.0, 32.0)
-    e:SET_DEATH_ANM(768)
-    e:PLAY_SOUND(25)
-    e:SET_ANM(11)
-    e:SET_ENEMY_CAN_DIE(0)
-    e:SET_CAN_BE_DAMAGED(0)
-    e:SET_HAS_CONTACT_HITBOX(0)
-    e:MOVE_DIR_TIME(0, 0, {r = 1176290304}, {r = 1176291328})
-    e:SET_DEATH_TYPE(1)
-    e:SET_DEATH_CALLBACK_SUB(37)
-    e:SET_WAIT_TIMER(10029)
-    e:RAND_FLOAT_ADD(1176260608, 1078530011, -1077342245)
-    e:ADD_FLOAT(1176260608, {r = 1176260608}, {r = 1176290304})
-    e:INIT_BULLET_CMD(0, 1, 0, -1, -1, -1082130432, -1082130432)
-    e:INIT_BULLET_CMD(1, 16, 0, 120, -1, 1007192201, -998653952)
-    e:only(3).RAND_FLOAT_ADD(1176261632, 1061997773, 1045220557)
-    e:only(4).RAND_FLOAT_ADD(1176261632, 1067030938, 1058642330)
-    e:only(8).RAND_FLOAT_ADD(1176261632, 1067030938, 1065353216)
-    e:RAND_ADD(10000, 2, 5)
-
-    -- +436: on Easy the draw decides; on anything else this is passed over.
-    if e:compare({r = 10016}, "==", 0, "JUMP_IF_NEQ", false, 0, 140) then
+      e:at(0)
+      e:SET_ANM(0)
+      e:SET_HITBOX_SIZE(0.0, 0.0, 32.0)
+      e:SET_DEATH_ANM(768)
+      e:PLAY_SOUND(25)
+      e:SET_ANM(11)
+      e:SET_ENEMY_CAN_DIE(0)
+      e:SET_CAN_BE_DAMAGED(0)
+      e:SET_HAS_CONTACT_HITBOX(0)
+      e:MOVE_DIR_TIME(0, 0, {r = 1176290304}, {r = 1176291328})
+      e:SET_DEATH_TYPE(1)
+      e:SET_DEATH_CALLBACK_SUB(37)
+      e:SET_WAIT_TIMER(10029)
+      e:RAND_FLOAT_ADD(1176260608, 1078530011, -1077342245)
+      e:ADD_FLOAT(1176260608, {r = 1176260608}, {r = 1176290304})
+      e:INIT_BULLET_CMD(0, 1, 0, -1, -1, -1082130432, -1082130432)
+      e:INIT_BULLET_CMD(1, 16, 0, 120, -1, 1007192201, -998653952)
+      e:RAND_FLOAT_ADD(1176261632, 1061997773, 1045220557)
+      e:RAND_FLOAT_ADD(1176261632, 1067030938, 1058642330)
+      e:RAND_FLOAT_ADD(1176261632, 1067030938, 1065353216)
+      e:RAND_ADD(10000, 2, 5)
+      e:JUMP_IF_NEQ({r = 10016}, 0, 0, 140)
+      if e:took_jump() then
+        e:setClock(0)
+        goto J576
+      end
       e:RAND(10001, 2)
-      -- +484: a zero draw means no shot at all.
-      if e:compare({r = 10001}, "==", 0, "JUMP_IF_NEQ", false, 0, 72) then
-        e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 1}, 1, 1176261632, {r = 1065353216},
-                                          1176260608, {r = 1044975579}, 533)
+      e:JUMP_IF_NEQ({r = 10001}, 0, 0, 72)
+      if e:took_jump() then
+        e:setClock(0)
+        goto J556
       end
-    else
-      -- +576: reached only when the difficulty is not Easy.
-      if e:compare({r = 10016}, "==", 1, "JUMP_IF_NEQ", false, 0, 92) then
-        e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 1}, 1, 1176261632, {r = 1065353216},
-                                          1176260608, {r = 1044975579}, 533)
-      else
-        e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 2}, 1, 1176261632, {r = 1065353216},
-                                          1176260608, 1055246586, 533)
-        e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 2}, 1, 1176261632, {r = 1065353216},
-                                          1176260608, 1055246586, 533)
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 1}, 1, 1176261632, {r = 1065353216}, 1176260608, {r = 1044975579}, 533)
+      ::J556::
+      e:JUMP(0, 200)
+      e:setClock(0)
+      goto J756
+      ::J576::
+      e:JUMP_IF_NEQ({r = 10016}, 1, 0, 92)
+      if e:took_jump() then
+        e:setClock(0)
+        goto J668
       end
-    end
-
-    e:SET_PRIMARY_VM_INTERRUPT(1)
-    e:at(40)
-    e:UNIMP()
-    e:END()
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 1}, 1, 1176261632, {r = 1065353216}, 1176260608, {r = 1044975579}, 533)
+      e:JUMP(0, 108)
+      e:setClock(0)
+      goto J756
+      ::J668::
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 2}, 1, 1176261632, {r = 1065353216}, 1176260608, {r = 1055246586}, 533)
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 2}, 1, 1176261632, {r = 1065353216}, 1176260608, {r = 1055246586}, 533)
+      ::J756::
+      e:SET_PRIMARY_VM_INTERRUPT(1)
+      e:at(40)
+      e:UNIMP()
+      e:END()
   end,
-  -- [36] written by hand, from test/manual/ecldata1/36.lua
   [36] = function(e)
--- Subroutine 36 of the first stage, written by hand.
---
--- The converter cannot express this one: it is a chain of conditions each jumping past the next,
--- and the generator's block-at-a-time approach stops at the first forward jump inside a block it is
--- writing, so everything from that jump on is wrong.
---
--- It has two halves, and both are the same shape: a draw, a test of the draw, then one of four
--- paths chosen by difficulty.
---
---   +288  RAND_ADD
---   +312  RAND  (0..1)
---   +332  JUMP_IF_NEQ draw, 0   -> +704    a draw of zero skips the whole first half
---   +360    INIT_BULLET_CMD      Easy
---   +400    JUMP_IF_NEQ difficulty, 0 -> +488
---   +428      INIT_BULLET_CMD    Easy's own
---   +468      JUMP               -> +704
---   +488    JUMP_IF_NEQ difficulty, 1 -> +576
---   +516      INIT_BULLET_CMD    Normal's
---   +556      JUMP               -> +704
---   +576    JUMP_IF_NEQ difficulty, 2 -> +664
---   +604      INIT_BULLET_CMD    Hard's
---   +644      JUMP               -> +704
---   +664    INIT_BULLET_CMD      Lunatic's
---   +704  RAND  (0..1)
---   +724  JUMP_IF_NEQ draw, 0   -> +796
---   +752    fire one             Easy
---   +796  RAND  (0..2)
---   +816  JUMP_IF_EQ  draw, 0   -> +888
---   +844    fire one             Normal
---   +888  RAND  (0..3)
---   +908  JUMP_IF_EQ  draw, 0   -> +1024
---   +936    fire two             Hard
---   +980    fire three           Lunatic
---   +1024 SET_PRIMARY_VM_INTERRUPT
---
--- The instruction that ends each difficulty's path is an unconditional jump to the end of that
--- half, which is what the `if`/`elseif`/`else` below says without the jump.
-
-  e:at(0)
-  e:SET_ANM(0)
-  e:SET_HITBOX_SIZE(0.0, 0.0, 32.0)
-  e:SET_DEATH_ANM(1023)
-  e:PLAY_SOUND(25)
-  e:SET_ANM(11)
-  e:SET_HAS_CONTACT_HITBOX(0)
-  e:SET_IS_HITTABLE(0)
-  e:MOVE_DIR_TIME(0, 0, {r = 1176290304}, {r = 1176291328})
-  e:SET_DEATH_TYPE(1)
-  e:SET_DEATH_CALLBACK_SUB(37)
-  e:SET_WAIT_TIMER(10029)
-  e:SET_FLOAT(1176260608, {r = 1176292352})
-  -- Three draws, one per difficulty: Easy, Normal and above, Hard and above. Only the one this
-  -- difficulty belongs to is taken, so a Lunatic run draws once here and not three times -- which
-  -- is what puts every later draw in step with the recording.
-  e:only(3).RAND_FLOAT_ADD(1176261632, 1045220557, 1053609165)
-  e:only(4).RAND_FLOAT_ADD(1176261632, 1060320051, 1056964608)
-  e:only(8).RAND_FLOAT_ADD(1176261632, 1060320051, 1061997773)
-  e:RAND_ADD(10000, 2, 5)
-
-  -- The first half: the draw decides whether the enemy fires its opening shots at all. When it does
-  -- not, everything up to +704 is passed over -- the difficulty branch included, which is why that
-  -- branch sits inside this one.
-  e:RAND(10001, 2)
-  if e:compare({r = 10001}, "==", 0, "JUMP_IF_NEQ", false, 0, 372) then
-    e:INIT_BULLET_CMD(0, 1, 0, -1, -1, -1082130432, -1082130432)
-    if e:compare({r = 10016}, "==", 0, "JUMP_IF_NEQ", false, 0, 88) then
-      e:INIT_BULLET_CMD(1, 16, 0, 120, -1, -1129665877, 1007192201)
-    elseif e:compare({r = 10016}, "==", 1, "JUMP_IF_NEQ", false, 0, 88) then
-      e:INIT_BULLET_CMD(1, 16, 0, 120, -1, -1129665877, 1007192201)
-    elseif e:compare({r = 10016}, "==", 2, "JUMP_IF_NEQ", false, 0, 88) then
-      e:INIT_BULLET_CMD(1, 16, 0, 120, -1, -1129665877, 1007192201)
-    else
+      e:at(0)
+      e:SET_ANM(0)
+      e:SET_HITBOX_SIZE(0.0, 0.0, 32.0)
+      e:SET_DEATH_ANM(1023)
+      e:PLAY_SOUND(25)
+      e:SET_ANM(11)
+      e:SET_HAS_CONTACT_HITBOX(0)
+      e:SET_IS_HITTABLE(0)
+      e:MOVE_DIR_TIME(0, 0, {r = 1176290304}, {r = 1176291328})
+      e:SET_DEATH_TYPE(1)
+      e:SET_DEATH_CALLBACK_SUB(37)
+      e:SET_WAIT_TIMER(10029)
+      e:SET_FLOAT(1176260608, {r = 1176292352})
+      e:RAND_FLOAT_ADD(1176261632, 1045220557, 1053609165)
+      e:RAND_FLOAT_ADD(1176261632, 1060320051, 1056964608)
+      e:RAND_FLOAT_ADD(1176261632, 1060320051, 1061997773)
+      e:RAND_ADD(10000, 2, 5)
+      e:RAND(10001, 2)
+      e:JUMP_IF_NEQ({r = 10001}, 0, 0, 372)
+      if e:took_jump() then
+        e:setClock(0)
+        goto J704
+      end
+      e:INIT_BULLET_CMD(0, 1, 0, -1, -1, -1082130432, -1082130432)
+      e:JUMP_IF_NEQ({r = 10016}, 0, 0, 88)
+      if e:took_jump() then
+        e:setClock(0)
+        goto J488
+      end
+      e:INIT_BULLET_CMD(1, 16, 0, 120, -1, -1129665877, -998653952)
+      e:JUMP(0, 236)
+      e:setClock(0)
+      goto J704
+      ::J488::
+      e:JUMP_IF_NEQ({r = 10016}, 1, 0, 88)
+      if e:took_jump() then
+        e:setClock(0)
+        goto J576
+      end
+      e:INIT_BULLET_CMD(1, 16, 0, 120, -1, -1129665877, -998653952)
+      e:JUMP(0, 148)
+      e:setClock(0)
+      goto J704
+      ::J576::
+      e:JUMP_IF_NEQ({r = 10016}, 2, 0, 88)
+      if e:took_jump() then
+        e:setClock(0)
+        goto J664
+      end
+      e:INIT_BULLET_CMD(1, 16, 0, 120, -1, -1129665877, -998653952)
+      e:JUMP(0, 60)
+      e:setClock(0)
+      goto J704
+      ::J664::
       e:INIT_BULLET_CMD(1, 16, 0, 120, -1, -1127428915, -998653952)
-    end
-  end
-
-  -- The second half: its own draw, then the shots. The difficulty is not tested here at all -- it
-  -- is carried by each shot's own mask, so the trace shows every shot in order and each one is
-  -- skipped or taken by the difficulty rather than by a branch.
-  --
-  -- Each shot's arguments differ: the count, the spread and the speed. They are the words from the
-  -- file, given as the signed integers they are, because that is what both sides report.
-  e:RAND(10001, 2)
-  if e:compare({r = 10001}, "==", 0, "JUMP_IF_NEQ", false, 0, 72) then
-    e:only(1).SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 1}, 1, 1176261632,
-                                              {r = 1065353216}, 1176260608, 1044975579, 533)
-  end
-  e:RAND(10001, 3)
-  if e:compare({r = 10001}, "~=", 0, "JUMP_IF_EQ", false, 0, 72) then
-    e:only(2).SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 1}, 1, 1176261632,
-                                              {r = 1065353216}, 1176260608, 1078530011, 533)
-  end
-  e:RAND(10001, 4)
-  if e:compare({r = 10001}, "~=", 0, "JUMP_IF_EQ", false, 0, 116) then
-    e:only(4).SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 2}, 1, 1176261632,
-                                              {r = 1065353216}, 1176260608, 1019809755, 533)
-    e:only(8).SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 3}, 1, 1176261632, 1056964608,
-                                              1176260608, 1019809755, 533)
-  end
-
-  e:SET_PRIMARY_VM_INTERRUPT(1)
-  e:at(40)
-  e:UNIMP()
-  e:END()
+      ::J704::
+      e:RAND(10001, 2)
+      e:JUMP_IF_NEQ({r = 10001}, 0, 0, 72)
+      if e:took_jump() then
+        e:setClock(0)
+        goto J796
+      end
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 1}, 1, 1176261632, {r = 1065353216}, 1176260608, {r = 1044975579}, 533)
+      ::J796::
+      e:RAND(10001, 3)
+      e:JUMP_IF_EQ({r = 10001}, 0, 0, 72)
+      if e:took_jump() then
+        e:setClock(0)
+        goto J888
+      end
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 1}, 1, 1176261632, {r = 1065353216}, 1176260608, {r = 1078530011}, 533)
+      ::J888::
+      e:RAND(10001, 4)
+      e:JUMP_IF_EQ({r = 10001}, 0, 0, 116)
+      if e:took_jump() then
+        e:setClock(0)
+        goto J1024
+      end
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 2}, 1, 1176261632, {r = 1065353216}, 1176260608, {r = 1019809755}, 533)
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 3}, 1, 1176261632, {r = 1056964608}, 1176260608, {r = 1019809755}, 533)
+      ::J1024::
+      e:SET_PRIMARY_VM_INTERRUPT(1)
+      e:at(40)
+      e:UNIMP()
+      e:END()
   end,
   [37] = function(e)
       e:at(0)
@@ -1288,29 +1222,28 @@ return {
       e:SET_INT(10015, 0)
       e:SET_FLOAT(1176298496, 0.5235987901687622)
       e:SUB_CALL(32)
-      -- loop +480..+776: jumps back with clock 60
-      while true do
-        e:tick()
-        e:setClock(60)
-        e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
-        e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 0.800000011920929)
-        e:at(120)
-        e:SET_FLOAT(1176298496, -1.5707963705062866)
-        e:SUB_CALL(33)
-        e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
-        e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 0.800000011920929)
-        e:at(180)
-        e:SET_FLOAT(1176298496, 1.5707963705062866)
-        e:SUB_CALL(33)
-        e:MOVE_POS_TIME(60, 4, 1128267776, 1115684864, 0)
-        e:at(260)
-        e:SET_FLOAT(1176298496, -0.5235987901687622)
-        e:SUB_CALL(32)
-        e:SET_FLOAT(1176298496, 0.5235987901687622)
-        e:SUB_CALL(34)
-        e:INC(10015)
-        e:jumped("JUMP", 360, 60, -296)
-      end
+      ::J480::
+      e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
+      e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 0.800000011920929)
+      e:at(120)
+      e:SET_FLOAT(1176298496, -1.5707963705062866)
+      e:SUB_CALL(33)
+      e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
+      e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 0.800000011920929)
+      e:at(180)
+      e:SET_FLOAT(1176298496, 1.5707963705062866)
+      e:SUB_CALL(33)
+      e:MOVE_POS_TIME(60, 4, 1128267776, 1115684864, 0)
+      e:at(260)
+      e:SET_FLOAT(1176298496, -0.5235987901687622)
+      e:SUB_CALL(32)
+      e:SET_FLOAT(1176298496, 0.5235987901687622)
+      e:SUB_CALL(34)
+      e:INC(10015)
+      e:at(360)
+      e:JUMP(60, -296)
+      e:setClock(60)
+      goto J480
       e:END()
   end,
   [39] = function(e)
@@ -1324,50 +1257,49 @@ return {
       e:SET_NUM_BOSS_LIFE_MARKERS(0)
       e:SET_BOSS_HEALTH(0, 0, 2000, 16752800)
       e:SET_LIFE_CALLBACK_THRESHOLD(2000)
-      e:only(3).SET_LIFE_CALLBACK_SUB(48)
-      e:only(4).SET_LIFE_CALLBACK_SUB(52)
-      e:only(8).SET_LIFE_CALLBACK_SUB(55)
+      e:SET_LIFE_CALLBACK_SUB(48)
+      e:SET_LIFE_CALLBACK_SUB(52)
+      e:SET_LIFE_CALLBACK_SUB(55)
       e:SET_TIMER_CALLBACK_THRESHOLD(2400)
-      e:only(3).SET_TIMER_CALLBACK_SUB(48)
-      e:only(4).SET_TIMER_CALLBACK_SUB(52)
-      e:only(8).SET_TIMER_CALLBACK_SUB(55)
+      e:SET_TIMER_CALLBACK_SUB(48)
+      e:SET_TIMER_CALLBACK_SUB(52)
+      e:SET_TIMER_CALLBACK_SUB(55)
       e:SET_DEATH_TYPE(3)
       e:SET_DEATH_CALLBACK_SUB(51)
       e:SET_ANM(132)
       e:SET_MOVE_ANM(8847492, 8716424, 134)
       e:SET_INT(10015, 0)
       e:SET_FLOAT(1176263680, 1.0)
-      -- loop +376..+848: jumps back with clock 0
-      while true do
-        e:tick()
-        e:setClock(0)
-        e:RAND_FLOAT_ADD(1176260608, 1086918619, -1068953637)
-        e:SET_FLOAT(1176298496, {r = 1176260608})
-        e:SET_FLOAT(1176299520, 0.03141592815518379)
-        e:SET_FLOAT(1176300544, {r = 1176263680})
-        e:SUB_CALL(40)
-        e:ADD_FLOAT(1176263680, {r = 1176263680}, 0.15000000596046448)
-        e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
-        e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 0.699999988079071)
-        e:RAND_FLOAT_ADD(1176260608, 1086918619, -1068953637)
-        e:at(60)
-        e:SET_FLOAT(1176298496, {r = 1176260608})
-        e:SET_FLOAT(1176299520, -0.03141592815518379)
-        e:SET_FLOAT(1176300544, {r = 1176263680})
-        e:SUB_CALL(40)
-        e:ADD_FLOAT(1176263680, {r = 1176263680}, 0.15000000596046448)
-        e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
-        e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 0.699999988079071)
-        e:at(120)
-        e:SET_FLOAT(1176298496, 1.5707963705062866)
-        e:SUB_CALL(33)
-        e:MOVE_POS_TIME(60, 4, 1128267776, 1115684864, 0)
-        e:at(200)
-        e:SET_FLOAT(1176298496, 0.5235987901687622)
-        e:SUB_CALL(32)
-        e:INC(10015)
-        e:jumped("JUMP", 300, 0, -472)
-      end
+      ::J376::
+      e:RAND_FLOAT_ADD(1176260608, 1086918619, -1068953637)
+      e:SET_FLOAT(1176298496, {r = 1176260608})
+      e:SET_FLOAT(1176299520, 0.03141592815518379)
+      e:SET_FLOAT(1176300544, {r = 1176263680})
+      e:SUB_CALL(40)
+      e:ADD_FLOAT(1176263680, {r = 1176263680}, 0.15000000596046448)
+      e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
+      e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 0.699999988079071)
+      e:RAND_FLOAT_ADD(1176260608, 1086918619, -1068953637)
+      e:at(60)
+      e:SET_FLOAT(1176298496, {r = 1176260608})
+      e:SET_FLOAT(1176299520, -0.03141592815518379)
+      e:SET_FLOAT(1176300544, {r = 1176263680})
+      e:SUB_CALL(40)
+      e:ADD_FLOAT(1176263680, {r = 1176263680}, 0.15000000596046448)
+      e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
+      e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 0.699999988079071)
+      e:at(120)
+      e:SET_FLOAT(1176298496, 1.5707963705062866)
+      e:SUB_CALL(33)
+      e:MOVE_POS_TIME(60, 4, 1128267776, 1115684864, 0)
+      e:at(200)
+      e:SET_FLOAT(1176298496, 0.5235987901687622)
+      e:SUB_CALL(32)
+      e:INC(10015)
+      e:at(300)
+      e:JUMP(0, -472)
+      e:setClock(0)
+      goto J376
       e:END()
   end,
   [40] = function(e)
@@ -1388,7 +1320,7 @@ return {
       e:MOVE_DIR_TIME(90, 4, {r = 1176260608}, 0.6000000238418579)
       e:at(240)
       e:SUB_RET()
-      return
+      e:END()
   end,
   [41] = function(e)
       e:at(0)
@@ -1409,21 +1341,25 @@ return {
       e:SET_INT(10012, 60)
       e:DIV_FLOAT(1176260608, {r = 1176291328}, 1106247680)
       e:INIT_BULLET_CMD(0, 16, 0, 120, -1, 1012560910, -998653952)
-      -- loop +348..+600: jumps back with clock 120
-      repeat
-        -- the count is taken after the body runs, as the jump does
+      ::J348::
+      e:ADD_FLOAT(1176311808, {r = 1176311808}, {r = 1176260608})
+      e:MOD(10000, {r = 10012}, 2)
+      e:JUMP_IF_NEQ({r = 10000}, 0, 120, 72)
+      if e:took_jump() then
         e:setClock(120)
-        e:ADD_FLOAT(1176311808, {r = 1176311808}, {r = 1176260608})
-        e:MOD(10000, {r = 10012}, 2)
-        e:JUMP_IF_NEQ(10000, 0, 120, 72)
-        e:only(1).SPAWN_BULLET_PATTERN_RANDOM(393217, 1, 1, 1061997773, 1045220557, 1078530011, -1068953637, 530)
-        e:only(2).SPAWN_BULLET_PATTERN_RANDOM(393217, 1, 1, 1063675494, 1045220557, 1078530011, -1068953637, 530)
-        e:only(4).SPAWN_BULLET_PATTERN_RANDOM(393217, 2, 1, 1065353216, 1045220557, 1078530011, -1068953637, 530)
-        e:only(8).SPAWN_BULLET_PATTERN_RANDOM(393217, 3, 1, 1065353216, 1045220557, 1078530011, -1068953637, 530)
-        e:jumped("DEC_JUMP", 123, 120, -252, {r = 10012})
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
-      until e:intRegister(10012) <= 0
+        goto J468
+      end
+      e:SPAWN_BULLET_PATTERN_RANDOM(393217, 1, 1, 1061997773, 1045220557, 1078530011, -1068953637, 530)
+      ::J468::
+      e:SPAWN_BULLET_PATTERN_RANDOM(393217, 1, 1, 1063675494, 1045220557, 1078530011, -1068953637, 530)
+      e:SPAWN_BULLET_PATTERN_RANDOM(393217, 2, 1, 1065353216, 1045220557, 1078530011, -1068953637, 530)
+      e:SPAWN_BULLET_PATTERN_RANDOM(393217, 3, 1, 1065353216, 1045220557, 1078530011, -1068953637, 530)
       e:at(123)
+      e:DEC_JUMP(120, -252, {r = 10012})
+      if e:took_jump() then
+        e:setClock(120)
+        goto J348
+      end
       e:SET_PRIMARY_VM_INTERRUPT(1)
       e:at(163)
       e:UNIMP()
@@ -1433,164 +1369,167 @@ return {
       e:at(0)
       e:SET_FLOAT(1176290304, 192.0)
       e:SET_FLOAT(1176291328, 112.0)
-      -- condition +40: jumps to +368 when {r = 10016} ~= 0, so this block runs otherwise
-      e:at(0)
-      if e:compare({r = 10016}, "==", 0, "JUMP_IF_NEQ", false, 120, 328) then
-        e:at(0)
-        e:SET_SHOOT_INTERVAL(0)
-        e:REMOVE_ALL_ENEMIES()
-        e:SET_BULLET_SOUND(-1, -1)
-        e:SET_CAN_BE_DAMAGED(0)
-        e:SET_SHOOT_OFFSET(0, 0, 0)
-        e:SET_TIMER_CALLBACK_THRESHOLD(3000)
-        e:BIND_TIMER_CALLBACK_TO_DEATH()
-        e:SET_TIMER(0)
-        e:SET_INT(10015, 0)
-        e:MOVE_POS_TIME(120, 4, {r = 1176290304}, {r = 1176291328}, 0)
-        e:BEGIN_SPELLCARD(131072, 775883808, 539615019, -517392087, 958996521, -131472087, 556396843, -2020949463, -740701201, -1428411513, -1431655766, -1431655766, -1431655766)
-        e:at(120)
-        e:SET_CAN_BE_DAMAGED(1)
-        e:SET_INVINCIBILITY_TIMER(300)
-        e:jumped("JUMP", 120, 480, 984)
-      else
-          -- condition +368: jumps to +696 when {r = 10016} ~= 1, so this block runs otherwise
-          e:at(120)
-          if e:compare({r = 10016}, "==", 1, "JUMP_IF_NEQ", false, 240, 328) then
-            e:at(120)
-            e:SET_SHOOT_INTERVAL(0)
-            e:REMOVE_ALL_ENEMIES()
-            e:SET_BULLET_SOUND(-1, -1)
-            e:SET_CAN_BE_DAMAGED(0)
-            e:SET_SHOOT_OFFSET(0, 0, 0)
-            e:SET_TIMER_CALLBACK_THRESHOLD(3000)
-            e:BIND_TIMER_CALLBACK_TO_DEATH()
-            e:SET_TIMER(0)
-            e:SET_INT(10015, 0)
-            e:MOVE_POS_TIME(120, 4, {r = 1176290304}, {r = 1176291328}, 0)
-            e:BEGIN_SPELLCARD(196608, 775883808, 539615019, -517392087, 958996521, -131472087, 556396843, -601112023, -1431655766, -1431655766, -1431655766, -1431655766, -1431655766)
-            e:at(240)
-            e:SET_CAN_BE_DAMAGED(1)
-            e:SET_INVINCIBILITY_TIMER(300)
-            e:jumped("JUMP", 240, 480, 656)
-          else
-              -- condition +696: jumps to +1024 when {r = 10016} ~= 2, so this block runs otherwise
-              e:at(240)
-              if e:compare({r = 10016}, "==", 2, "JUMP_IF_NEQ", false, 360, 328) then
-                e:at(240)
-                e:SET_SHOOT_INTERVAL(0)
-                e:REMOVE_ALL_ENEMIES()
-                e:SET_BULLET_SOUND(-1, -1)
-                e:SET_CAN_BE_DAMAGED(0)
-                e:SET_SHOOT_OFFSET(0, 0, 0)
-                e:SET_TIMER_CALLBACK_THRESHOLD(3000)
-                e:BIND_TIMER_CALLBACK_TO_DEATH()
-                e:SET_TIMER(0)
-                e:SET_INT(10015, 0)
-                e:MOVE_POS_TIME(120, 4, {r = 1176290304}, {r = 1176291328}, 0)
-                e:BEGIN_SPELLCARD(262144, 775883808, 539615019, -517392087, 958996521, -131472087, 556396843, -2020949463, -824652830, -1428411513, -1431655766, -1431655766, -1431655766)
-                e:at(360)
-                e:SET_CAN_BE_DAMAGED(1)
-                e:SET_INVINCIBILITY_TIMER(300)
-                e:jumped("JUMP", 360, 480, 328)
-              else
-                  -- condition +1024: jumps to +1332 when {r = 10016} ~= 3, so this block runs otherwise
-                  e:at(360)
-                  if e:compare({r = 10016}, "==", 3, "JUMP_IF_NEQ", false, 480, 308) then
-                    e:at(360)
-                    e:SET_SHOOT_INTERVAL(0)
-                    e:REMOVE_ALL_ENEMIES()
-                    e:SET_BULLET_SOUND(-1, -1)
-                    e:SET_CAN_BE_DAMAGED(0)
-                    e:SET_SHOOT_OFFSET(0, 0, 0)
-                    e:SET_TIMER_CALLBACK_THRESHOLD(3000)
-                    e:BIND_TIMER_CALLBACK_TO_DEATH()
-                    e:SET_TIMER(0)
-                    e:SET_INT(10015, 0)
-                    e:MOVE_POS_TIME(120, 4, {r = 1176290304}, {r = 1176291328}, 0)
-                    e:BEGIN_SPELLCARD(327680, 775883808, 539615019, -517392087, 958996521, -131472087, 556396843, -2020949463, -876290074, -2016820258, -1431643093, -1431655766, -1431655766)
-                    e:at(480)
-                    e:SET_CAN_BE_DAMAGED(1)
-                    e:SET_INVINCIBILITY_TIMER(300)
-                  end
-                  e:at(480)
-              end
-          end
+      e:JUMP_IF_NEQ({r = 10016}, 0, 120, 328)
+      if e:took_jump() then
+        e:setClock(120)
+        goto J368
       end
-      -- loop +1332..+2528: jumps back with clock 480
-      while true do
-        e:tick()
+      e:SET_SHOOT_INTERVAL(0)
+      e:REMOVE_ALL_ENEMIES()
+      e:SET_BULLET_SOUND(-1, -1)
+      e:SET_CAN_BE_DAMAGED(0)
+      e:SET_SHOOT_OFFSET(0, 0, 0)
+      e:SET_TIMER_CALLBACK_THRESHOLD(3000)
+      e:BIND_TIMER_CALLBACK_TO_DEATH()
+      e:SET_TIMER(0)
+      e:SET_INT(10015, 0)
+      e:MOVE_POS_TIME(120, 4, {r = 1176290304}, {r = 1176291328}, 0)
+      e:BEGIN_SPELLCARD(131072, 775883808, 539615019, -517392087, 958996521, -131472087, 556396843, -2020949463, -740701201, -1428411513, -1431655766, -1431655766, -1431655766)
+      e:at(120)
+      e:SET_CAN_BE_DAMAGED(1)
+      e:SET_INVINCIBILITY_TIMER(300)
+      e:JUMP(480, 984)
+      e:setClock(480)
+      goto J1332
+      ::J368::
+      e:JUMP_IF_NEQ({r = 10016}, 1, 240, 328)
+      if e:took_jump() then
+        e:setClock(240)
+        goto J696
+      end
+      e:SET_SHOOT_INTERVAL(0)
+      e:REMOVE_ALL_ENEMIES()
+      e:SET_BULLET_SOUND(-1, -1)
+      e:SET_CAN_BE_DAMAGED(0)
+      e:SET_SHOOT_OFFSET(0, 0, 0)
+      e:SET_TIMER_CALLBACK_THRESHOLD(3000)
+      e:BIND_TIMER_CALLBACK_TO_DEATH()
+      e:SET_TIMER(0)
+      e:SET_INT(10015, 0)
+      e:MOVE_POS_TIME(120, 4, {r = 1176290304}, {r = 1176291328}, 0)
+      e:BEGIN_SPELLCARD(196608, 775883808, 539615019, -517392087, 958996521, -131472087, 556396843, -601112023, -1431655766, -1431655766, -1431655766, -1431655766, -1431655766)
+      e:at(240)
+      e:SET_CAN_BE_DAMAGED(1)
+      e:SET_INVINCIBILITY_TIMER(300)
+      e:JUMP(480, 656)
+      e:setClock(480)
+      goto J1332
+      ::J696::
+      e:JUMP_IF_NEQ({r = 10016}, 2, 360, 328)
+      if e:took_jump() then
+        e:setClock(360)
+        goto J1024
+      end
+      e:SET_SHOOT_INTERVAL(0)
+      e:REMOVE_ALL_ENEMIES()
+      e:SET_BULLET_SOUND(-1, -1)
+      e:SET_CAN_BE_DAMAGED(0)
+      e:SET_SHOOT_OFFSET(0, 0, 0)
+      e:SET_TIMER_CALLBACK_THRESHOLD(3000)
+      e:BIND_TIMER_CALLBACK_TO_DEATH()
+      e:SET_TIMER(0)
+      e:SET_INT(10015, 0)
+      e:MOVE_POS_TIME(120, 4, {r = 1176290304}, {r = 1176291328}, 0)
+      e:BEGIN_SPELLCARD(262144, 775883808, 539615019, -517392087, 958996521, -131472087, 556396843, -2020949463, -824652830, -1428411513, -1431655766, -1431655766, -1431655766)
+      e:at(360)
+      e:SET_CAN_BE_DAMAGED(1)
+      e:SET_INVINCIBILITY_TIMER(300)
+      e:JUMP(480, 328)
+      e:setClock(480)
+      goto J1332
+      ::J1024::
+      e:JUMP_IF_NEQ({r = 10016}, 3, 480, 308)
+      if e:took_jump() then
         e:setClock(480)
-        e:SET_INT(10037, 30)
-        e:SET_INT(10038, 4)
-        e:SUB_CALL(2)
-        e:at(510)
-        e:RAND_FLOAT_ADD(1176290304, 1053364187, 1066847204)
-        e:SET_FLOAT(1176291328, 0.03490658476948738)
-        e:SPAWN_ENEMY_REL(43, 0, 0, 0, 1, -2, 10)
-        e:SET_ANM(137)
-        e:at(540)
-        e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
-        e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 0.699999988079071)
-        e:only(1).SUB_CALL(44)
-        e:only(2).SUB_CALL(45)
-        e:only(4).SUB_CALL(46)
-        e:only(8).SUB_CALL(47)
-        e:at(600)
-        e:only(1).SUB_CALL(44)
-        e:only(2).SUB_CALL(45)
-        e:only(4).SUB_CALL(46)
-        e:only(8).SUB_CALL(47)
-        e:RAND_FLOAT(1176290304, 1053364187)
-        e:SUB_FLOAT(1176290304, 1.9634953737258911, {r = 1176290304})
-        e:SET_FLOAT(1176291328, -0.03490658476948738)
-        e:SPAWN_ENEMY_REL(43, 0, 0, 0, 1, -2, 10)
-        e:at(660)
-        e:only(1).SUB_CALL(44)
-        e:only(2).SUB_CALL(45)
-        e:only(4).SUB_CALL(46)
-        e:only(8).SUB_CALL(47)
-        e:at(680)
-        e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
-        e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 0.699999988079071)
-        e:at(740)
-        e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
-        e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 0.699999988079071)
-        e:SET_INT(10037, 30)
-        e:SET_INT(10038, 4)
-        e:SUB_CALL(2)
-        e:at(770)
-        e:RAND_FLOAT(1176290304, 1053364187)
-        e:SUB_FLOAT(1176290304, 1.9634953737258911, {r = 1176290304})
-        e:SET_FLOAT(1176291328, -0.03490658476948738)
-        e:SPAWN_ENEMY_REL(43, 0, 0, 0, 1, -2, 10)
-        e:SET_ANM(137)
-        e:at(800)
-        e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
-        e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 0.699999988079071)
-        e:RAND_FLOAT_ADD(1176290304, 1053364187, 1066847204)
-        e:SET_FLOAT(1176291328, 0.03490658476948738)
-        e:SPAWN_ENEMY_REL(43, 0, 0, 0, 1, -2, 10)
-        e:SET_ANM(137)
-        e:only(1).SUB_CALL(44)
-        e:only(2).SUB_CALL(45)
-        e:only(4).SUB_CALL(46)
-        e:only(8).SUB_CALL(47)
-        e:at(860)
-        e:only(1).SUB_CALL(44)
-        e:only(2).SUB_CALL(45)
-        e:only(4).SUB_CALL(46)
-        e:only(8).SUB_CALL(47)
-        e:at(920)
-        e:only(1).SUB_CALL(44)
-        e:only(2).SUB_CALL(45)
-        e:only(4).SUB_CALL(46)
-        e:only(8).SUB_CALL(47)
-        e:at(980)
-        e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
-        e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 0.699999988079071)
-        e:INC(10015)
-        e:jumped("JUMP", 980, 480, -1196)
+        goto J1332
       end
+      e:SET_SHOOT_INTERVAL(0)
+      e:REMOVE_ALL_ENEMIES()
+      e:SET_BULLET_SOUND(-1, -1)
+      e:SET_CAN_BE_DAMAGED(0)
+      e:SET_SHOOT_OFFSET(0, 0, 0)
+      e:SET_TIMER_CALLBACK_THRESHOLD(3000)
+      e:BIND_TIMER_CALLBACK_TO_DEATH()
+      e:SET_TIMER(0)
+      e:SET_INT(10015, 0)
+      e:MOVE_POS_TIME(120, 4, {r = 1176290304}, {r = 1176291328}, 0)
+      e:BEGIN_SPELLCARD(327680, 775883808, 539615019, -517392087, 958996521, -131472087, 556396843, -2020949463, -876290074, -2016820258, -1431643093, -1431655766, -1431655766)
+      e:at(480)
+      e:SET_CAN_BE_DAMAGED(1)
+      e:SET_INVINCIBILITY_TIMER(300)
+      ::J1332::
+      e:SET_INT(10037, 30)
+      e:SET_INT(10038, 4)
+      e:SUB_CALL(2)
+      e:at(510)
+      e:RAND_FLOAT_ADD(1176290304, 1053364187, 1066847204)
+      e:SET_FLOAT(1176291328, 0.03490658476948738)
+      e:SPAWN_ENEMY_REL(43, 0, 0, 0, 1, -2, 10)
+      e:SET_ANM(137)
+      e:at(540)
+      e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
+      e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 0.699999988079071)
+      e:SUB_CALL(44)
+      e:SUB_CALL(45)
+      e:SUB_CALL(46)
+      e:SUB_CALL(47)
+      e:at(600)
+      e:SUB_CALL(44)
+      e:SUB_CALL(45)
+      e:SUB_CALL(46)
+      e:SUB_CALL(47)
+      e:RAND_FLOAT(1176290304, 1053364187)
+      e:SUB_FLOAT(1176290304, 1.9634953737258911, {r = 1176290304})
+      e:SET_FLOAT(1176291328, -0.03490658476948738)
+      e:SPAWN_ENEMY_REL(43, 0, 0, 0, 1, -2, 10)
+      e:at(660)
+      e:SUB_CALL(44)
+      e:SUB_CALL(45)
+      e:SUB_CALL(46)
+      e:SUB_CALL(47)
+      e:at(680)
+      e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
+      e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 0.699999988079071)
+      e:at(740)
+      e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
+      e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 0.699999988079071)
+      e:SET_INT(10037, 30)
+      e:SET_INT(10038, 4)
+      e:SUB_CALL(2)
+      e:at(770)
+      e:RAND_FLOAT(1176290304, 1053364187)
+      e:SUB_FLOAT(1176290304, 1.9634953737258911, {r = 1176290304})
+      e:SET_FLOAT(1176291328, -0.03490658476948738)
+      e:SPAWN_ENEMY_REL(43, 0, 0, 0, 1, -2, 10)
+      e:SET_ANM(137)
+      e:at(800)
+      e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
+      e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 0.699999988079071)
+      e:RAND_FLOAT_ADD(1176290304, 1053364187, 1066847204)
+      e:SET_FLOAT(1176291328, 0.03490658476948738)
+      e:SPAWN_ENEMY_REL(43, 0, 0, 0, 1, -2, 10)
+      e:SET_ANM(137)
+      e:SUB_CALL(44)
+      e:SUB_CALL(45)
+      e:SUB_CALL(46)
+      e:SUB_CALL(47)
+      e:at(860)
+      e:SUB_CALL(44)
+      e:SUB_CALL(45)
+      e:SUB_CALL(46)
+      e:SUB_CALL(47)
+      e:at(920)
+      e:SUB_CALL(44)
+      e:SUB_CALL(45)
+      e:SUB_CALL(46)
+      e:SUB_CALL(47)
+      e:at(980)
+      e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
+      e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 0.699999988079071)
+      e:INC(10015)
+      e:JUMP(480, -1196)
+      e:setClock(480)
+      goto J1332
       e:END()
   end,
   [43] = function(e)
@@ -1609,23 +1548,22 @@ return {
       e:SET_INT(10029, 80)
       e:SET_INT(10012, 80)
       e:SET_FLOAT(1176292352, 1.5707963705062866)
-      -- loop +272..+496: jumps back with clock 0
-      repeat
-        -- the count is taken after the body runs, as the jump does
-        e:setClock(0)
-        e:RAND_FLOAT_ADD(1176290304, 1086918619, -1068953637)
-        e:RAND_FLOAT_ADD(1176291328, 1028443341, -1127428915)
-        e:RAND_FLOAT_ADD(1176262656, 1115684864, -1040187392)
-        e:COS(1176260608, {r = 1176290304})
-        e:MUL_FLOAT(1176260608, {r = 1176260608}, {r = 1176262656})
-        e:SIN(1176261632, {r = 1176290304})
-        e:MUL_FLOAT(1176261632, {r = 1176261632}, {r = 1176262656})
-        e:SPAWN_ENEMY_REL(36, {r = 1176260608}, {r = 1176261632}, 0, 1, -2, 10)
-        e:ADD_FLOAT(1176292352, {r = 1176292352}, 0.20943951606750488)
-        e:jumped("DEC_JUMP", 4, 0, -224, {r = 10012})
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
-      until e:intRegister(10012) <= 0
+      ::J272::
+      e:RAND_FLOAT_ADD(1176290304, 1086918619, -1068953637)
+      e:RAND_FLOAT_ADD(1176291328, 1028443341, -1127428915)
+      e:RAND_FLOAT_ADD(1176262656, 1115684864, -1040187392)
+      e:COS(1176260608, {r = 1176290304})
+      e:MUL_FLOAT(1176260608, {r = 1176260608}, {r = 1176262656})
+      e:SIN(1176261632, {r = 1176290304})
+      e:MUL_FLOAT(1176261632, {r = 1176261632}, {r = 1176262656})
+      e:SPAWN_ENEMY_REL(36, {r = 1176260608}, {r = 1176261632}, 0, 1, -2, 10)
+      e:ADD_FLOAT(1176292352, {r = 1176292352}, 0.20943951606750488)
       e:at(4)
+      e:DEC_JUMP(0, -224, {r = 10012})
+      if e:took_jump() then
+        e:setClock(0)
+        goto J272
+      end
       e:SET_DESPAWN_ON_OOB(0)
       e:at(4004)
       e:UNIMP()
@@ -1642,23 +1580,22 @@ return {
       e:SET_FLOAT(1176260608, 3.0)
       e:SET_FLOAT(1176261632, 1.0)
       e:SET_FLOAT(1176262656, 0.0)
-      -- loop +224..+488: jumps back with clock 0
-      repeat
-        -- the count is taken after the body runs, as the jump does
+      ::J224::
+      e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176262656}, {r = 1176261632})
+      e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
+      e:SUB_FLOAT(1176263680, 0.0, {r = 1176262656})
+      e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176263680}, {r = 1176261632})
+      e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
+      e:SUB_FLOAT(1176260608, {r = 1176260608}, 0.5)
+      e:ADD_FLOAT(1176261632, {r = 1176261632}, 0.4000000059604645)
+      e:ADD_FLOAT(1176262656, {r = 1176262656}, 0.2617993950843811)
+      e:DEC_JUMP(0, -264, {r = 10012})
+      if e:took_jump() then
         e:setClock(0)
-        e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176262656}, {r = 1176261632})
-        e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
-        e:SUB_FLOAT(1176263680, 0.0, {r = 1176262656})
-        e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176263680}, {r = 1176261632})
-        e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
-        e:SUB_FLOAT(1176260608, {r = 1176260608}, 0.5)
-        e:ADD_FLOAT(1176261632, {r = 1176261632}, 0.4000000059604645)
-        e:ADD_FLOAT(1176262656, {r = 1176262656}, 0.2617993950843811)
-        e:jumped("DEC_JUMP", 0, 0, -264, {r = 10012})
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
-      until e:intRegister(10012) <= 0
+        goto J224
+      end
       e:SUB_RET()
-      return
+      e:END()
   end,
   [45] = function(e)
       e:at(0)
@@ -1671,23 +1608,22 @@ return {
       e:SET_FLOAT(1176260608, 3.0)
       e:SET_FLOAT(1176261632, 1.100000023841858)
       e:SET_FLOAT(1176262656, 0.0)
-      -- loop +224..+488: jumps back with clock 0
-      repeat
-        -- the count is taken after the body runs, as the jump does
+      ::J224::
+      e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176262656}, {r = 1176261632})
+      e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
+      e:SUB_FLOAT(1176263680, 0.0, {r = 1176262656})
+      e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176263680}, {r = 1176261632})
+      e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
+      e:SUB_FLOAT(1176260608, {r = 1176260608}, 0.5)
+      e:ADD_FLOAT(1176261632, {r = 1176261632}, 0.5)
+      e:ADD_FLOAT(1176262656, {r = 1176262656}, 0.13089969754219055)
+      e:DEC_JUMP(0, -264, {r = 10012})
+      if e:took_jump() then
         e:setClock(0)
-        e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176262656}, {r = 1176261632})
-        e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
-        e:SUB_FLOAT(1176263680, 0.0, {r = 1176262656})
-        e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176263680}, {r = 1176261632})
-        e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
-        e:SUB_FLOAT(1176260608, {r = 1176260608}, 0.5)
-        e:ADD_FLOAT(1176261632, {r = 1176261632}, 0.5)
-        e:ADD_FLOAT(1176262656, {r = 1176262656}, 0.13089969754219055)
-        e:jumped("DEC_JUMP", 0, 0, -264, {r = 10012})
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
-      until e:intRegister(10012) <= 0
+        goto J224
+      end
       e:SUB_RET()
-      return
+      e:END()
   end,
   [46] = function(e)
       e:at(0)
@@ -1700,28 +1636,27 @@ return {
       e:SET_FLOAT(1176260608, 3.0)
       e:SET_FLOAT(1176261632, 1.2000000476837158)
       e:SET_FLOAT(1176262656, 0.0)
-      -- loop +224..+680: jumps back with clock 0
-      repeat
-        -- the count is taken after the body runs, as the jump does
+      ::J224::
+      e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176262656}, {r = 1176261632})
+      e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
+      e:SUB_FLOAT(1176291328, {r = 1176261632}, 0.5)
+      e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176262656}, {r = 1176291328})
+      e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
+      e:SUB_FLOAT(1176263680, 0.0, {r = 1176262656})
+      e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176263680}, {r = 1176261632})
+      e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
+      e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176263680}, {r = 1176291328})
+      e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
+      e:SUB_FLOAT(1176260608, {r = 1176260608}, 0.4000000059604645)
+      e:ADD_FLOAT(1176261632, {r = 1176261632}, 0.6000000238418579)
+      e:ADD_FLOAT(1176262656, {r = 1176262656}, 0.13089969754219055)
+      e:DEC_JUMP(0, -456, {r = 10012})
+      if e:took_jump() then
         e:setClock(0)
-        e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176262656}, {r = 1176261632})
-        e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
-        e:SUB_FLOAT(1176291328, {r = 1176261632}, 0.5)
-        e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176262656}, {r = 1176291328})
-        e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
-        e:SUB_FLOAT(1176263680, 0.0, {r = 1176262656})
-        e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176263680}, {r = 1176261632})
-        e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
-        e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176263680}, {r = 1176291328})
-        e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
-        e:SUB_FLOAT(1176260608, {r = 1176260608}, 0.4000000059604645)
-        e:ADD_FLOAT(1176261632, {r = 1176261632}, 0.6000000238418579)
-        e:ADD_FLOAT(1176262656, {r = 1176262656}, 0.13089969754219055)
-        e:jumped("DEC_JUMP", 0, 0, -456, {r = 10012})
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
-      until e:intRegister(10012) <= 0
+        goto J224
+      end
       e:SUB_RET()
-      return
+      e:END()
   end,
   [47] = function(e)
       e:at(0)
@@ -1734,161 +1669,158 @@ return {
       e:SET_FLOAT(1176260608, 3.0)
       e:SET_FLOAT(1176261632, 1.100000023841858)
       e:SET_FLOAT(1176262656, 0.0)
-      -- loop +224..+920: jumps back with clock 0
-      repeat
-        -- the count is taken after the body runs, as the jump does
+      ::J224::
+      e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176262656}, {r = 1176261632})
+      e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
+      e:SUB_FLOAT(1176291328, {r = 1176261632}, 0.4000000059604645)
+      e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176262656}, {r = 1176291328})
+      e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
+      e:SUB_FLOAT(1176291328, {r = 1176261632}, 0.800000011920929)
+      e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176262656}, {r = 1176291328})
+      e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
+      e:SUB_FLOAT(1176263680, 0.0, {r = 1176262656})
+      e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176263680}, {r = 1176261632})
+      e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
+      e:SUB_FLOAT(1176291328, {r = 1176261632}, 0.4000000059604645)
+      e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176263680}, {r = 1176291328})
+      e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
+      e:SUB_FLOAT(1176291328, {r = 1176261632}, 0.800000011920929)
+      e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176263680}, {r = 1176291328})
+      e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
+      e:SUB_FLOAT(1176260608, {r = 1176260608}, 0.4000000059604645)
+      e:ADD_FLOAT(1176261632, {r = 1176261632}, 0.6000000238418579)
+      e:ADD_FLOAT(1176262656, {r = 1176262656}, 0.13089969754219055)
+      e:DEC_JUMP(0, -696, {r = 10012})
+      if e:took_jump() then
         e:setClock(0)
-        e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176262656}, {r = 1176261632})
-        e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
-        e:SUB_FLOAT(1176291328, {r = 1176261632}, 0.4000000059604645)
-        e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176262656}, {r = 1176291328})
-        e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
-        e:SUB_FLOAT(1176291328, {r = 1176261632}, 0.800000011920929)
-        e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176262656}, {r = 1176291328})
-        e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
-        e:SUB_FLOAT(1176263680, 0.0, {r = 1176262656})
-        e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176263680}, {r = 1176261632})
-        e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
-        e:SUB_FLOAT(1176291328, {r = 1176261632}, 0.4000000059604645)
-        e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176263680}, {r = 1176291328})
-        e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
-        e:SUB_FLOAT(1176291328, {r = 1176261632}, 0.800000011920929)
-        e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176263680}, {r = 1176291328})
-        e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
-        e:SUB_FLOAT(1176260608, {r = 1176260608}, 0.4000000059604645)
-        e:ADD_FLOAT(1176261632, {r = 1176261632}, 0.6000000238418579)
-        e:ADD_FLOAT(1176262656, {r = 1176262656}, 0.13089969754219055)
-        e:jumped("DEC_JUMP", 0, 0, -696, {r = 10012})
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
-      until e:intRegister(10012) <= 0
+        goto J224
+      end
       e:SUB_RET()
-      return
+      e:END()
   end,
   [48] = function(e)
       e:at(0)
       e:SET_FLOAT(1176290304, 192.0)
       e:SET_FLOAT(1176291328, 112.0)
-      -- condition +40: jumps to +368 when {r = 10016} ~= 0, so this block runs otherwise
-      e:at(0)
-      if e:compare({r = 10016}, "==", 0, "JUMP_IF_NEQ", false, 120, 328) then
-        e:at(0)
-        e:SET_SHOOT_INTERVAL(0)
-        e:REMOVE_ALL_ENEMIES()
-        e:SET_BULLET_SOUND(-1, -1)
-        e:SET_CAN_BE_DAMAGED(0)
-        e:SET_SHOOT_OFFSET(0, 0, 0)
-        e:SET_TIMER_CALLBACK_THRESHOLD(3000)
-        e:BIND_TIMER_CALLBACK_TO_DEATH()
-        e:SET_TIMER(0)
-        e:SET_INT(10015, 0)
-        e:MOVE_POS_TIME(120, 4, {r = 1176290304}, {r = 1176291328}, 0)
-        e:BEGIN_SPELLCARD(393216, 775935033, -567681237, 623452969, -282463957, -14030807, -282516695, -383128535, -873494646, 730321881, -1431655716, -1431655766, -1431655766)
-        e:at(120)
-        e:SET_CAN_BE_DAMAGED(1)
-        e:SET_INVINCIBILITY_TIMER(360)
-        e:jumped("JUMP", 120, 240, 328)
-      else
-          -- condition +368: jumps to +676 when {r = 10016} ~= 1, so this block runs otherwise
-          e:at(120)
-          if e:compare({r = 10016}, "==", 1, "JUMP_IF_NEQ", false, 240, 308) then
-            e:at(120)
-            e:SET_SHOOT_INTERVAL(0)
-            e:REMOVE_ALL_ENEMIES()
-            e:SET_BULLET_SOUND(-1, -1)
-            e:SET_CAN_BE_DAMAGED(0)
-            e:SET_SHOOT_OFFSET(0, 0, 0)
-            e:SET_TIMER_CALLBACK_THRESHOLD(3000)
-            e:BIND_TIMER_CALLBACK_TO_DEATH()
-            e:SET_TIMER(0)
-            e:SET_INT(10015, 0)
-            e:MOVE_POS_TIME(120, 4, {r = 1176290304}, {r = 1176291328}, 0)
-            e:BEGIN_SPELLCARD(458752, 775935033, -567681237, 623452969, -282463957, -14030807, -282516695, -383128535, -1431643093, -1431655766, -1431655766, -1431655766, -1431655766)
-            e:at(240)
-            e:SET_CAN_BE_DAMAGED(1)
-            e:SET_INVINCIBILITY_TIMER(360)
-          end
-          e:at(240)
+      e:JUMP_IF_NEQ({r = 10016}, 0, 120, 328)
+      if e:took_jump() then
+        e:setClock(120)
+        goto J368
       end
-      e:at(240)
-      e:SET_BULLET_SOUND(7, 25)
-      -- loop +696..+1452: jumps back with clock 240
-      while true do
-        e:tick()
+      e:SET_SHOOT_INTERVAL(0)
+      e:REMOVE_ALL_ENEMIES()
+      e:SET_BULLET_SOUND(-1, -1)
+      e:SET_CAN_BE_DAMAGED(0)
+      e:SET_SHOOT_OFFSET(0, 0, 0)
+      e:SET_TIMER_CALLBACK_THRESHOLD(3000)
+      e:BIND_TIMER_CALLBACK_TO_DEATH()
+      e:SET_TIMER(0)
+      e:SET_INT(10015, 0)
+      e:MOVE_POS_TIME(120, 4, {r = 1176290304}, {r = 1176291328}, 0)
+      e:BEGIN_SPELLCARD(393216, 775935033, -567681237, 623452969, -282463957, -14030807, -282516695, -383128535, -873494646, 730321881, -1431655716, -1431655766, -1431655766)
+      e:at(120)
+      e:SET_CAN_BE_DAMAGED(1)
+      e:SET_INVINCIBILITY_TIMER(360)
+      e:JUMP(240, 328)
+      e:setClock(240)
+      goto J676
+      ::J368::
+      e:JUMP_IF_NEQ({r = 10016}, 1, 240, 308)
+      if e:took_jump() then
         e:setClock(240)
-        e:SET_FLOAT(1176298496, 0.0)
-        e:SET_FLOAT(1176299520, 0.05235987901687622)
-        e:SET_FLOAT(1176300544, 5.0)
-        e:SET_INT(10037, 5)
-        e:SUB_CALL(49)
-        e:RAND_FLOAT_ADD(1176260608, 1086918619, -1068953637)
-        e:at(340)
-        e:SET_FLOAT(1176298496, 3.1415927410125732)
-        e:SET_FLOAT(1176299520, -0.05235987901687622)
-        e:SET_FLOAT(1176300544, 5.0)
-        e:SET_INT(10037, 5)
-        e:SUB_CALL(49)
-        e:at(400)
-        e:SPAWN_BULLET_PATTERN_RING_AIMED(393219, 16, 2, 1069547520, 1061997773, 0, 1044975579, 514)
-        e:RAND_FLOAT_ADD(1176260608, 1086918619, -1068953637)
-        e:at(450)
-        e:SET_FLOAT(1176298496, -1.0471975803375244)
-        e:SET_FLOAT(1176299520, 0.05235987901687622)
-        e:SET_FLOAT(1176300544, 5.0)
-        e:SET_INT(10037, 3)
-        e:SUB_CALL(49)
-        e:RAND_FLOAT_ADD(1176260608, 1086918619, -1068953637)
-        e:SET_FLOAT(1176298496, 1.0471975803375244)
-        e:SET_FLOAT(1176299520, -0.05235987901687622)
-        e:SET_FLOAT(1176300544, 5.0)
-        e:SET_INT(10037, 3)
-        e:SUB_CALL(49)
-        e:RAND_FLOAT_ADD(1176260608, 1086918619, -1068953637)
-        e:at(530)
-        e:SET_FLOAT(1176298496, -1.0471975803375244)
-        e:SET_FLOAT(1176299520, 0.05235987901687622)
-        e:SET_FLOAT(1176300544, 4.0)
-        e:SET_INT(10037, 3)
-        e:SUB_CALL(49)
-        e:RAND_FLOAT_ADD(1176260608, 1086918619, -1068953637)
-        e:SET_FLOAT(1176298496, 1.0471975803375244)
-        e:SET_FLOAT(1176299520, -0.05235987901687622)
-        e:SET_FLOAT(1176300544, 5.0)
-        e:SET_INT(10037, 3)
-        e:SUB_CALL(49)
-        e:INC(10015)
-        e:jumped("JUMP", 610, 240, -756)
+        goto J676
       end
+      e:SET_SHOOT_INTERVAL(0)
+      e:REMOVE_ALL_ENEMIES()
+      e:SET_BULLET_SOUND(-1, -1)
+      e:SET_CAN_BE_DAMAGED(0)
+      e:SET_SHOOT_OFFSET(0, 0, 0)
+      e:SET_TIMER_CALLBACK_THRESHOLD(3000)
+      e:BIND_TIMER_CALLBACK_TO_DEATH()
+      e:SET_TIMER(0)
+      e:SET_INT(10015, 0)
+      e:MOVE_POS_TIME(120, 4, {r = 1176290304}, {r = 1176291328}, 0)
+      e:BEGIN_SPELLCARD(458752, 775935033, -567681237, 623452969, -282463957, -14030807, -282516695, -383128535, -1431643093, -1431655766, -1431655766, -1431655766, -1431655766)
+      e:at(240)
+      e:SET_CAN_BE_DAMAGED(1)
+      e:SET_INVINCIBILITY_TIMER(360)
+      ::J676::
+      e:SET_BULLET_SOUND(7, 25)
+      ::J696::
+      e:SET_FLOAT(1176298496, 0.0)
+      e:SET_FLOAT(1176299520, 0.05235987901687622)
+      e:SET_FLOAT(1176300544, 5.0)
+      e:SET_INT(10037, 5)
+      e:SUB_CALL(49)
+      e:RAND_FLOAT_ADD(1176260608, 1086918619, -1068953637)
+      e:at(340)
+      e:SET_FLOAT(1176298496, 3.1415927410125732)
+      e:SET_FLOAT(1176299520, -0.05235987901687622)
+      e:SET_FLOAT(1176300544, 5.0)
+      e:SET_INT(10037, 5)
+      e:SUB_CALL(49)
+      e:at(400)
+      e:SPAWN_BULLET_PATTERN_RING_AIMED(393219, 16, 2, 1069547520, 1061997773, 0, 1044975579, 514)
+      e:RAND_FLOAT_ADD(1176260608, 1086918619, -1068953637)
+      e:at(450)
+      e:SET_FLOAT(1176298496, -1.0471975803375244)
+      e:SET_FLOAT(1176299520, 0.05235987901687622)
+      e:SET_FLOAT(1176300544, 5.0)
+      e:SET_INT(10037, 3)
+      e:SUB_CALL(49)
+      e:RAND_FLOAT_ADD(1176260608, 1086918619, -1068953637)
+      e:SET_FLOAT(1176298496, 1.0471975803375244)
+      e:SET_FLOAT(1176299520, -0.05235987901687622)
+      e:SET_FLOAT(1176300544, 5.0)
+      e:SET_INT(10037, 3)
+      e:SUB_CALL(49)
+      e:RAND_FLOAT_ADD(1176260608, 1086918619, -1068953637)
+      e:at(530)
+      e:SET_FLOAT(1176298496, -1.0471975803375244)
+      e:SET_FLOAT(1176299520, 0.05235987901687622)
+      e:SET_FLOAT(1176300544, 4.0)
+      e:SET_INT(10037, 3)
+      e:SUB_CALL(49)
+      e:RAND_FLOAT_ADD(1176260608, 1086918619, -1068953637)
+      e:SET_FLOAT(1176298496, 1.0471975803375244)
+      e:SET_FLOAT(1176299520, -0.05235987901687622)
+      e:SET_FLOAT(1176300544, 5.0)
+      e:SET_INT(10037, 3)
+      e:SUB_CALL(49)
+      e:INC(10015)
+      e:at(610)
+      e:JUMP(240, -756)
+      e:setClock(240)
+      goto J696
       e:END()
   end,
   [49] = function(e)
       e:at(0)
       e:SET_INT(10012, 30)
       e:PLAY_SOUND(5)
-      -- loop +36..+60: jumps back with clock 0
-      repeat
-        -- the count is taken after the body runs, as the jump does
-        e:setClock(0)
-        e:SPAWN_PARTICLES(17, 4, -8355585)
-        e:jumped("DEC_JUMP", 4, 0, -24, {r = 10012})
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
-      until e:intRegister(10012) <= 0
+      ::J36::
+      e:SPAWN_PARTICLES(17, 4, -8355585)
       e:at(4)
+      e:DEC_JUMP(0, -24, {r = 10012})
+      if e:took_jump() then
+        e:setClock(0)
+        goto J36
+      end
       e:SET_INT(10013, {r = 10029})
       e:PLAY_SOUND(16)
       e:SET_ANM(137)
       e:DIV_FLOAT(1176263680, 1086918619, {r = 1176286208})
-      -- loop +160..+240: jumps back with clock 4
-      repeat
-        -- the count is taken after the body runs, as the jump does
+      ::J160::
+      e:SPAWN_ENEMY_REL(50, 0, 0, 0, 1, -2, 0)
+      e:ADD_FLOAT(1176290304, {r = 1176290304}, {r = 1176263680})
+      e:NORMALIZE_ANGLE(1176290304)
+      e:DEC_JUMP(4, -80, {r = 10013})
+      if e:took_jump() then
         e:setClock(4)
-        e:SPAWN_ENEMY_REL(50, 0, 0, 0, 1, -2, 0)
-        e:ADD_FLOAT(1176290304, {r = 1176290304}, {r = 1176263680})
-        e:NORMALIZE_ANGLE(1176290304)
-        e:jumped("DEC_JUMP", 4, 4, -80, {r = 10013})
-        e:setIntRegister(10013, e:intRegister(10013) - 1)
-      until e:intRegister(10013) <= 0
+        goto J160
+      end
       e:SUB_RET()
-      return
+      e:END()
   end,
   [50] = function(e)
       e:at(0)
@@ -1911,24 +1843,23 @@ return {
       e:DIV_FLOAT(1176260608, {r = 1176292352}, 1123024896)
       e:SET_MOVE_ACCEL(1176260608)
       e:SET_INT(10012, 12)
-      -- loop +344..+696: jumps back with clock 120
-      repeat
-        -- the count is taken after the body runs, as the jump does
-        e:setClock(120)
-        e:DIV_FLOAT(1176303616, {r = 1176303616}, 1068708659)
-        e:ADD_FLOAT(1176260608, {r = 1176302592}, 3.1415927410125732)
-        e:only(1).SPAWN_BULLET_PATTERN_SPREAD_ABS(393218, 3, 1, 1065353216, 1056964608, 1176260608, {r = 1061752795}, 514)
-        e:only(2).SPAWN_BULLET_PATTERN_SPREAD_ABS(393218, 3, 1, 1067030938, 1056964608, 1176260608, {r = 1061752795}, 514)
-        e:INIT_BULLET_CMD(0, 64, 0, 60, 1, -1072247836, -998653952)
-        e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.7853981852531433)
-        e:only(2).SPAWN_BULLET_PATTERN_SPREAD_ABS(393218, 1, 1, 1061997773, 1061997773, 1176260608, {r = 1061752795}, 578)
-        e:INIT_BULLET_CMD(0, 64, 0, 60, 1, 1075235812, -998653952)
-        e:SUB_FLOAT(1176260608, {r = 1176260608}, 1.5707963705062866)
-        e:only(2).SPAWN_BULLET_PATTERN_SPREAD_ABS(393218, 1, 1, 1061997773, 1061997773, 1176260608, {r = 1070141403}, 578)
-        e:jumped("DEC_JUMP", 125, 120, -352, {r = 10012})
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
-      until e:intRegister(10012) <= 0
+      ::J344::
+      e:DIV_FLOAT(1176303616, {r = 1176303616}, 1068708659)
+      e:ADD_FLOAT(1176260608, {r = 1176302592}, 3.1415927410125732)
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(393218, 3, 1, 1065353216, 1056964608, 1176260608, {r = 1061752795}, 514)
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(393218, 3, 1, 1067030938, 1056964608, 1176260608, {r = 1061752795}, 514)
+      e:INIT_BULLET_CMD(0, 64, 0, 60, 1, -1072247836, -998653952)
+      e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.7853981852531433)
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(393218, 1, 1, 1061997773, 1061997773, 1176260608, {r = 1061752795}, 578)
+      e:INIT_BULLET_CMD(0, 64, 0, 60, 1, 1075235812, -998653952)
+      e:SUB_FLOAT(1176260608, {r = 1176260608}, 1.5707963705062866)
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(393218, 1, 1, 1061997773, 1061997773, 1176260608, {r = 1070141403}, 578)
       e:at(125)
+      e:DEC_JUMP(120, -352, {r = 10012})
+      if e:took_jump() then
+        e:setClock(120)
+        goto J344
+      end
       e:SET_MOVE_ACCEL(0)
       e:at(135)
       e:SET_DESPAWN_ON_OOB(0)
@@ -1948,55 +1879,53 @@ return {
       e:SET_FLOAT(1176260608, 0.0)
       e:SET_INT(10012, 6)
       e:SET_GLOBAL_EFFECT_COLOR_MUL(1.0, 1.0, 1.0, 1.0)
-      -- loop +200..+976: jumps back with clock 0
-      repeat
-        -- the count is taken after the body runs, as the jump does
-        e:setClock(0)
-        e:at(1)
-        e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.19634954631328583)
-        e:NORMALIZE_ANGLE(1176260608)
-        e:SPAWN_MOVING_PARTICLES(22, 1, -1, {r = 1176260608}, 0, 0)
-        e:at(2)
-        e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.19634954631328583)
-        e:NORMALIZE_ANGLE(1176260608)
-        e:SPAWN_MOVING_PARTICLES(22, 1, -1, {r = 1176260608}, 0, 0)
-        e:at(3)
-        e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.19634954631328583)
-        e:NORMALIZE_ANGLE(1176260608)
-        e:SPAWN_MOVING_PARTICLES(22, 1, -32640, {r = 1176260608}, 0, 0)
-        e:at(4)
-        e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.19634954631328583)
-        e:NORMALIZE_ANGLE(1176260608)
-        e:SPAWN_MOVING_PARTICLES(22, 1, -32640, {r = 1176260608}, 0, 0)
-        e:at(5)
-        e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.19634954631328583)
-        e:NORMALIZE_ANGLE(1176260608)
-        e:SPAWN_MOVING_PARTICLES(22, 1, -8323200, {r = 1176260608}, 0, 0)
-        e:at(6)
-        e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.19634954631328583)
-        e:NORMALIZE_ANGLE(1176260608)
-        e:SPAWN_MOVING_PARTICLES(22, 1, -8323200, {r = 1176260608}, 0, 0)
-        e:at(7)
-        e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.19634954631328583)
-        e:NORMALIZE_ANGLE(1176260608)
-        e:SPAWN_MOVING_PARTICLES(22, 1, -8355585, {r = 1176260608}, 0, 0)
-        e:at(8)
-        e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.19634954631328583)
-        e:NORMALIZE_ANGLE(1176260608)
-        e:SPAWN_MOVING_PARTICLES(22, 1, -8355585, {r = 1176260608}, 0, 0)
-        e:at(9)
-        e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.19634954631328583)
-        e:NORMALIZE_ANGLE(1176260608)
-        e:SPAWN_MOVING_PARTICLES(22, 1, -128, {r = 1176260608}, 0, 0)
-        e:at(10)
-        e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.19634954631328583)
-        e:NORMALIZE_ANGLE(1176260608)
-        e:SPAWN_MOVING_PARTICLES(22, 1, -128, {r = 1176260608}, 0, 0)
-        e:PLAY_SOUND(7)
-        e:jumped("DEC_JUMP", 10, 0, -776, {r = 10012})
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
-      until e:intRegister(10012) <= 0
+      ::J200::
+      e:at(1)
+      e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.19634954631328583)
+      e:NORMALIZE_ANGLE(1176260608)
+      e:SPAWN_MOVING_PARTICLES(22, 1, -1, {r = 1176260608}, 0, 0)
+      e:at(2)
+      e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.19634954631328583)
+      e:NORMALIZE_ANGLE(1176260608)
+      e:SPAWN_MOVING_PARTICLES(22, 1, -1, {r = 1176260608}, 0, 0)
+      e:at(3)
+      e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.19634954631328583)
+      e:NORMALIZE_ANGLE(1176260608)
+      e:SPAWN_MOVING_PARTICLES(22, 1, -32640, {r = 1176260608}, 0, 0)
+      e:at(4)
+      e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.19634954631328583)
+      e:NORMALIZE_ANGLE(1176260608)
+      e:SPAWN_MOVING_PARTICLES(22, 1, -32640, {r = 1176260608}, 0, 0)
+      e:at(5)
+      e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.19634954631328583)
+      e:NORMALIZE_ANGLE(1176260608)
+      e:SPAWN_MOVING_PARTICLES(22, 1, -8323200, {r = 1176260608}, 0, 0)
+      e:at(6)
+      e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.19634954631328583)
+      e:NORMALIZE_ANGLE(1176260608)
+      e:SPAWN_MOVING_PARTICLES(22, 1, -8323200, {r = 1176260608}, 0, 0)
+      e:at(7)
+      e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.19634954631328583)
+      e:NORMALIZE_ANGLE(1176260608)
+      e:SPAWN_MOVING_PARTICLES(22, 1, -8355585, {r = 1176260608}, 0, 0)
+      e:at(8)
+      e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.19634954631328583)
+      e:NORMALIZE_ANGLE(1176260608)
+      e:SPAWN_MOVING_PARTICLES(22, 1, -8355585, {r = 1176260608}, 0, 0)
+      e:at(9)
+      e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.19634954631328583)
+      e:NORMALIZE_ANGLE(1176260608)
+      e:SPAWN_MOVING_PARTICLES(22, 1, -128, {r = 1176260608}, 0, 0)
       e:at(10)
+      e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.19634954631328583)
+      e:NORMALIZE_ANGLE(1176260608)
+      e:SPAWN_MOVING_PARTICLES(22, 1, -128, {r = 1176260608}, 0, 0)
+      e:PLAY_SOUND(7)
+      e:DEC_JUMP(0, -776, {r = 10012})
+      if e:took_jump() then
+        e:setClock(0)
+        goto J200
+      end
       e:PLAY_SOUND(18)
       e:SPAWN_MOVING_PARTICLES(22, 64, -8355585, -998653952, 0, 0)
       e:END_SPELLCARD()
@@ -2025,93 +1954,98 @@ return {
       e:SET_CAN_BE_DAMAGED(1)
       e:SET_INVINCIBILITY_TIMER(240)
       e:SET_BULLET_SOUND(7, 25)
-      -- loop +340..+1308: jumps back with clock 120
-      while true do
-        e:tick()
-        e:setClock(120)
-        e:SET_FLOAT(1176263680, 0.0036959913559257984)
-        e:SET_FLOAT(1176298496, 1.5707963705062866)
-        e:SET_FLOAT(1176299520, 0.03490658476948738)
-        e:SET_FLOAT(1176300544, 0.800000011920929)
-        e:SET_INT(10037, 5)
-        e:SET_INT(10038, 1)
-        e:SUB_CALL(53)
-        e:at(240)
-        e:SET_FLOAT(1176263680, -0.0036959913559257984)
-        e:SET_FLOAT(1176298496, 1.5707963705062866)
-        e:SET_FLOAT(1176299520, -0.03490658476948738)
-        e:SET_FLOAT(1176300544, 0.800000011920929)
-        e:SET_INT(10037, 5)
-        e:SET_INT(10038, 1)
-        e:SUB_CALL(53)
-        e:at(270)
-        e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
-        e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 1.5)
-        e:SET_FLOAT(1176263680, 0.003490658476948738)
-        e:SET_FLOAT(1176298496, 1.5707963705062866)
-        e:SET_FLOAT(1176299520, 0.03490658476948738)
-        e:SET_FLOAT(1176300544, 0.800000011920929)
-        e:SET_INT(10037, 4)
-        e:SET_INT(10038, 1)
-        e:SUB_CALL(53)
-        e:at(290)
-        e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
-        e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 1.5)
-        e:at(350)
-        e:SET_FLOAT(1176263680, -0.003490658476948738)
-        e:SET_FLOAT(1176298496, 1.5707963705062866)
-        e:SET_FLOAT(1176299520, -0.03490658476948738)
-        e:SET_FLOAT(1176300544, 0.800000011920929)
-        e:SET_INT(10037, 4)
-        e:SET_INT(10038, 1)
-        e:SUB_CALL(53)
-        e:at(410)
-        e:MOVE_POS_TIME(60, 4, 1128267776, 1121976320, 0)
-        e:SET_FLOAT(1176263680, 0.003926991019397974)
-        e:SET_FLOAT(1176298496, 1.5707963705062866)
-        e:SET_FLOAT(1176299520, 0.03695991262793541)
-        e:SET_FLOAT(1176300544, 0.800000011920929)
-        e:SET_INT(10037, 3)
-        e:SET_INT(10038, 1)
-        e:SUB_CALL(53)
-        e:SET_FLOAT(1176263680, -0.003926991019397974)
-        e:SET_FLOAT(1176298496, 1.5707963705062866)
-        e:SET_FLOAT(1176299520, -0.03695991262793541)
-        e:SET_FLOAT(1176300544, 0.800000011920929)
-        e:SET_INT(10037, 3)
-        e:SET_INT(10038, 0)
-        e:SUB_CALL(53)
-        e:INC(10015)
-        e:jumped("JUMP", 590, 120, -968)
-      end
+      ::J340::
+      e:SET_FLOAT(1176263680, 0.0036959913559257984)
+      e:SET_FLOAT(1176298496, 1.5707963705062866)
+      e:SET_FLOAT(1176299520, 0.03490658476948738)
+      e:SET_FLOAT(1176300544, 0.800000011920929)
+      e:SET_INT(10037, 5)
+      e:SET_INT(10038, 1)
+      e:SUB_CALL(53)
+      e:at(240)
+      e:SET_FLOAT(1176263680, -0.0036959913559257984)
+      e:SET_FLOAT(1176298496, 1.5707963705062866)
+      e:SET_FLOAT(1176299520, -0.03490658476948738)
+      e:SET_FLOAT(1176300544, 0.800000011920929)
+      e:SET_INT(10037, 5)
+      e:SET_INT(10038, 1)
+      e:SUB_CALL(53)
+      e:at(270)
+      e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
+      e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 1.5)
+      e:SET_FLOAT(1176263680, 0.003490658476948738)
+      e:SET_FLOAT(1176298496, 1.5707963705062866)
+      e:SET_FLOAT(1176299520, 0.03490658476948738)
+      e:SET_FLOAT(1176300544, 0.800000011920929)
+      e:SET_INT(10037, 4)
+      e:SET_INT(10038, 1)
+      e:SUB_CALL(53)
+      e:at(290)
+      e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
+      e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 1.5)
+      e:at(350)
+      e:SET_FLOAT(1176263680, -0.003490658476948738)
+      e:SET_FLOAT(1176298496, 1.5707963705062866)
+      e:SET_FLOAT(1176299520, -0.03490658476948738)
+      e:SET_FLOAT(1176300544, 0.800000011920929)
+      e:SET_INT(10037, 4)
+      e:SET_INT(10038, 1)
+      e:SUB_CALL(53)
+      e:at(410)
+      e:MOVE_POS_TIME(60, 4, 1128267776, 1121976320, 0)
+      e:SET_FLOAT(1176263680, 0.003926991019397974)
+      e:SET_FLOAT(1176298496, 1.5707963705062866)
+      e:SET_FLOAT(1176299520, 0.03695991262793541)
+      e:SET_FLOAT(1176300544, 0.800000011920929)
+      e:SET_INT(10037, 3)
+      e:SET_INT(10038, 1)
+      e:SUB_CALL(53)
+      e:SET_FLOAT(1176263680, -0.003926991019397974)
+      e:SET_FLOAT(1176298496, 1.5707963705062866)
+      e:SET_FLOAT(1176299520, -0.03695991262793541)
+      e:SET_FLOAT(1176300544, 0.800000011920929)
+      e:SET_INT(10037, 3)
+      e:SET_INT(10038, 0)
+      e:SUB_CALL(53)
+      e:INC(10015)
+      e:at(590)
+      e:JUMP(120, -968)
+      e:setClock(120)
+      goto J340
       e:END()
   end,
   [53] = function(e)
-      -- condition +0: jumps to +112 when {r = 10030} ~= 1, so this block runs otherwise
       e:at(0)
-      if e:compare({r = 10030}, "==", 1, "JUMP_IF_NEQ", false, 4, 112) then
-        e:at(0)
-        e:SET_INT(10012, 12)
-        e:PLAY_SOUND(5)
-        e:SPAWN_PARTICLES(17, 4, -8355585)
+      e:JUMP_IF_NEQ({r = 10030}, 1, 4, 112)
+      if e:took_jump() then
+        e:setClock(4)
+        goto J112
       end
+      e:SET_INT(10012, 12)
+      e:PLAY_SOUND(5)
+      ::J64::
+      e:SPAWN_PARTICLES(17, 4, -8355585)
       e:at(4)
-      e:at(4)
+      e:DEC_JUMP(0, -24, {r = 10012})
+      if e:took_jump() then
+        e:setClock(0)
+        goto J64
+      end
+      ::J112::
       e:SET_INT(10013, {r = 10029})
       e:PLAY_SOUND(16)
       e:SET_ANM(137)
-      -- loop +164..+244: jumps back with clock 4
-      repeat
-        -- the count is taken after the body runs, as the jump does
+      ::J164::
+      e:SPAWN_ENEMY_REL(54, 0, 0, 0, 1, -2, 0)
+      e:ADD_FLOAT(1176291328, {r = 1176291328}, {r = 1176263680})
+      e:NORMALIZE_ANGLE(1176290304)
+      e:DEC_JUMP(4, -80, {r = 10013})
+      if e:took_jump() then
         e:setClock(4)
-        e:SPAWN_ENEMY_REL(54, 0, 0, 0, 1, -2, 0)
-        e:ADD_FLOAT(1176291328, {r = 1176291328}, {r = 1176263680})
-        e:NORMALIZE_ANGLE(1176290304)
-        e:jumped("DEC_JUMP", 4, 4, -80, {r = 10013})
-        e:setIntRegister(10013, e:intRegister(10013) - 1)
-      until e:intRegister(10013) <= 0
+        goto J164
+      end
       e:SUB_RET()
-      return
+      e:END()
   end,
   [54] = function(e)
       e:at(0)
@@ -2127,17 +2061,17 @@ return {
       e:SET_DEATH_CALLBACK_SUB(37)
       e:MOVE_ORBIT(120, {r = 1176274944}, {r = 1176275968}, {r = 1176276992}, {r = 1176290304}, {r = 1176291328}, 0, {r = 1176292352})
       e:SET_INT(10012, 12)
-      -- loop +244..+380: jumps back with clock 0
-      repeat
-        -- the count is taken after the body runs, as the jump does
+      ::J244::
+      e:DIV_FLOAT(1176303616, {r = 1176303616}, 1068708659)
+      e:ADD_FLOAT(1176260608, {r = 1176302592}, 3.1415927410125732)
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(393221, 3, 1, 1072064102, 1056964608, 1176260608, {r = 1061752795}, 514)
+      e:SPAWN_BULLET_PATTERN_SPREAD_ABS(393221, 3, 2, 1072064102, 1056964608, 1176260608, {r = 1061752795}, 514)
+      e:at(8)
+      e:DEC_JUMP(0, -136, {r = 10012})
+      if e:took_jump() then
         e:setClock(0)
-        e:DIV_FLOAT(1176303616, {r = 1176303616}, 1068708659)
-        e:ADD_FLOAT(1176260608, {r = 1176302592}, 3.1415927410125732)
-        e:only(4).SPAWN_BULLET_PATTERN_SPREAD_ABS(393221, 3, 1, 1072064102, 1056964608, 1176260608, {r = 1061752795}, 514)
-        e:only(8).SPAWN_BULLET_PATTERN_SPREAD_ABS(393221, 3, 2, 1072064102, 1056964608, 1176260608, {r = 1061752795}, 514)
-        e:jumped("DEC_JUMP", 8, 0, -136, {r = 10012})
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
-      until e:intRegister(10012) <= 0
+        goto J244
+      end
       e:at(68)
       e:SET_DESPAWN_ON_OOB(0)
       e:at(2068)
@@ -2163,83 +2097,88 @@ return {
       e:SET_CAN_BE_DAMAGED(1)
       e:SET_INVINCIBILITY_TIMER(240)
       e:SET_BULLET_SOUND(7, 25)
-      -- loop +340..+1076: jumps back with clock 120
-      while true do
-        e:tick()
-        e:setClock(120)
-        e:SET_FLOAT(1176263680, 0.0036959913559257984)
-        e:SET_FLOAT(1176298496, -1.5707963705062866)
-        e:SET_FLOAT(1176299520, 0.02617993950843811)
-        e:SET_FLOAT(1176300544, 0.5)
-        e:SET_INT(10037, 5)
-        e:SET_INT(10038, 1)
-        e:SUB_CALL(56)
-        e:at(240)
-        e:SET_FLOAT(1176263680, -0.0036959913559257984)
-        e:at(270)
-        e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
-        e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 1.0)
-        e:SET_FLOAT(1176263680, 0.003490658476948738)
-        e:at(370)
-        e:SET_FLOAT(1176298496, -1.5707963705062866)
-        e:SET_FLOAT(1176299520, 0.02617993950843811)
-        e:SET_FLOAT(1176300544, 0.5)
-        e:SET_INT(10037, 5)
-        e:SET_INT(10038, 1)
-        e:SUB_CALL(56)
-        e:at(390)
-        e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
-        e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 1.0)
-        e:at(450)
-        e:SET_FLOAT(1176263680, -0.003490658476948738)
-        e:at(510)
-        e:MOVE_POS_TIME(60, 4, 1128267776, 1121976320, 0)
-        e:SET_FLOAT(1176263680, 0.003926991019397974)
-        e:at(610)
-        e:SET_FLOAT(1176298496, -1.5707963705062866)
-        e:SET_FLOAT(1176299520, 0.02617993950843811)
-        e:SET_FLOAT(1176300544, 0.5)
-        e:SET_INT(10037, 3)
-        e:SET_INT(10038, 1)
-        e:SUB_CALL(56)
-        e:SET_FLOAT(1176263680, -0.003926991019397974)
-        e:SET_FLOAT(1176298496, -1.5707963705062866)
-        e:SET_FLOAT(1176299520, -0.02617993950843811)
-        e:SET_FLOAT(1176300544, 0.5)
-        e:SET_INT(10037, 3)
-        e:SET_INT(10038, 0)
-        e:SUB_CALL(56)
-        e:INC(10015)
-        e:jumped("JUMP", 790, 120, -736)
-      end
+      ::J340::
+      e:SET_FLOAT(1176263680, 0.0036959913559257984)
+      e:SET_FLOAT(1176298496, -1.5707963705062866)
+      e:SET_FLOAT(1176299520, 0.02617993950843811)
+      e:SET_FLOAT(1176300544, 0.5)
+      e:SET_INT(10037, 5)
+      e:SET_INT(10038, 1)
+      e:SUB_CALL(56)
+      e:at(240)
+      e:SET_FLOAT(1176263680, -0.0036959913559257984)
+      e:at(270)
+      e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
+      e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 1.0)
+      e:SET_FLOAT(1176263680, 0.003490658476948738)
+      e:at(370)
+      e:SET_FLOAT(1176298496, -1.5707963705062866)
+      e:SET_FLOAT(1176299520, 0.02617993950843811)
+      e:SET_FLOAT(1176300544, 0.5)
+      e:SET_INT(10037, 5)
+      e:SET_INT(10038, 1)
+      e:SUB_CALL(56)
+      e:at(390)
+      e:GET_EXIT_ANGLE(1176260608, -1068953637, 1078530011)
+      e:MOVE_DIR_TIME(60, 4, {r = 1176260608}, 1.0)
+      e:at(450)
+      e:SET_FLOAT(1176263680, -0.003490658476948738)
+      e:at(510)
+      e:MOVE_POS_TIME(60, 4, 1128267776, 1121976320, 0)
+      e:SET_FLOAT(1176263680, 0.003926991019397974)
+      e:at(610)
+      e:SET_FLOAT(1176298496, -1.5707963705062866)
+      e:SET_FLOAT(1176299520, 0.02617993950843811)
+      e:SET_FLOAT(1176300544, 0.5)
+      e:SET_INT(10037, 3)
+      e:SET_INT(10038, 1)
+      e:SUB_CALL(56)
+      e:SET_FLOAT(1176263680, -0.003926991019397974)
+      e:SET_FLOAT(1176298496, -1.5707963705062866)
+      e:SET_FLOAT(1176299520, -0.02617993950843811)
+      e:SET_FLOAT(1176300544, 0.5)
+      e:SET_INT(10037, 3)
+      e:SET_INT(10038, 0)
+      e:SUB_CALL(56)
+      e:INC(10015)
+      e:at(790)
+      e:JUMP(120, -736)
+      e:setClock(120)
+      goto J340
       e:END()
   end,
   [56] = function(e)
-      -- condition +0: jumps to +112 when {r = 10030} ~= 1, so this block runs otherwise
       e:at(0)
-      if e:compare({r = 10030}, "==", 1, "JUMP_IF_NEQ", false, 4, 112) then
-        e:at(0)
-        e:SET_INT(10012, 12)
-        e:PLAY_SOUND(5)
-        e:SPAWN_PARTICLES(17, 4, -8355585)
+      e:JUMP_IF_NEQ({r = 10030}, 1, 4, 112)
+      if e:took_jump() then
+        e:setClock(4)
+        goto J112
       end
+      e:SET_INT(10012, 12)
+      e:PLAY_SOUND(5)
+      ::J64::
+      e:SPAWN_PARTICLES(17, 4, -8355585)
       e:at(4)
-      e:at(4)
+      e:DEC_JUMP(0, -24, {r = 10012})
+      if e:took_jump() then
+        e:setClock(0)
+        goto J64
+      end
+      ::J112::
       e:SET_INT(10013, {r = 10029})
       e:PLAY_SOUND(16)
       e:SET_ANM(137)
-      -- loop +164..+244: jumps back with clock 4
-      repeat
-        -- the count is taken after the body runs, as the jump does
+      ::J164::
+      e:SPAWN_ENEMY_REL(57, 0, 0, 0, 1, -2, 0)
+      e:ADD_FLOAT(1176291328, {r = 1176291328}, {r = 1176263680})
+      e:NORMALIZE_ANGLE(1176290304)
+      e:DEC_JUMP(4, -80, {r = 10013})
+      if e:took_jump() then
         e:setClock(4)
-        e:SPAWN_ENEMY_REL(57, 0, 0, 0, 1, -2, 0)
-        e:ADD_FLOAT(1176291328, {r = 1176291328}, {r = 1176263680})
-        e:NORMALIZE_ANGLE(1176290304)
-        e:jumped("DEC_JUMP", 4, 4, -80, {r = 10013})
-        e:setIntRegister(10013, e:intRegister(10013) - 1)
-      until e:intRegister(10013) <= 0
+        goto J164
+      end
       e:SUB_RET()
-      return
+      e:END()
   end,
   [57] = function(e)
       e:at(0)
@@ -2257,20 +2196,20 @@ return {
       e:SET_INT(10012, 15)
       e:INIT_BULLET_CMD(0, 1, 0, -1, -1, -1082130432, -1082130432)
       e:INIT_BULLET_CMD(1, 16, 0, 60, -1, 1015580809, -998653952)
-      -- loop +324..+508: jumps back with clock 0
-      repeat
-        -- the count is taken after the body runs, as the jump does
+      ::J324::
+      e:DIV_FLOAT(1176303616, {r = 1176303616}, 1068708659)
+      e:SUB_FLOAT(1176260608, 0.0, {r = 1176302592})
+      e:SPAWN_BULLET_PATTERN_RING_ABS(393222, 5, 1, 1072064102, 1056964608, 1176260608, {r = 1078530011}, 512)
+      e:at(12)
+      e:DIV_FLOAT(1176303616, {r = 1176303616}, 1068708659)
+      e:SUB_FLOAT(1176260608, 0.0, {r = 1176302592})
+      e:SPAWN_BULLET_PATTERN_RING_ABS(327686, 5, 1, 1056964608, 1056964608, 1176260608, {r = 1078530011}, 529)
+      e:at(24)
+      e:DEC_JUMP(0, -184, {r = 10012})
+      if e:took_jump() then
         e:setClock(0)
-        e:DIV_FLOAT(1176303616, {r = 1176303616}, 1068708659)
-        e:SUB_FLOAT(1176260608, 0.0, {r = 1176302592})
-        e:SPAWN_BULLET_PATTERN_RING_ABS(393222, 5, 1, 1072064102, 1056964608, 1176260608, {r = 1078530011}, 512)
-        e:at(12)
-        e:DIV_FLOAT(1176303616, {r = 1176303616}, 1068708659)
-        e:SUB_FLOAT(1176260608, 0.0, {r = 1176302592})
-        e:SPAWN_BULLET_PATTERN_RING_ABS(327686, 5, 1, 1056964608, 1056964608, 1176260608, {r = 1078530011}, 529)
-        e:jumped("DEC_JUMP", 24, 0, -184, {r = 10012})
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
-      until e:intRegister(10012) <= 0
+        goto J324
+      end
       e:at(84)
       e:SET_DESPAWN_ON_OOB(0)
       e:at(2084)

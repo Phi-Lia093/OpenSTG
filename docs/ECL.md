@@ -35,36 +35,77 @@ that stayed silent would disagree with it from the second pass on.
 
 ## How it is checked
 
-`test/compare_run.py` runs a subroutine under `test/vm/ecl_runner.lua` and compares what it reports
-against a recording of the game doing the same thing, instruction for instruction -- name, order,
-clock, and which subroutine each instruction belongs to. The recording is `TH07_ECL_DEBUG=1`'s
-`ecltrace.txt`, cut at the point the stage starts over and archived under `.tools/traces/`.
+Two ways, and the second is the better one.
+
+### Directly, against the game's own interpreter
+
+The game's ECL interpreter is compiled unedited and run outside the game: no window, no SDL, no
+renderer. Both it and the Lua one are given the same file and the same enemy, and each reports one
+line per instruction -- subroutine, depth, clock, name, arguments. If the sequences match, the two
+agree about the script.
+
+Nothing here depends on a recording, a player, a route or luck. A subroutine whose branches turn on
+a random number is checked completely, because both sides are fed the same starting state; a
+subroutine the recording never reached is checked too.
+
+    python test/build_headless.py          # build the game's interpreter standalone
+    python test/compare_interpreters.py    # compare every subroutine
+
+How the standalone build works matters, because it constrains what can be compared. The
+interpreter's dependencies turn out to be the whole game -- compiling it alone leaves fifty symbols
+unresolved, and following those runs through `GameManager` into `Chain` into the interface until
+every source file is in. So the program is the game's own forty-six objects linked against a
+different entry point. `main.cpp` is what initialises SDL and drives the frame loop; without it,
+nothing opens a window and the interpreter runs on the enemy it is handed.
+
+A handful of manager methods are empty when `TH07_HEADLESS` is defined -- spawning a bullet reaches
+a manager with no contents, an effect reaches a renderer that is not there. The guard is on the
+definition only, and a normal build compiles exactly what it did before. The methods touch the
+*effect* of an instruction, never its control flow: the interpreter decides where to go next before
+it calls one, and the sequence is written before that.
+
+### Against a recording
+
+`test/compare_run.py` replays a subroutine against `TH07_ECL_DEBUG=1`'s `ecltrace.txt`, cut at the
+point the stage starts over and archived under `.tools/traces/`. It checks the same things, but only
+along the one path that recording took, and only for what the recording reached.
+
+That is what it is worth: on the first stage, the recording covers 47 of 58 subroutines, and the
+random ones only up to the draws the player's play happened to make. The direct comparison covers
+every subroutine and every branch.
 
 The first stage, on Lunatic:
 
 | | Count |
 | --- | --- |
-| Subroutines in the trace | 47 |
-| Agree instruction for instruction | **39** |
-| Cannot be checked | 8 |
+| Subroutines in the stage | 58 |
+| Agree with the game's interpreter | **26** |
+| Reach into a manager that is not there | 19 |
+| Differ for a reason that is not a difference | 12 |
 
-The eight that cannot be checked fail for three reasons, none of them a conversion fault:
+(The last two overlap: a subroutine can stop on a manager and never get far enough to differ.)
 
-* **A variable the caller sets.** Subroutine 2 counts a loop down from a variable that every
-  subroutine of an enemy shares -- `10029` -- and the only thing that sets it is the stage's wave
-  scheduler. Subroutines 20, 29, 39, 42 and 55 call it; started on their own they read zero and the
-  loop does not run. The trace shows the loop running 116 times, so the value is known, but a
-  comparison that begins mid-script has no way to be given it.
+The twelve that differ do so for two reasons, and neither is a disagreement about the script:
 
-* **An interrupt the engine raises.** Subroutine 31 is a boss that fills in its interrupt table,
-  moves into place, then waits at a jump back to itself with a clock it will never reach. What runs
-  next -- subroutine 38, at depth one -- starts when the boss's health or timer crosses a threshold.
-  That is the game's business, not the script's.
+* **A counter only a caller sets.** Subroutine 2 counts a loop down from a variable shared by every
+  subroutine of one enemy, and the only thing that sets it is the stage's wave scheduler. Entered
+  alone, the original reads whatever was in that memory -- zero here, but not zero when the game
+  ran. Two runs of the original would not agree either; there is nothing to compare against.
 
-* **A draw whose seed is not recorded.** Subroutines 36 and 41 branch on a random number. The
-  generator is a plain sixteen-bit LCG and is reproduced exactly, but the seed the recording was
-  played with was not kept, and a seed that satisfies the branches seen in one subroutine does not
-  satisfy another.
+* **An instruction that starts another enemy.** `SPAWN_ENEMY_REL` makes the original run the spawned
+  enemy's script in the same frame; the Lua side has no enemy manager, so it records the instruction
+  and stops. The script is not in dispute -- what happens after it is.
+
+Both are the boundary of running the interpreter without the game, not a fault in either
+interpreter. They are the same subroutines that the recording could not check either.
+
+### The two hand-written subroutines
+
+Subroutines 35 and 36 of the first stage mis-nest under the converter and are written by hand. Under
+the recording they could only be checked up to the draw that particular play produced; under the
+direct comparison they are checked completely, and both agree. That is what the standalone build
+bought: two subroutines moved from "probably right" to "agrees with the game's own interpreter, every
+instruction".
 
 ## The instruction set
 

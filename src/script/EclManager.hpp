@@ -374,10 +374,12 @@ struct EclManager
     // handing it here gets the game's behaviour for it, unchanged, without that behaviour being
     // written twice.
     //
-    // Returns ZUN_ERROR for the opcodes that end the script, and ZUN_RESTART_LOOP for the ones that
-    // move the cursor themselves -- a call, a return, an interrupt. Both mean what the `goto` they
-    // replaced meant inside the loop.
+    // Returns ZUN_ERROR for the opcodes that end the script, ZUN_RESTART_FRAME for the ones that
+    // only move the cursor -- a plain jump -- and ZUN_RESTART_LOOP for the ones that also want the
+    // frame's checks re-run -- a call, a return, an interrupt. The three mean what the `goto` and
+    // `continue` they replaced meant inside the loop.
     static constexpr ZunResult ZUN_RESTART_LOOP = (ZunResult)1;
+    static constexpr ZunResult ZUN_RESTART_FRAME = (ZunResult)2;
     static ZunResult ExecuteInstruction(Enemy *enemy, EclRawInstr *instr);
 
     // Enters a pending interrupt as a call on the enemy's context.

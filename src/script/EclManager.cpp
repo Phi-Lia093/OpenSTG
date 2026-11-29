@@ -897,10 +897,11 @@ ZunResult EclManager::ExecuteInstruction(Enemy *enemy, EclRawInstr *instr)
             case ECL_JUMP:
                 enemy->currentContext.time.current = instr->args[0].i;
                 // The cursor moves through the enemy's context rather than a local: this function
-                // is called from the loop, and what the loop reads next is that field.
+                // is called from the loop, and what the loop reads next is that field. A plain jump
+                // goes straight back to the loop's test, which is what its `continue` did.
                 enemy->currentContext.curInstr =
                     (EclRawInstr *)((u8 *)instr + instr->args[1].i);
-                return ZUN_RESTART_LOOP;
+                return ZUN_RESTART_FRAME;
             case ECL_SET_INT:
                 *GET_INT_PTR(enemy, 0) = GET_INT_VALUE(enemy, 1);
                 break;
@@ -1093,9 +1094,10 @@ ZunResult EclManager::ExecuteInstruction(Enemy *enemy, EclRawInstr *instr)
                 break;
             jump:
                 enemy->currentContext.time.current = instr->args[2].i;
+                // A conditional jump's taken branch: the same `continue` the plain jump used.
                 enemy->currentContext.curInstr =
                     (EclRawInstr *)((u8 *)instr + instr->args[3].i);
-                return ZUN_RESTART_LOOP;
+                return ZUN_RESTART_FRAME;
             case ECL_SUB_CALL:
                 arg = instr->args[0].i;
                 enemy->currentContext.curInstr = (EclRawInstr *)((u8 *)instr + instr->size);
@@ -1960,8 +1962,19 @@ restart:
             {
                 return ZUN_ERROR;
             }
+            if (executed == ZUN_RESTART_FRAME)
+            {
+                // The cursor moved and nothing else has to happen first: this is the `continue` the
+                // interpreter used for a plain jump, which went straight back to the test at the top
+                // of the loop. Restarting the frame would re-run the interrupt and periodic-callback
+                // checks below, which the jump did not do.
+                instr = enemy->currentContext.curInstr;
+                continue;
+            }
             if (executed == ZUN_RESTART_LOOP)
             {
+                // A call, a return or an interrupt: the interpreter went back to the top of the
+                // frame, re-reading the cursor and re-checking what is pending.
                 goto restart;
             }
 

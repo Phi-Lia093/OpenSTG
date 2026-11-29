@@ -1047,7 +1047,7 @@ return {
       e:SUB_RET()
       return
   end,
-  -- [35] written by hand, from test/manual/35.lua
+  -- [35] written by hand, from test/manual/ecldata1/35.lua
   [35] = function(e)
 -- Subroutine 35 of the first stage, written by hand.
 --
@@ -1123,7 +1123,7 @@ return {
     e:UNIMP()
     e:END()
   end,
-  -- [36] written by hand, from test/manual/36.lua
+  -- [36] written by hand, from test/manual/ecldata1/36.lua
   [36] = function(e)
 -- Subroutine 36 of the first stage, written by hand.
 --

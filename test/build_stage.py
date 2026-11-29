@@ -38,10 +38,15 @@ def main() -> int:
     names = ecl_to_lua_flow.opcode_names()
     sub_count = struct.unpack_from('<h', data, 0)[0]
 
-    # The hand-written subroutines: sub35.lua holds subroutine 35.
+    # The hand-written subroutines: test/manual/<stage>/35.lua holds subroutine 35 of that stage.
+    #
+    # They are kept per stage rather than in one directory, because a subroutine number means a
+    # different script in each stage. A file in test/manual/ dated before this rule was kept belongs
+    # to the first stage it was written for.
     manual: dict[int, str] = {}
-    if MANUAL.is_dir():
-        for path in sorted(MANUAL.glob('*.lua')):
+    manual_dir = MANUAL / name
+    if manual_dir.is_dir():
+        for path in sorted(manual_dir.glob('*.lua')):
             match = re.fullmatch(r'(\d+)\.lua', path.name)
             if not match:
                 continue
@@ -58,7 +63,7 @@ def main() -> int:
             text = manual[index]
             body = re.sub(r'^return\s+function\s*\(e\)\s*\n', '', text, flags=re.M)
             body = re.sub(r'\nend\s*$', '', body)
-            out.append(f'  -- [{index}] written by hand, from test/manual/{index}.lua')
+            out.append(f'  -- [{index}] written by hand, from test/manual/{name}/{index}.lua')
             out.append(f'  [{index}] = function(e)')
             out.extend(body.splitlines())
             out.append('  end,')

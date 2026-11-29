@@ -332,8 +332,11 @@ class Converter:
         trailing = ', '.join(str(as_int(ins['args'][index]))
                              for index in range(2, len(ins['args'])))
         trailing = f', {trailing}' if trailing else ''
-        lines.append(f'      if e:compare({left}, "{test}", {right}, "{opcode_name}", false'
-                     f'{trailing}) then')
+        # Whether the comparison is of floats decides which of the two register tables is read --
+        # an int and a float can share a number, and reading the wrong one compares a bit pattern
+        # against a value. It is a property of the opcode, and the opcode is what says it.
+        lines.append(f'      if e:compare({left}, "{test}", {right}, "{opcode_name}", '
+                     f'{"true" if is_float else "false"}{trailing}) then')
 
         # The block runs when the jump does not, so it starts at the time of its own first
         # instruction -- not at the clock the jump would have set. The jump's clock only takes

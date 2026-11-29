@@ -21,7 +21,6 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
-
 ROOT = Path(__file__).resolve().parents[1]
 HEADLESS = ROOT / '.tools/headless'
 DRIVER = ROOT / '.tools/ecl-vm-test/driver.exe'
@@ -31,8 +30,8 @@ LINE = re.compile(r's=-?\d+ depth=\d+ t=\d+ \w+\(')
 STOPPED = 'stopped where an instruction needed the game'
 
 
-def run_original(sub: int, difficulty: int, frames: int) -> tuple[list[str], bool]:
-    result = subprocess.run([str(HEADLESS / 'headless.exe'), 'th07.data/ecldata1.ecl', str(sub),
+def run_original(sub: int, difficulty: int, frames: int, ecl: str) -> tuple[list[str], bool]:
+    result = subprocess.run([str(HEADLESS / 'headless.exe'), f'th07.data/{ecl}', str(sub),
                              str(difficulty), str(frames)],
                             capture_output=True, text=True, timeout=300, cwd=HEADLESS)
     lines = [line for line in result.stdout.splitlines() if LINE.match(line)]
@@ -68,7 +67,22 @@ def main() -> int:
         print(f'{stage.name} does not exist; build it with test/build_stage.py')
         return 1
 
-    subs = [args.sub] if args.sub is not None else list(range(58))
+    # The original reads its file through the asset store beside its own executable, so the stage's
+    # file has to be there. It is copied from the game's data when it is not already.
+    import shutil
+    source = ROOT / f'build/run/th07.data/{args.ecl}'
+    target = HEADLESS / 'th07.data' / args.ecl
+    if not target.exists():
+        if not source.exists():
+            print(f'{source} does not exist')
+            return 1
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+
+    # How many subroutines there are, from the file rather than assumed: each stage has its own
+    # count and a comparison that guessed would either miss some or ask for ones that are not there.
+    count = struct.unpack_from('<h', target.read_bytes(), 0)[0]
+    subs = [args.sub] if args.sub is not None else list(range(count))
 
     agreed = []
     differed = []
@@ -76,7 +90,7 @@ def main() -> int:
     shorter = []
 
     for sub in subs:
-        original, stopped = run_original(sub, args.difficulty, args.frames)
+        original, stopped = run_original(sub, args.difficulty, args.frames, args.ecl)
         lua = run_lua(stage, sub, args.difficulty, args.steps)
         if lua is None:
             unreachable.append((sub, 'the Lua runner could not run it'))

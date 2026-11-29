@@ -707,7 +707,9 @@ end
 -- to be told: the game's trace records the enemy's position on every line but not the player's, and
 -- the two sides can only agree about this number if they both use the same one. The default is the
 -- playfield's centre, which is what a comparison that does not care about it should use.
-function EclRunner:GET_EXIT_ANGLE(register, enemyX)
+function EclRunner:GET_EXIT_ANGLE(register, enemyX, ...)
+    -- Recorded as given, all three words: the register it writes and the two it reads.
+    self:record('GET_EXIT_ANGLE', register, enemyX, ...)
     local half = math.pi / 2.0
     local value
     -- The enemy's own x comes from the script's view of it, which the runner does not hold; the
@@ -722,7 +724,6 @@ function EclRunner:GET_EXIT_ANGLE(register, enemyX)
     local twoPi = 2 * math.pi
     value = value - twoPi * math.floor((value + math.pi) / twoPi)
     self:floatTable(register)[register] = value
-    self:record('GET_EXIT_ANGLE', register)
 end
 
 
@@ -732,8 +733,10 @@ end
 -- script is running: it is not part of the instruction stream after the instruction that starts it.
 -- So the instruction is recorded here and the movement it causes is the game's, which the runner
 -- does not model -- the comparison is of what the script asks for.
-function EclRunner:INIT_INTERP(tag)
-    self:record('INIT_INTERP', tag)
+function EclRunner:INIT_INTERP(...)
+    -- Eight words: the tag, then seven parameters that become a register block. The block is what
+    -- the later instructions read, so they are recorded as they arrive.
+    self:record('INIT_INTERP', ...)
 end
 
 function EclRunner:SET_EX_INS(...)

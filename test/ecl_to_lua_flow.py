@@ -333,12 +333,16 @@ class Converter:
             if item['opcode'] in (JUMP, DEC_JUMP):
                 if item['offset'] in self.loops:
                     break
-                target = item['offset'] + as_int(item['args'][1])
-                if target > item['offset']:
+                # A separate name: `target` above is the condition's own destination, and
+                # overwriting it here made the else branch start where the block's jump landed
+                # instead of where the condition did -- which is the same place, so the branch came
+                # out empty.
+                jump_to = item['offset'] + as_int(item['args'][1])
+                if jump_to > item['offset']:
                     # A forward jump inside the block is the middle of an if/else: what follows it
                     # up to its target runs on the other path, and what follows the target runs on
                     # both. That is exactly the shape of `else`.
-                    else_at = (position, target)
+                    else_at = (position, jump_to)
                     break
                 break
             if item['time'] != previous_time:
@@ -362,7 +366,9 @@ class Converter:
             lines.append(f'        e:jumped("{jump_name}", {jump_instruction["time"]}, '
                          f'{as_int(jump_instruction["args"][0])})')
             lines.append(f'      else')
-            else_time = clock
+            # The else is the path the jump took, so its first instruction is at the clock the
+            # jump set; `else_time` starts empty so that instruction's own `at` is written.
+            else_time = None
             for item in else_body:
                 if item['opcode'] in (JUMP, DEC_JUMP):
                     break

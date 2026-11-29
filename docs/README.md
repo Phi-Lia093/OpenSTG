@@ -21,6 +21,8 @@ The build targets Windows and uses desktop OpenGL 3.3. See
 Two of the stages are finished and documented on their own:
 
 - [ANM.md](ANM.md) — the animations are Lua now, and the binary format they came from is gone.
+- [ECL.md](ECL.md) — the enemy scripts, the same way: what a jump becomes when there is no cursor to
+  move, and how much of the first stage is checked against a recording.
 - [RESOLUTION.md](RESOLUTION.md) — the game is drawn at whatever size the window is, while its
   coordinates stay 640×480.
 

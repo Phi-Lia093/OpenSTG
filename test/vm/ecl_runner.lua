@@ -415,7 +415,14 @@ function EclRunner:SET_INT(register, value)
 end
 
 function EclRunner:SET_FLOAT(register, value)
-    self:floatTable(register)[register] = self:derefFloat(value)
+    -- The key is what the register *is*, not the word that named it.
+    --
+    -- A float instruction stores its register reference as a float, so 10000 arrives as the word
+    -- 0x461c5000. Reading one already converts it -- `derefFloat` does -- and writing has to
+    -- convert it the same way, or a script writes to the slot named 1176260608 and then reads the
+    -- slot named 10000, which is empty.
+    local key = asFloatRegister(register)
+    self:floatTable(key)[key] = self:derefFloat(value)
     self:record('SET_FLOAT', register, value)
 end
 
@@ -448,7 +455,7 @@ function EclRunner:SUB_FLOAT(register, left, right)
 left = self:derefFloat(left)
     right = self:derefFloat(right)
     local result = left - right
-    self:floatTable(register)[register] = result
+    self:floatTable(asFloatRegister(register))[asFloatRegister(register)] = result
 
 end
 
@@ -462,7 +469,7 @@ function EclRunner:ADD_FLOAT(register, left, right)
 left = self:derefFloat(left)
     right = self:derefFloat(right)
     local result = left + right
-    self:floatTable(register)[register] = result
+    self:floatTable(asFloatRegister(register))[asFloatRegister(register)] = result
 
 end
 
@@ -514,7 +521,7 @@ function EclRunner:RAND_FLOAT_ADD(register, range, add)
     self:record('RAND_FLOAT_ADD', register, range, add)
 range = self:derefFloat(range)
     add = self:derefFloat(add)
-    self:floatTable(register)[register] = self:randomFloat() * range + add
+    self:floatTable(asFloatRegister(register))[asFloatRegister(register)] = self:randomFloat() * range + add
 
 end
 
@@ -694,7 +701,7 @@ function EclRunner:MUL_FLOAT(register, left, right)
 left = self:derefFloat(left)
     right = self:derefFloat(right)
     local result = left * right
-    self:floatTable(register)[register] = result
+    self:floatTable(asFloatRegister(register))[asFloatRegister(register)] = result
 
 end
 
@@ -703,7 +710,7 @@ function EclRunner:DIV_FLOAT(register, left, right)
 left = self:derefFloat(left)
     right = self:derefFloat(right)
     local result = right == 0.0 and 0.0 or (left / right)
-    self:floatTable(register)[register] = result
+    self:floatTable(asFloatRegister(register))[asFloatRegister(register)] = result
 
 end
 
@@ -716,7 +723,7 @@ function EclRunner:NORMALIZE_ANGLE(register)
     local value = self:floatRegister(register)
     local twoPi = 2 * math.pi
     local result = value - twoPi * math.floor((value + math.pi) / twoPi)
-    self:floatTable(register)[register] = result
+    self:floatTable(asFloatRegister(register))[asFloatRegister(register)] = result
     self:record('NORMALIZE_ANGLE', register)
 end
 
@@ -765,7 +772,7 @@ function EclRunner:RAND_SIGN_FLOAT(register, value)
     self:record('RAND_SIGN_FLOAT', register, value)
 value = self:derefFloat(value)
     local sign = (self:randomU16() & 1) ~= 0 and 1.0 or -1.0
-    self:floatTable(register)[register] = sign * value
+    self:floatTable(asFloatRegister(register))[asFloatRegister(register)] = sign * value
 
 end
 
@@ -773,7 +780,7 @@ end
 function EclRunner:RAND_FLOAT(register, range)
     self:record('RAND_FLOAT', register, range)
 range = self:derefFloat(range)
-    self:floatTable(register)[register] = self:randomFloat() * range
+    self:floatTable(asFloatRegister(register))[asFloatRegister(register)] = self:randomFloat() * range
 
 end
 
@@ -895,7 +902,7 @@ function EclRunner:LERP(register, start, finish, t)
 start = self:derefFloat(start)
     finish = self:derefFloat(finish)
     t = self:derefFloat(t)
-    self:floatTable(register)[register] = start + (finish - start) * t
+    self:floatTable(asFloatRegister(register))[asFloatRegister(register)] = start + (finish - start) * t
 
 end
 
@@ -914,7 +921,7 @@ function EclRunner:ATAN2(register, y, x)
     self:record('ATAN2', register, y, x)
 y = self:derefFloat(y)
     x = self:derefFloat(x)
-    self:floatTable(register)[register] = math.atan(y, x)
+    self:floatTable(asFloatRegister(register))[asFloatRegister(register)] = math.atan(y, x)
 
 end
 
@@ -937,7 +944,7 @@ function EclRunner:RAND_EXIT_ANGLE(register)
     end
     local twoPi = 2 * math.pi
     value = value - twoPi * math.floor((value + math.pi) / twoPi)
-    self:floatTable(register)[register] = value
+    self:floatTable(asFloatRegister(register))[asFloatRegister(register)] = value
     self:record('RAND_EXIT_ANGLE', register)
 end
 
@@ -985,7 +992,7 @@ function EclRunner:MOD_FLOAT(register, left, right)
 left = self:derefFloat(left)
     right = self:derefFloat(right)
     local result = right == 0.0 and 0.0 or (left % right)
-    self:floatTable(register)[register] = result
+    self:floatTable(asFloatRegister(register))[asFloatRegister(register)] = result
 
 end
 
@@ -994,7 +1001,7 @@ function EclRunner:RAND_FLOAT_RANGE(register, low, high)
     self:record('RAND_FLOAT_RANGE', register, low, high)
 low = self:derefFloat(low)
     high = self:derefFloat(high)
-    self:floatTable(register)[register] = low + (high - low) * self:randomFloat()
+    self:floatTable(asFloatRegister(register))[asFloatRegister(register)] = low + (high - low) * self:randomFloat()
 
 end
 
@@ -1154,12 +1161,16 @@ function EclRunner:INC(register, ...)
     self:registerTable(id)[id] = self:intRegister(id) + 1
 end
 
-function EclRunner:SIN(...)
-    self:record('SIN', ...)
+function EclRunner:SIN(register, source)
+    self:record('SIN', register, source)
+    local key = asFloatRegister(register)
+    self:floatTable(key)[key] = math.sin(self:derefFloat(source))
 end
 
-function EclRunner:COS(...)
-    self:record('COS', ...)
+function EclRunner:COS(register, source)
+    self:record('COS', register, source)
+    local key = asFloatRegister(register)
+    self:floatTable(key)[key] = math.cos(self:derefFloat(source))
 end
 
 -- A conditional jump.
@@ -1176,13 +1187,22 @@ local function jumpCondition(opcode, test, isFloat)
     return function(self, left, right, ...)
         self:record(opcode, left, right, ...)
         local function value(argument)
-            if type(argument) ~= 'table' then
-                return argument
+            if type(argument) == 'table' then
+                if isFloat then
+                    -- The word names the register the same way a write does, so it has to be
+                    -- converted the same way: 10018 arrives as 0x461c8800, and looking that up
+                    -- finds nothing.
+                    return self:floatRegister(asFloatRegister(argument.r))
+                end
+                return self:intRegister(argument.r)
             end
-            if isFloat then
-                return self:floatRegister(argument.r)
+            -- A literal: an integer, or a float's bit pattern when the instruction compares floats.
+            -- 192.0 is 0x43400000, and comparing that number against a float is true where the game
+            -- says false.
+            if isFloat and type(argument) == 'number' and math.type(argument) == 'integer' then
+                return wordAsFloat(argument)
             end
-            return self:intRegister(argument.r)
+            return argument
         end
         local a = value(left)
         local b = value(right)

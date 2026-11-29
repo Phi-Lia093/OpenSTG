@@ -72,11 +72,17 @@ class Transcription:
     def argument(self, ins: dict, index: int) -> str:
         return binary.argument_text(ins, index, self.names)
 
-    def read_argument(self, ins: dict, index: int) -> str:
-        """An argument that is read, so a mask bit means a register on any position."""
+    def read_argument(self, ins: dict, index: int, is_float: bool = False) -> str:
+        """An argument that is read, so a mask bit means a register on any position.
+
+        A comparison of floats takes the same word as a float, so a literal among its arguments is
+        written as the float it is. Writing the integer view would give the comparison a bit pattern
+        to compare against, which is true where the game says false.
+        """
         if ins['mask'] & (1 << index):
-            word = ins['args'][index]
-            return f'{{r = {binary.as_int(word)}}}'
+            return f'{{r = {binary.as_int(ins["args"][index])}}}'
+        if is_float:
+            return binary.as_float(ins['args'][index])
         return binary.argument_text(ins, index, self.names)
 
     def instructions_at(self, time: int) -> str:
@@ -115,7 +121,7 @@ class Transcription:
                 # destination -- so a mask bit means a register to read on either of them. The plain
                 # argument text would write the first one as a bare number, because for every other
                 # instruction the first argument is a destination.
-                arguments = ', '.join(self.read_argument(ins, i)
+                arguments = ', '.join(self.read_argument(ins, i, binary.CONDITIONS[opcode][1])
                                       for i in range(len(ins['args'])))
                 name = self.names.get(opcode, f'OP{opcode}')
                 lines.append(f'      e:{name}({arguments})')
@@ -144,6 +150,12 @@ class Transcription:
                     lines.append(f'        goto {label(target)}')
                     lines.append('      end')
                 else:
+                    # A jump is an instruction, and the binary records it like any other. The `goto`
+                    # is what moves; this call is what reports it, so that the two sequences can be
+                    # compared position by position.
+                    arguments = ', '.join(str(binary.as_int(ins['args'][i]))
+                                          for i in range(len(ins['args'])))
+                    lines.append(f'      e:JUMP({arguments})')
                     lines.append(f'      e:setClock({clock})')
                     lines.append(f'      goto {label(target)}')
 

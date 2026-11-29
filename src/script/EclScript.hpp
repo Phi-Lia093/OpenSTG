@@ -35,6 +35,31 @@ ZunResult Run(Enemy *enemy);
 
 bool Active(Enemy *enemy);
 
+// The subroutine the enemy's running coroutine was built for, or -1 when none is running.
+//
+// A script's position lives in its coroutine, so it belongs to one subroutine. When the engine moves
+// an enemy to another one -- `CallEclSub` does it, and every spawn, call, interrupt and callback goes
+// through it -- the coroutine has to be replaced, or the enemy keeps running the script it started
+// with while its `subId` says otherwise.
+i32 RunningSubroutine(Enemy *enemy);
+
+// Whether a script's own call is running. A subroutine that changed while one was is not a reason
+// to replace the caller -- the caller is suspended inside it.
+bool InsideCall();
+
+// Starts a periodic callback beside the running script.
+//
+// The callback gets its own coroutine and its own clock; the script keeps its own, so an enemy that
+// is waiting in the middle of its script is still waiting there when the callback has finished.
+// Returns false when the callback has no Lua form, in which case the caller should run it through
+// the interpreter as it always did.
+bool StartCallback(Enemy *enemy, i32 subId);
+
+// Advances the callback if one is running. True while one still is.
+bool RunCallback(Enemy *enemy);
+
+bool CallbackActive(Enemy *enemy);
+
 void Release(Enemy *enemy);
 
 void Shutdown();

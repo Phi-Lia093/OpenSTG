@@ -1,4 +1,5 @@
 #include "core/Supervisor.hpp"
+#include "core/BackendLog.hpp"
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_log.h>
@@ -69,6 +70,10 @@ void Supervisor::CheckTiming()
 {
     f64 timeDiff;
     f64 perfDiff;
+
+    // The frame number every line of the backend log is stamped with. Advanced here because this is
+    // the game's own per-frame entry, before anything that runs within a frame.
+    BackendLog::AdvanceFrame();
 
     if (!this->checkTiming)
     {
@@ -513,7 +518,15 @@ ZunResult Supervisor::AddedCallback(Supervisor *arg)
     arg->isInEnding = FALSE;
     arg->renderSkipFrames = 0;
     arg->lastTotalPlayTimeUpdate = SDL_GetTicks();
-    g_Rng.SetSeed(arg->lastTotalPlayTimeUpdate);
+    // The seed, from the clock unless it is given.
+    //
+    // A run that is compared with another has to draw the same numbers in the same order, and the
+    // clock makes that impossible: a script that branches on a random number follows a different
+    // branch each time, and the two traces differ for a reason that is not a fault. TH07_DEBUG_RNG
+    // fixes it, so that the same stage can be run twice and compared instruction for instruction.
+    const char *fixedSeed = SDL_getenv("TH07_DEBUG_RNG");
+    g_Rng.SetSeed(fixedSeed && *fixedSeed ? (u16)strtoul(fixedSeed, nullptr, 10)
+                                         : arg->lastTotalPlayTimeUpdate);
     if (!arg->midiOutput)
     {
         arg->midiOutput = new MidiOutput;
@@ -1211,6 +1224,7 @@ void Supervisor::UpdateTime()
 {
     u32 timeSinceLastTime;
     u64 time;
+
 
     time = SDL_GetTicks();
     if (time < this->currentTime)

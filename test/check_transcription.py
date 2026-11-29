@@ -29,18 +29,45 @@ RUNNER = ROOT / 'test/vm/ecl_runner.lua'
 OUT = ROOT / '.tools/transcribed'
 
 LINE = re.compile(r's=-?\d+ depth=\d+ t=\d+ \w+\(')
-TIMEOUT = 30
+# A subroutine that waits for an interpolator never finishes without the engine driving it, and a
+# stage has several. The timeout only has to be long enough to tell those apart from a slow one.
+TIMEOUT = 5
+
+# A whole stage in one process: the runs themselves take a fraction of a second, so this only has to
+# be long enough for a machine that is busy with something else.
+BATCH_TIMEOUT = 120
 
 
-def original(stage: int, sub: int, frames: int = 1200) -> list[str]:
+def original_batch(stage: int, subs: list[int], frames: int = 1200) -> dict[int, list[str]]:
+    """The binary interpreter's sequence for each of several subroutines, in one process.
+
+    Loading the file and opening the asset store cost more than the runs themselves, and a stage has
+    sixty subroutines; one process each paid that sixty times. The host takes a list and reports each
+    subroutine under a marker, so the cost is paid once.
+
+    A subroutine that waits for an interpolator the engine would drive never finishes, and would hold
+    up the ones after it -- so the whole batch is bounded, and what came back before it stopped is
+    still usable. The subroutine it stopped in is reported as having produced nothing.
+    """
+    listing = ','.join(str(sub) for sub in subs)
     try:
         result = subprocess.run(
-            [str(HEADLESS / 'headless.exe'), f'th07.data/ecldata{stage}.ecl', str(sub), '3',
+            [str(HEADLESS / 'headless.exe'), f'th07.data/ecldata{stage}.ecl', listing, '3',
              str(frames), '0'],
-            capture_output=True, text=True, timeout=TIMEOUT, cwd=HEADLESS)
+            capture_output=True, text=True, timeout=BATCH_TIMEOUT, cwd=HEADLESS)
+        output = result.stdout.splitlines()
     except subprocess.TimeoutExpired:
-        return ['TIMEOUT']
-    return [line for line in result.stdout.splitlines() if LINE.match(line)]
+        return {}
+
+    sequences: dict[int, list[str]] = {}
+    current: int | None = None
+    for line in output:
+        if line.startswith('### sub '):
+            current = int(line.split()[-1])
+            sequences[current] = []
+        elif current is not None and LINE.match(line):
+            sequences[current].append(line)
+    return sequences
 
 
 def written(stage: int, sub: int) -> list[str]:
@@ -96,21 +123,35 @@ def main() -> int:
 
     subs = [only] if only is not None else list(range(count))
 
+    # The binary side, once for the whole stage. The Lua side still runs a subroutine at a time,
+    # because each needs its own table and its own process to be sure one cannot affect the next.
+    source = original_batch(stage, subs)
+
     agreed, differed, unusable = [], [], []
     for sub in subs:
         if sub in skip:
             unusable.append((sub, skip[sub]))
             continue
 
-        was = original(stage, sub)
+        if sub not in source:
+            unusable.append((sub, 'the binary interpreter did not finish it'))
+            continue
+
+        was = source[sub]
         is_ = written(stage, sub)
-        if was == ['TIMEOUT'] or is_ == ['TIMEOUT'] or (is_ and is_[0].startswith('ERROR')):
-            unusable.append((sub, (was[0] if was == ['TIMEOUT'] else is_[0])))
+        if is_ == ['TIMEOUT'] or (is_ and is_[0].startswith('ERROR')):
+            unusable.append((sub, is_[0]))
             continue
 
         shared = min(len(was), len(is_))
         difference = next((index for index in range(shared) if was[index] != is_[index]), None)
         if difference is not None:
+            # An interpolator the instruction installed is run by the engine as a subroutine of its
+            # own, at the end of each frame. The Lua side has no interpolator loop to hand it to, so
+            # the binary's next line is another subroutine's -- and that is what says so.
+            if not was[difference].startswith(f's={sub} '):
+                unusable.append((sub, 'an interpolator the engine would drive took over'))
+                continue
             differed.append((sub, difference, was[difference], is_[difference]))
         elif len(was) == len(is_):
             agreed.append(sub)

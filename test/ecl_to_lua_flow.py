@@ -158,7 +158,11 @@ def argument_text(ins: dict, index: int, names: dict[int, str]) -> str:
         # 0x461c8800, which as an integer is 1176274944, and a look-up for that finds nothing.
         number = as_int(word)
         if index == 0:
-            return str(number)
+            # A destination, and marked as one. Writing it plainly would be indistinguishable from a
+            # literal at the other end: the game decides whether an argument names a register from
+            # the instruction's mask, and the mask is rebuilt from what the script passes -- so a
+            # bare number is a literal and the register is never touched.
+            return f'{{w = {number}}}'
         return f'{{r = {number}}}'
     if is_float:
         return as_float(word)

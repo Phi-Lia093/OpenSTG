@@ -75,11 +75,28 @@ int main(int argc, char **argv)
 {
     if (argc < 3)
     {
-        fprintf(stderr, "usage: %s <file.ecl> <sub> [difficulty] [frames]\n", argv[0]);
+        fprintf(stderr, "usage: %s <file.ecl> <sub[,sub...]> [difficulty] [frames] [seed]\n",
+                argv[0]);
         return 2;
     }
 
-    const i32 sub = atoi(argv[2]);
+    // One or more subroutines, comma separated.
+    //
+    // Loading the file and opening the asset store are the expensive part of a run, and a comparison
+    // over a stage asks for every subroutine in it; running one per process paid that cost once per
+    // subroutine. Each subroutine still gets a fresh enemy and a fresh sequence, so the runs are the
+    // same as they would be one at a time.
+    i32 subs[512];
+    i32 subCount = 0;
+    for (const char *cursor = argv[2]; *cursor && subCount < 512;)
+    {
+        subs[subCount++] = (i32)strtol(cursor, (char **)&cursor, 10);
+        while (*cursor == ',' || *cursor == ' ')
+        {
+            cursor++;
+        }
+    }
+
     const i32 difficulty = argc > 3 ? atoi(argv[3]) : 3;
     const i32 frames = argc > 4 ? atoi(argv[4]) : 600;
 
@@ -94,10 +111,13 @@ int main(int argc, char **argv)
         fprintf(stderr, "cannot load %s\n", argv[1]);
         return 1;
     }
-    if (sub < 0 || sub >= (i32)g_EclManager.eclFile->subCount)
+    for (i32 which = 0; which < subCount; which++)
     {
-        fprintf(stderr, "no subroutine %d\n", (int)sub);
-        return 1;
+        if (subs[which] < 0 || subs[which] >= (i32)g_EclManager.eclFile->subCount)
+        {
+            fprintf(stderr, "no subroutine %d\n", (int)subs[which]);
+            return 1;
+        }
     }
 
     // What the game sets up before a run, and a bare allocation does not. A zero where a negative
@@ -125,6 +145,15 @@ int main(int argc, char **argv)
     // corrupt whatever they are built from rather than give them empty contents.
     static AnmManager anmManager;
     g_AnmManager = &anmManager;
+
+    for (i32 which = 0; which < subCount; which++)
+    {
+    const i32 sub = subs[which];
+    printf("### sub %d\n", (int)sub);
+
+    // The generator starts again for each subroutine, so that a script which draws a random number
+    // does not depend on how many numbers the one before it drew.
+    g_Rng.SetSeed((u16)seed);
 
     Enemy *enemy = new Enemy();
     memset((void *)enemy, 0, sizeof(Enemy));
@@ -179,5 +208,7 @@ int main(int argc, char **argv)
                 (int)enemy->currentContext.subId);
     }
     delete enemy;
+    } // for each subroutine
+
     return 0;
 }

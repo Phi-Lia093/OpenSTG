@@ -1,4 +1,5 @@
 #include "game/EnemyManager.hpp"
+#include "core/BackendLog.hpp"
 
 #include "script/AnmIdx.hpp"
 #include "ui/AsciiManager.hpp"
@@ -71,6 +72,10 @@ EnemyEclContext::EnemyEclContext()
 Enemy *EnemyManager::SpawnEnemy(i32 eclSubId, ZunVec3 *pos, i32 life, i32 itemDrop, i32 score,
                                 u8 mirror)
 {
+    // Which subroutine is asked for. The mid-stage boss appears in one interpreter and not the
+    // other, and no instruction names it, so the request has to be watched at the door.
+    BackendLog::Line("spawn", "enemy", "sub=%d x=%.1f y=%.1f", (int)eclSubId,
+                     (double)pos->x, (double)pos->y);
     Enemy *enemy;
     i32 i;
 
@@ -113,6 +118,10 @@ Enemy *EnemyManager::SpawnEnemy(i32 eclSubId, ZunVec3 *pos, i32 life, i32 itemDr
 Enemy *EnemyManager::SpawnEnemyEx(i32 eclSubId, ZunVec3 *pos, i32 life, i32 itemDrop, i32 score,
                                   EclContextArgs *args)
 {
+    // Which subroutine is asked for. The mid-stage boss appears in one interpreter and not the
+    // other, and no instruction names it, so the request has to be watched at the door.
+    BackendLog::Line("spawn", "enemy", "sub=%d x=%.1f y=%.1f", (int)eclSubId,
+                     (double)pos->x, (double)pos->y);
     Enemy *enemy;
     i32 i;
 

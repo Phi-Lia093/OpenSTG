@@ -1,4 +1,6 @@
 #include "script/EclManager.hpp"
+#include "core/BackendLog.hpp"
+#include "script/EclOpcodeNames.hpp"
 #include "script/EclDebug.hpp"
 #include "script/EclScript.hpp"
 
@@ -101,6 +103,13 @@ void EclManager::Unload()
 
 ZunResult EclManager::CallEclSub(EnemyEclContext *ctx, i16 subId)
 {
+    // Every way a subroutine is entered passes through here -- a spawn, a plain call, an interrupt,
+    // any of the three callbacks the engine runs on its own -- so this is the one place that can
+    // say where a subroutine came from. The mid-stage boss is started by something and no
+    // instruction names it; this finds out what.
+    BackendLog::Line("ecl", "enter", "sub=%d time=%d wait=%d", (int)subId,
+                     (int)ctx->time.current, (int)ctx->waitTimer.GetCurrent());
+
     ctx->curInstr = this->subTable[subId];
     ctx->time = 0;
     ctx->waitTimer = 0;
@@ -137,6 +146,19 @@ i32 EclManager::GetVarValue(Enemy *enemy, i32 eclVar)
     case ECL_VAR_LOCAL_INT2_4:
         return enemy->currentContext.eclContextArgs.intVars2[3];
     case ECL_VAR_DIFFICULTY:
+        // Logged because a difficulty test that answers the wrong number sends a script down the
+        // branch for another difficulty, and nothing about the instruction says so: four conditionals
+        // in a row, all of them taken, and the spell card that should have started is simply skipped.
+        {
+            static int traced = 0;
+            if (traced < 40)
+            {
+                traced++;
+                BackendLog::Line("ecl", "difficulty", "value=%d mask=%u",
+                                 (int)g_GameManager.difficulty,
+                                 (unsigned)g_GameManager.difficultyMask);
+            }
+        }
         return g_GameManager.difficulty;
     case ECL_VAR_RANK:
         return g_GameManager.rank.rank;
@@ -830,7 +852,9 @@ void EclManager::EndSpellcard()
 // into a scope the loop could not jump into.
 void EclManager::RunInterrupt(Enemy *enemy, EclRawInstr *instr)
 {
-    if (!EclManager::RunningFromScript)
+    // `instr` is null when this is reached from a script: there is no instruction in the file to
+    // move past, because the script's position is its coroutine's.
+    if (!EclManager::RunningFromScript && instr)
     {
         enemy->currentContext.curInstr = (EclRawInstr *)((u8 *)instr + instr->size);
     }
@@ -884,6 +908,10 @@ ZunResult EclManager::ExecuteInstruction(Enemy *enemy, EclRawInstr *instr)
     f32 delta;
     f32 exitAngle;
     f32 lerpDelta;
+            // A conditional that decides not to jump breaks out of the switch without saying
+            // anything, so the flag would still hold whatever the previous instruction left. Reset
+            // it here: "held" then means this instruction held, and only this one.
+            EclManager::LastComparisonHeld = false;
             switch (instr->id)
             {
             case ECL_UNIMP:
@@ -895,8 +923,12 @@ ZunResult EclManager::ExecuteInstruction(Enemy *enemy, EclRawInstr *instr)
                 *GET_INT_PTR(enemy, 2) -= 1;
                 if (GET_INT_VALUE(enemy, 2) <= 0)
                 {
+                    // The count ran out: no jump. Recorded so that a transcription -- which takes the
+                    // `goto` itself -- learns the same answer this function would have acted on.
+                    EclManager::LastComparisonHeld = false;
                     break;
                 }
+                EclManager::LastComparisonHeld = true;
             case ECL_JUMP:
                 enemy->currentContext.time.current = instr->args[0].i;
                 // Through the enemy's context, not a local: this function is called from the loop,
@@ -1156,6 +1188,11 @@ ZunResult EclManager::ExecuteInstruction(Enemy *enemy, EclRawInstr *instr)
                 enemy->currentContext = enemy->savedContextStack[enemy->stackDepth];
                 return ZUN_RESTART_LOOP;
             case ECL_SET_ANM:
+                // What the enemy is being told to look like. This is the instruction whose effect is
+                // the whole of what the screen shows for an enemy, so it is written down with the
+                // fields that identify the owner in a way two runs agree on.
+                BackendLog::Anm("SET_ANM", enemy->currentContext.subId, GET_INT_VALUE(enemy, 0),
+                                "primary");
                 g_AnmManager->SetAnmIdxAndExecuteScript(
                     &enemy->primaryVm, GET_INT_VALUE(enemy, 0) + ANM_SCRIPT_ENEMY_ARRAY);
                 break;
@@ -2191,6 +2228,34 @@ void EclManager::UpdateFrame(Enemy *enemy, EclRawInstr *instr)
 
 ZunResult EclManager::RunEcl(Enemy *enemy)
 {
+    // What this enemy is going to be run by, and why. A subroutine that is spawned and then executes
+    // nothing but its terminator is one whose script was never entered, and the answer is in these
+    // two numbers.
+    {
+        static int traced = 0;
+        if (traced < 200000 && enemy->currentContext.subId != 1 && enemy->currentContext.subId != 3)
+        {
+            traced++;
+            BackendLog::Line("ecl", "run-ecl", "sub=%d wants=%d active=%d", 
+                             (int)enemy->currentContext.subId,
+                             (int)EclScript::Wants(enemy), (int)EclScript::Active(enemy));
+        }
+    }
+
+    static int loggedEnter = 0;
+    if (loggedEnter < 60 && enemy->currentContext.subId != 1)
+    {
+        loggedEnter++;
+        FILE *file = fopen("ecl_debug.txt", "a");
+        if (file)
+        {
+            fprintf(file, "RunEcl sub=%d enemy=%p wants=%d\n",
+                    (int)enemy->currentContext.subId, (void *)enemy,
+                    (int)EclScript::Wants(enemy));
+            fclose(file);
+        }
+    }
+
     // A script from assets/ecl/, if there is one and it has been asked for.
     //
     // The whole of the loop below is skipped when it runs: the script owns the control flow the loop
@@ -2199,15 +2264,69 @@ ZunResult EclManager::RunEcl(Enemy *enemy)
     // runs exactly as it always did.
     if (EclScript::Wants(enemy))
     {
+        // An interrupt that something outside the script asked for.
+        //
+        // The loop below checks this at the top of every frame and moves the enemy into the
+        // interrupt's subroutine. A script skips that loop, so it never saw the request -- and a boss
+        // that spends its script waiting to be interrupted stood still for the whole fight, with its
+        // timer at zero, which is exactly what the sixth stage's boss did.
+        if (enemy->runInterrupt >= 0)
+        {
+            EclScript::Release(enemy);
+            EclManager::RunInterrupt(enemy, nullptr);
+        }
+
+        // A periodic callback fires beside the script, not in place of it.
+        //
+        // The interpreter runs one as a call: the caller's context is saved, the callback gets its own
+        // clock and registers, and returning puts the caller back where it was. Starting the callback
+        // in the script's own coroutine instead would lose the script's position -- which is what
+        // threw away the subroutine that spawns the mid-stage boss.
+        if (enemy->periodicCallbackSub >= 0)
+        {
+            enemy->periodicCounter++;
+            if (enemy->periodicCounter.GetCurrent() >= enemy->periodicTimer.GetCurrent())
+            {
+                enemy->periodicCounter = 0;
+                if (EclScript::Active(enemy) && EclScript::StartCallback(enemy, enemy->periodicCallbackSub))
+                {
+                    // Started; it is advanced below, alongside the script.
+                }
+                else
+                {
+                    // No Lua form for the callback, or no script to run it beside. The interpreter's
+                    // own way still works, and running it is the same thing it always did.
+                    enemy->savedContextStack[enemy->stackDepth] = enemy->currentContext;
+                    enemy->currentContext.eclContextArgs = enemy->savedEclContextArgs;
+                    g_EclManager.CallEclSub(&enemy->currentContext, (i16)enemy->periodicCallbackSub);
+                    if (enemy->stackDepth < ENEMY_STACK_SIZE)
+                    {
+                        enemy->stackDepth++;
+                    }
+                    enemy->currentContext.isPeriodicSub = 1;
+                }
+            }
+        }
+
+        // The engine may have moved this enemy to another subroutine since the last frame, and a
+        // script's position belongs to one subroutine. A coroutine built for the old one has to go,
+        // or the enemy runs the script it started with while its `subId` names a different one --
+        // which is what left the mid-stage boss standing still for the whole of its script.
+        if (EclScript::Active(enemy) && !EclScript::InsideCall() &&
+            EclScript::RunningSubroutine(enemy) != enemy->currentContext.subId)
+        {
+            EclScript::Release(enemy);
+        }
+
         if (EclScript::Active(enemy) || EclScript::Start(enemy))
         {
             const ZunResult scripted = EclScript::Run(enemy);
+            EclScript::RunCallback(enemy);
             // A script keeps its own position in its coroutine, so there is no cursor to fix.
             EclManager::UpdateFrame(enemy, nullptr);
             return scripted;
         }
     }
-
     EclInterp *interp2;
     i32 posModified;
     f32 t2;
@@ -2281,6 +2400,12 @@ restart:
         {
             EclDebug::Instr(enemy, instr, instr->size);
             EclDebug::EclSequence::Instruction(enemy, instr);
+            // The same line the script side writes, from the same place in the meaning: this is the
+            // instruction the interpreter is about to perform, and what the comparison looks for.
+            BackendLog::Instruction(enemy, enemy->currentContext.subId, instr,
+                                    (i32)(instr->size - (i32)sizeof(EclRawInstr)) /
+                                        (i32)sizeof(AnyArg),
+                                    EclOpcodeNames::Of(instr->id));
             if ((instr->skipInstrOnDifficulty & g_GameManager.difficultyMask) == 0)
             {
                 goto skip;

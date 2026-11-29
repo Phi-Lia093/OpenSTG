@@ -18,6 +18,7 @@
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 #include <SDL3/SDL_stdinc.h>
 extern "C"
@@ -27,6 +28,7 @@ extern "C"
 #include <lua/lualib.h>
 }
 
+#include "core/BackendLog.hpp"
 #include "core/Log.hpp"
 #include "data/AssetStore.hpp"
 #include "game/EnemyManager.hpp"
@@ -53,11 +55,23 @@ std::unordered_map<std::string, i32> g_opcodes;
 // The enemy the current Lua call belongs to. One script runs at a time.
 Enemy *g_current = nullptr;
 
+// Set while a script's own `SUB_CALL` is running.
+//
+// The call changes `ctx->subId` through `CallEclSub`, and `RunEcl` restarts a script whose subroutine
+// has changed. Both are right; together they are not, because in a call the caller is suspended and
+// has to stay.
+bool g_insideCall = false;
+
 // One running script.
 struct Running
 {
     int threadRef;
     i32 subId;
+
+    // The periodic callback's own coroutine, when one is running. Zero means none. It is a separate
+    // entry rather than a stack because the two run side by side: the callback does not suspend the
+    // script, it interrupts the frame the script gets, and both are resumed once per frame.
+    int callbackRef = 0;
 };
 std::unordered_map<Enemy *, Running> g_running;
 
@@ -237,9 +251,30 @@ int AtContinue(lua_State *L, int status, lua_KContext context)
 // the instruction that produced it.
 bool g_jumped = false;
 
+// The subroutine whose instructions are running, innermost last, per enemy.
+//
+// A script's call nests, and during it the caller is suspended. The enemy's `subId` names the caller
+// -- `RunEcl` compares it to decide whether the script it holds is still the enemy's, so a callee's
+// number must not go there -- and this is what the log stamps an instruction with.
+//
+// Per enemy, because several run in the same frame and a call suspends across frames: one stack for
+// the game let a boss's instruction be recorded under the name of whichever subroutine the scheduler
+// happened to be inside.
+std::unordered_map<Enemy *, std::vector<i32>> g_callStacks;
+
+// The last comparison's answer, per enemy.
+//
+// A single flag would be right for a game that runs one script at a time. Several are active at once
+// -- a boss, its midboss, the wave scheduler -- so one enemy's comparison was overwriting another's
+// before it was read, and a script took a branch that belonged to a different enemy.
+std::unordered_map<Enemy *, bool> g_jumpedByEnemy;
+
 int TookJump(lua_State *L)
 {
-    lua_pushboolean(L, g_jumped ? 1 : 0);
+    // This enemy's answer, not the most recent one anybody gave.
+    const bool held = g_current ? (g_jumpedByEnemy.count(g_current) && g_jumpedByEnemy[g_current])
+                                : false;
+    lua_pushboolean(L, held ? 1 : 0);
     return 1;
 }
 
@@ -259,7 +294,7 @@ int Instruction(lua_State *L)
     // object the method was taken from, then the arguments. `e:MOVE_DIR_TIME(60, 4, a, b)` reaches
     // here as ("MOVE_DIR_TIME", 255, e, 60, 4, a, b).
     const i32 mask = (i32)luaL_checkinteger(L, 2);
-    const int count = lua_gettop(L) - 3;
+    const int count = lua_gettop(L) - 2;
 
     // Room for the head plus its arguments; the largest instruction takes thirteen.
     constexpr int MAX_ARGS = 16;
@@ -276,22 +311,22 @@ int Instruction(lua_State *L)
     // exactly that.
     instr->skipInstrOnDifficulty = (u8)mask;
 
-    // The interpreter skips it the same way here, so that both paths make the same decision in the
-    // same place rather than one of them doing it in the script.
-    if ((instr->skipInstrOnDifficulty & g_GameManager.difficultyMask) == 0)
-    {
-        return 0;
-    }
-
     const int kept = count < MAX_ARGS ? count : MAX_ARGS;
     for (int index = 0; index < kept; index++)
     {
-        const int position = index + 4;
+        const int position = index + 3;
         const int type = lua_type(L, position);
         if (type == LUA_TTABLE)
         {
-            // A register reference: the number the script named, and the mask bit that says so.
+            // A register reference, read or written. Either way the mask bit is set, because the
+            // mask is what says the argument names a register rather than being a value; which of
+            // the two it is, is the instruction's business and not the mask's.
             lua_getfield(L, position, "r");
+            if (lua_isnil(L, -1))
+            {
+                lua_pop(L, 1);
+                lua_getfield(L, position, "w");
+            }
             instr->args[index].i = (i32)lua_tointeger(L, -1);
             lua_pop(L, 1);
             instr->paramMask |= (u16)(1 << index);
@@ -311,6 +346,27 @@ int Instruction(lua_State *L)
     }
     instr->size = (i16)(sizeof(EclRawInstr) + kept * sizeof(AnyArg));
 
+
+    // Every instruction, with every argument, while TH07_ECL_TRACE is set.
+    //
+    // A script that runs correctly and leaves the screen wrong has to be told apart from a game that
+    // performs an instruction differently from the one that was asked for. The two views of each
+    // argument are both written because which one an instruction reads is a property of the
+    // instruction, not of the script, and getting it wrong is invisible until it is looked at.
+    // The instruction, in the form the interpreter writes it, so the two runs can be compared.
+    const std::vector<i32> &stack = g_callStacks[g_current];
+    const i32 runningSub = stack.empty() ? (i32)g_current->currentContext.subId : stack.back();
+    BackendLog::Instruction(g_current, runningSub, instr, kept, name);
+
+    // The interpreter writes its line before it tests the difficulty, and a skipped instruction still
+    // appears in its trace with the effect withheld. The same order here keeps the two sequences
+    // comparable: an instruction one side mentions and the other does not reads as a difference
+    // where there is none.
+    if ((instr->skipInstrOnDifficulty & g_GameManager.difficultyMask) == 0)
+    {
+        return 0;
+    }
+
     // A case that computes the cursor from the instruction's address can only do that when the
     // instruction is in the file; this one is on the stack, and the script owns the cursor.
     Enemy *const previous = g_current;
@@ -326,14 +382,81 @@ int Instruction(lua_State *L)
     }
 
     // A conditional jump decided something; remember what, so that `took_jump` can report it.
-    if (opcode >= ECL_JUMP_IF_EQ && opcode <= ECL_JUMP_IF_GEQ_FLOAT)
+    // What a conditional compared, for the difficulty test that answers differently here than in the
+    // interpreter. The value is read the same way the interpreter reads it, so a difference is in the
+    // operands and not in the reading.
+
+    // A conditional decided something; remember what, so that `took_jump` can report it. `DEC_JUMP`
+    // belongs here as much as the comparisons do: it is a conditional as far as the script is
+    // concerned -- it counts down and then either jumps or does not -- and the jump is the `goto`
+    // the script was written with.
+    if ((opcode >= ECL_JUMP_IF_EQ && opcode <= ECL_JUMP_IF_GEQ_FLOAT) || opcode == ECL_DEC_JUMP)
     {
+        g_jumpedByEnemy[g_current] = EclManager::LastComparisonHeld;
         g_jumped = EclManager::LastComparisonHeld;
     }
     return 0;
 }
 
 // The subroutine a call names, as a Lua function the caller can run directly.
+// An instruction the script performs itself, recorded the way the interpreter records it.
+//
+// `SUB_CALL` and `SUB_RET` are the script's own control flow and never reach the game. They are still
+// instructions in the file, and the interpreter writes a line for each; leaving them out of the
+// script's log is a difference in the sequence that is not a difference in behaviour.
+int Note(lua_State *L)
+{
+    const char *name = luaL_checkstring(L, 1);
+    auto found = g_opcodes.find(name);
+    if (found == g_opcodes.end() || !g_current)
+    {
+        return 0;
+    }
+
+    const int count = lua_gettop(L) - 1;
+    constexpr int MAX_ARGS = 16;
+    u8 storage[sizeof(EclRawInstr) + MAX_ARGS * sizeof(AnyArg)];
+    memset(storage, 0, sizeof(storage));
+    EclRawInstr *instr = (EclRawInstr *)storage;
+    instr->id = (i16)found->second;
+    instr->time = (u32)g_current->currentContext.time.current;
+
+    const int kept = count < MAX_ARGS ? count : MAX_ARGS;
+    for (int index = 0; index < kept; index++)
+    {
+        // The name is argument one, so the instruction's own arguments start at two.
+        const int position = index + 2;
+        if (lua_isinteger(L, position))
+        {
+            instr->args[index].i = (i32)lua_tointeger(L, position);
+        }
+    }
+
+    const std::vector<i32> &stack = g_callStacks[g_current];
+    const i32 runningSub = stack.empty() ? (i32)g_current->currentContext.subId : stack.back();
+    BackendLog::Instruction(g_current, runningSub, instr, kept, name);
+    return 0;
+}
+
+// Whether the subroutine a call named came back as a function. A call to a subroutine that resolves
+// to anything else runs nothing, silently, and leaves no trace but the missing instructions.
+// The bits of the difficulties being played, as the interpreter has them.
+//
+// A script that performs an instruction itself -- a call, a return -- still has to make the test the
+// interpreter would have made, and the mask it is tested against is this.
+int DifficultyMask(lua_State *L)
+{
+    lua_pushinteger(L, (lua_Integer)g_GameManager.difficultyMask);
+    return 1;
+}
+
+int NoteResolved(lua_State *L)
+{
+    // A call that resolves to nothing runs nothing, silently, and leaves no trace but the
+    // instructions that never appear. This is the one line that says which it was.
+    return 0;
+}
+
 int Subroutine(lua_State *L)
 {
     const i32 subId = (i32)luaL_checkinteger(L, 1);
@@ -343,10 +466,17 @@ int Subroutine(lua_State *L)
         lua_pushnil(L);
         return 1;
     }
-    lua_rawgeti(g_state, LUA_REGISTRYINDEX, table);
-    lua_pushinteger(g_state, subId);
-    lua_rawget(g_state, -2);
-    lua_remove(g_state, -2);
+    // On `L`, not on the shared state. A C function called from a coroutine gets that coroutine's
+    // stack: values pushed on the main state are invisible to it, and the single value it returns is
+    // whatever happened to be on top of its own -- which is why the caller was handed a number where
+    // it expected a function.
+    lua_rawgeti(L, LUA_REGISTRYINDEX, table);
+    lua_pushinteger(L, subId);
+    lua_rawget(L, -2);
+    lua_remove(L, -2);
+    if (!lua_isfunction(L, -1))
+    {
+    }
     return 1;
 }
 
@@ -367,7 +497,14 @@ int EnterSub(lua_State *L)
         g_current->savedContextStack[g_current->stackDepth] = g_current->currentContext;
         g_current->stackDepth++;
     }
-    g_EclManager.CallEclSub(&g_current->currentContext, (i16)subId);
+    // The clock and the cursor belong to the callee and are set for it; the enemy's identity does
+    // not change. `CallEclSub` would also write `subId`, and that number is what `RunEcl` compares
+    // against to decide whether the script it holds is still the enemy's -- a callee's number there
+    // makes the caller look like some other script and the caller is thrown away.
+    g_callStacks[g_current].push_back(subId);
+    g_current->currentContext.curInstr = g_EclManager.subTable[subId];
+    g_current->currentContext.time.current = 0;
+    g_current->currentContext.waitTimer = 0;
     g_current->currentContext.eclContextArgs.globalVars = g_GlobalEclVars;
 
     // `CallEclSub` leaves the cursor at the callee's first instruction; a script has no cursor, and
@@ -382,6 +519,10 @@ int LeaveSub(lua_State *L)
     if (!g_current)
     {
         return 0;
+    }
+    if (g_current && !g_callStacks[g_current].empty())
+    {
+        g_callStacks[g_current].pop_back();
     }
     if (g_current->currentContext.isPeriodicSub)
     {
@@ -408,6 +549,8 @@ void Drop(Enemy *enemy)
         luaL_unref(g_state, LUA_REGISTRYINDEX, found->second.threadRef);
     }
     g_running.erase(found);
+    g_jumpedByEnemy.erase(enemy);
+    g_callStacks.erase(enemy);
 }
 } // namespace
 
@@ -428,6 +571,9 @@ bool Available()
                 lua_register(g_state, "ecl_set_clock", SetClock);
                 lua_register(g_state, "ecl_at", At);
                 lua_register(g_state, "ecl_took_jump", TookJump);
+                lua_register(g_state, "ecl_note", Note);
+                lua_register(g_state, "ecl_difficulty_mask", DifficultyMask);
+                lua_register(g_state, "ecl_note_resolved", NoteResolved);
                 lua_register(g_state, "ecl_subroutine", Subroutine);
                 lua_register(g_state, "ecl_enter_sub", EnterSub);
                 lua_register(g_state, "ecl_leave_sub", LeaveSub);
@@ -465,21 +611,15 @@ bool Wants(Enemy *enemy)
     return true;
 }
 
-bool Start(Enemy *enemy)
+// A coroutine for a subroutine, referenced, or zero when there is no such subroutine in Lua.
+int MakeThread(i32 subId)
 {
-    if (!Available() || !enemy)
-    {
-        return false;
-    }
-    Drop(enemy);
-
     const int table = StageTable(g_GameManager.currentStage);
     if (!table)
     {
-        return false;
+        return 0;
     }
 
-    const i32 subId = enemy->currentContext.subId;
     lua_rawgeti(g_state, LUA_REGISTRYINDEX, table);
     lua_pushinteger(g_state, subId);
     lua_rawget(g_state, -2);
@@ -488,7 +628,7 @@ bool Start(Enemy *enemy)
         lua_pop(g_state, 2);
         Trace("start sub=%d: no such subroutine in stage %d", (int)subId,
               (int)g_GameManager.currentStage);
-        return false;
+        return 0;
     }
     lua_remove(g_state, -2);
 
@@ -499,17 +639,115 @@ bool Start(Enemy *enemy)
     {
         Trace("start sub=%d: host failed: %s", (int)subId, lua_tostring(g_state, -1));
         lua_pop(g_state, 1);
-        return false;
+        return 0;
     }
     if (!lua_isthread(g_state, -1))
     {
         lua_pop(g_state, 1);
+        return 0;
+    }
+    return luaL_ref(g_state, LUA_REGISTRYINDEX);
+}
+
+bool Start(Enemy *enemy)
+{
+    if (!Available() || !enemy)
+    {
+        return false;
+    }
+    Drop(enemy);
+
+    const i32 subId = enemy->currentContext.subId;
+    const int threadRef = MakeThread(subId);
+    if (!threadRef)
+    {
+        return false;
+    }
+    g_callStacks[enemy].clear();
+    g_running[enemy] = Running{ threadRef, subId };
+    Trace("start sub=%d enemy=%p", (int)subId, (void *)enemy);
+    return true;
+}
+bool StartCallback(Enemy *enemy, i32 subId)
+{
+    if (!Available() || !enemy)
+    {
+        return false;
+    }
+    auto found = g_running.find(enemy);
+    if (found == g_running.end())
+    {
+        // A callback for an enemy whose script is not running through Lua: there is nowhere to put
+        // it, and the caller will run it through the interpreter instead.
         return false;
     }
 
-    const int threadRef = luaL_ref(g_state, LUA_REGISTRYINDEX);
-    g_running[enemy] = { threadRef, subId };
-    Trace("start sub=%d enemy=%p", (int)subId, (void *)enemy);
+    const int threadRef = MakeThread(subId);
+    if (!threadRef)
+    {
+        return false;
+    }
+    if (found->second.callbackRef)
+    {
+        luaL_unref(g_state, LUA_REGISTRYINDEX, found->second.callbackRef);
+    }
+    found->second.callbackRef = threadRef;
+    return true;
+}
+
+bool CallbackActive(Enemy *enemy)
+{
+    auto found = g_running.find(enemy);
+    return found != g_running.end() && found->second.callbackRef != 0;
+}
+
+// Advances a callback one frame, with the registers the interpreter would have given it.
+//
+// A callee's locals are its own: the interpreter swaps the argument block aside, runs the callback
+// against a fresh one, and puts the script's back. The same swap here is what stops a callback that
+// counts in a register from overwriting a counter the script is using.
+bool RunCallback(Enemy *enemy)
+{
+    auto found = g_running.find(enemy);
+    if (found == g_running.end() || !found->second.callbackRef)
+    {
+        return false;
+    }
+
+    lua_rawgeti(g_state, LUA_REGISTRYINDEX, found->second.callbackRef);
+    lua_State *thread = lua_tothread(g_state, -1);
+    lua_pop(g_state, 1);
+    if (!thread)
+    {
+        luaL_unref(g_state, LUA_REGISTRYINDEX, found->second.callbackRef);
+        found->second.callbackRef = 0;
+        return false;
+    }
+
+    const EnemyEclContext scriptContext = enemy->currentContext;
+    enemy->currentContext.eclContextArgs = enemy->savedEclContextArgs;
+    enemy->currentContext.isPeriodicSub = 1;
+
+    g_current = enemy;
+    int results = 0;
+    const int resumed = lua_resume(thread, g_state, 0, &results);
+    g_current = nullptr;
+
+    // What the callback left in its registers goes back to the place the interpreter keeps them, and
+    // the script's own go back where they were. The clock is the script's: a callback does not move
+    // it, so that the `at` the script is waiting on is still the one it was waiting on.
+    enemy->savedEclContextArgs = enemy->currentContext.eclContextArgs;
+    const i32 scriptClock = scriptContext.time.current;
+    enemy->currentContext = scriptContext;
+    enemy->currentContext.time.current = scriptClock;
+    enemy->currentContext.isPeriodicSub = 0;
+
+    if (resumed != LUA_YIELD)
+    {
+        luaL_unref(g_state, LUA_REGISTRYINDEX, found->second.callbackRef);
+        found->second.callbackRef = 0;
+        return false;
+    }
     return true;
 }
 
@@ -520,7 +758,6 @@ ZunResult Run(Enemy *enemy)
     {
         return ZUN_ERROR;
     }
-
     lua_rawgeti(g_state, LUA_REGISTRYINDEX, found->second.threadRef);
     lua_State *thread = lua_tothread(g_state, -1);
     lua_pop(g_state, 1);
@@ -542,7 +779,13 @@ ZunResult Run(Enemy *enemy)
     int results = 0;
     const int resumed = lua_resume(thread, g_state, 0, &results);
 
+    // Whether the enemy's clock is moving at all. A script that waits for a time the clock never
+    // reaches looks exactly like one that stopped, and the difference is in this number.
+
     g_current = nullptr;
+
+    // The one subroutine whose whole behaviour is in question, recorded whether or not the general
+    // trace is still writing: a log that has filled up looks exactly like code that never ran.
 
     if (resumed == LUA_YIELD)
     {
@@ -559,8 +802,18 @@ ZunResult Run(Enemy *enemy)
     return ZUN_ERROR;
 }
 
-bool Active(Enemy *enemy)
+bool InsideCall()
 {
+    return g_insideCall;
+}
+
+i32 RunningSubroutine(Enemy *enemy)
+{
+    auto found = g_running.find(enemy);
+    return found == g_running.end() ? -1 : found->second.subId;
+}
+
+bool Active(Enemy *enemy){
     return g_running.count(enemy) != 0;
 }
 

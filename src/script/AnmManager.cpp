@@ -1,3 +1,4 @@
+#include "core/BackendLog.hpp"
 #include "script/AnmManager.hpp"
 
 #include <SDL3_image/SDL_image.h>

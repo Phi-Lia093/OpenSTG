@@ -25,12 +25,16 @@ local EclRunner = {}
 -- Every method is on the table itself, so a plain lookup is what the metatable falls back to.
 EclRunner.__index = EclRunner
 
--- An instruction whose difficulty mask is not every difficulty.
+-- An instruction whose difficulty mask is not every difficulty, written as `op(mask, name, ...)`.
 --
--- The mask decides which difficulties run the instruction. The comparison here is of the sequence the
--- script produces, so the mask is dropped and the instruction recorded under its own name -- which
--- difficulty it belongs to is the game's decision, made where the instruction runs.
+-- Recorded whether or not the difficulty runs it, because that is what the game does: its trace line
+-- is written before the mask is tested, so a skipped instruction still appears in the sequence. Only
+-- the effect is conditional, and that is `runsOn`.
 function EclRunner:op(mask, name, ...)
+    if not self:runsOn(mask) then
+        self:record(name, ...)
+        return
+    end
     local method = self[name]
     if method then
         return method(self, ...)

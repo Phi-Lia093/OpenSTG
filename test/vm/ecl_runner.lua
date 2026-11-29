@@ -51,9 +51,34 @@ function EclRunner:derefInt(value)
     return value
 end
 
+-- A literal argument arrives as the word the file holds. For an int instruction that word is the
+-- value; for a float one it is the bit pattern, and comparing it as an integer compares 90.0's
+-- pattern against a float -- true where the game says false. The conversion is the same one
+-- `derefFloat` does for a register, applied to a constant.
+local function wordAsFloat(word)
+    return string.unpack('<f', string.pack('<I4', word & 0xFFFFFFFF))
+end
+
+-- The number a float instruction means by a word.
+--
+-- A float instruction writes its register reference as a float, so 10000 is stored as 0x461c5000.
+-- The original resolves it with `GetFloatVarValue(args[i].f)`, which reads the word as a float and
+-- takes that number. Doing the same here keeps the write side and the read side naming the same
+-- register: without it, `RAND_FLOAT_ADD` wrote 1176260608 and the comparison that followed read it
+-- back as 10000, and the two are different slots.
+local function asFloatRegister(word)
+    if type(word) ~= 'number' then
+        return word
+    end
+    if word > 0x40000000 or word < -0x40000000 then
+        return math.floor(wordAsFloat(word))
+    end
+    return word
+end
+
 function EclRunner:derefFloat(value)
     if type(value) == 'table' then
-        return self:floatRegister(value.r)
+        return self:floatRegister(asFloatRegister(value.r))
     end
     return value
 end
@@ -206,6 +231,8 @@ function EclRunner:registerTable(id)
 end
 
 function EclRunner:floatTable(id)
+    -- The key a float instruction means, so that a write and a later read name the same slot.
+    id = asFloatRegister(id)
     if id >= LOCAL_FIRST and id <= LOCAL_LAST then
         if not self.localFloats then
             self.localInts = {}
@@ -226,6 +253,27 @@ end
 --   10021..10023 player position        10024 angle to the player
 --   10025 current time 10026 distance    10027 life  10028 shot type
 local READ_ONLY_FIRST, READ_ONLY_LAST = 10016, 10028
+
+-- The same facts read as floats. A position is a float in the game, and a script that copies 10018
+-- into a register is asking for where the enemy is, not for the number of the variable.
+function EclRunner:readOnlyFloat(id)
+    if id == 10016 then
+        return (self.difficulty or 0) + 0.0
+    elseif id == 10017 then
+        return (self.rank or 16) + 0.0
+    elseif id == 10018 then
+        return (self.enemyPos or { x = 192.0, y = 384.0 }).x
+    elseif id == 10019 then
+        return (self.enemyPos or { x = 192.0, y = 384.0 }).y
+    elseif id == 10021 then
+        return self.playerPos.x
+    elseif id == 10022 then
+        return self.playerPos.y
+    elseif id == 10025 then
+        return self.clock + 0.0
+    end
+    return 0.0
+end
 
 function EclRunner:readOnlyInt(id)
     if id == 10016 then
@@ -277,10 +325,18 @@ function EclRunner:setIntRegister(id, value)
 end
 
 function EclRunner:floatRegister(id)
-    local value = self.floatRegisters[id]
+    -- The game's own facts are read as floats too: 10018 is the enemy's x, and a script that
+    -- copies it into a register means the position, not the number 10018.
+    if id >= READ_ONLY_FIRST and id <= READ_ONLY_LAST then
+        return self:readOnlyFloat(id)
+    end
+    -- Which table, by the same rule the write side uses: a number local to this call lives on the
+    -- frame, and reading the shared table instead would find nothing a callee had just written.
+    local store = self:floatTable(id)
+    local value = store[id]
     if value == nil then
         value = 0.0
-        self.floatRegisters[id] = value
+        store[id] = value
     end
     return value
 end
@@ -526,6 +582,8 @@ end
 -- The comparison itself is not recorded. The jump it replaces is, by the block it guarded never
 -- having run; recording it as well would put a line in the trace that the game's own trace has only
 -- when the jump is taken.
+-- The number a word stands for, read as the type the instruction says it is.
+--
 function EclRunner:compare(left, test, right, opcodeName, isFloat, ...)
     -- The comparison is recorded, because in the binary it is an instruction like any other: the
     -- trace has a line for it whether or not it jumps, and the block it skipped simply does not
@@ -546,13 +604,17 @@ function EclRunner:compare(left, test, right, opcodeName, isFloat, ...)
     -- entry would find the int table's default of zero for a float instruction, and a value the
     -- script had set would be invisible.
     local function value(argument)
-        if type(argument) ~= 'table' then
-            return argument
+        if type(argument) == 'table' then
+            if isFloat then
+                return self:floatRegister(argument.r)
+            end
+            return self:intRegister(argument.r)
         end
-        if isFloat then
-            return self:floatRegister(argument.r)
+        -- A literal: an integer or a float's bit pattern, depending on the instruction.
+        if isFloat and type(argument) == 'number' and math.type(argument) == 'integer' then
+            return wordAsFloat(argument)
         end
-        return self:intRegister(argument.r)
+        return argument
     end
 
     left = value(left)
@@ -787,11 +849,11 @@ end
 
 -- A value the game holds about a boss. The runner answers zero: what a script does with it is not
 -- this instruction's meaning, and the comparison records that the script asked.
-function EclRunner:GET_BOSS_INT(register, which)
-    self:record('GET_BOSS_INT', register, which)
-which = self:derefInt(which)
+function EclRunner:GET_BOSS_INT(register, which, ...)
+    -- Three words: where it writes, which fact it asks for, and one more the game keeps. All three
+    -- are recorded because the original records all three.
+    self:record('GET_BOSS_INT', register, which, ...)
     self:registerTable(register)[register] = 0
-
 end
 
 

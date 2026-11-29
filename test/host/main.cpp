@@ -14,6 +14,7 @@
 
 #include <windows.h>
 
+#include "core/Rng.hpp"
 #include "data/AssetStore.hpp"
 #include "game/BulletManager.hpp"
 #include "game/EffectManager.hpp"
@@ -106,6 +107,13 @@ int main(int argc, char **argv)
     g_Supervisor.effectiveFramerateMultiplier = 1.0f;
     g_GameManager.difficulty = difficulty;
     g_GameManager.difficultyMask = 1u << difficulty;
+
+    // The generator's seed, given rather than left to whatever the object held. A script that
+    // branches on a random number cannot be compared otherwise: two runs of the same interpreter
+    // would disagree with each other. The seed is an input, not something either side decides.
+    const u32 seed = argc > 5 ? (u32)strtoul(argv[5], nullptr, 10) : 0;
+    g_Rng.SetSeed((u16)seed);
+    printf("seed %u\n", seed);
 
     // The managers the interpreter calls into. They are the game's own globals, constructed by the
     // game's own code; what they lack is a world behind them. The instructions whose work would

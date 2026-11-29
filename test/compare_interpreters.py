@@ -30,17 +30,18 @@ LINE = re.compile(r's=-?\d+ depth=\d+ t=\d+ \w+\(')
 STOPPED = 'stopped where an instruction needed the game'
 
 
-def run_original(sub: int, difficulty: int, frames: int, ecl: str) -> tuple[list[str], bool]:
+def run_original(sub: int, difficulty: int, frames: int, ecl: str,
+                 seed: int = 0) -> tuple[list[str], bool]:
     result = subprocess.run([str(HEADLESS / 'headless.exe'), f'th07.data/{ecl}', str(sub),
-                             str(difficulty), str(frames)],
+                             str(difficulty), str(frames), str(seed)],
                             capture_output=True, text=True, timeout=300, cwd=HEADLESS)
     lines = [line for line in result.stdout.splitlines() if LINE.match(line)]
     return lines, STOPPED in result.stderr
 
 
-def run_lua(stage: Path, sub: int, difficulty: int, steps: int) -> list[str] | None:
+def run_lua(stage: Path, sub: int, difficulty: int, steps: int, seed: int = 0) -> list[str] | None:
     result = subprocess.run([str(DRIVER), str(RUNNER), str(stage), str(sub), str(steps),
-                             str(difficulty), '0'],
+                             str(difficulty), str(seed)],
                             capture_output=True, text=True, timeout=300)
     if result.returncode != 0:
         return None
@@ -56,6 +57,8 @@ def main() -> int:
     parser.add_argument('--frames', type=int, default=1200)
     parser.add_argument('--steps', type=int, default=30000)
     parser.add_argument('--show', type=int, default=0)
+    parser.add_argument('--seed', type=int, default=0,
+                        help="the generator's seed, given to both sides")
     args = parser.parse_args()
 
     if not (HEADLESS / 'headless.exe').exists():
@@ -90,8 +93,8 @@ def main() -> int:
     shorter = []
 
     for sub in subs:
-        original, stopped = run_original(sub, args.difficulty, args.frames, args.ecl)
-        lua = run_lua(stage, sub, args.difficulty, args.steps)
+        original, stopped = run_original(sub, args.difficulty, args.frames, args.ecl, args.seed)
+        lua = run_lua(stage, sub, args.difficulty, args.steps, args.seed)
         if lua is None:
             unreachable.append((sub, 'the Lua runner could not run it'))
             continue

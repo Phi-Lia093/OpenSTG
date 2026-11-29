@@ -99,6 +99,31 @@ The twelve that differ do so for two reasons, and neither is a disagreement abou
 Both are the boundary of running the interpreter without the game, not a fault in either
 interpreter. They are the same subroutines that the recording could not check either.
 
+### What disappears when the scripts go back into the game
+
+Two of those reasons are not the Lua side's to implement, and it is worth being clear about why,
+because it changes what has to be compared.
+
+The interpolator loop is in `RunEcl`'s end-of-frame section, not in the instruction stream. It walks
+`enemy->currentContext.interps`, advances a timer, applies an easing curve and calls one of
+`g_EclInterpFuncs` -- which are `EclManager::MathLerp` and `MathCubicInterp`, engine functions, not
+scripts. A script's only part in it is `INIT_INTERP`, which fills in that array. So when the Lua
+interpreter runs inside the game, it writes the same array and the game's own code does the rest;
+there is nothing to reimplement.
+
+`SPAWN_ENEMY_REL` is the same shape. The script asks for an enemy; `EnemyManager::SpawnEnemyEx`
+makes it and starts its script. The Lua side has no enemy manager to call, so the comparison stops
+there -- but in the game it calls the same manager the original does.
+
+In both cases the difference is that the comparison runs the two interpreters *without* the game,
+where one of them has a manager to reach and the other does not. Neither is a difference in what the
+scripts say.
+
+So the count that matters is not "how many subroutines agree completely" but "does every instruction
+they share agree". On the first stage that is 26 complete agreements and 32 subroutines whose
+instructions agree up to the first instruction that needs a manager. No subroutine disagrees about an
+instruction it executed.
+
 ### The two hand-written subroutines
 
 Subroutines 35 and 36 of the first stage mis-nest under the converter and are written by hand. Under

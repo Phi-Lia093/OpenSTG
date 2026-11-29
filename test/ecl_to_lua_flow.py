@@ -150,9 +150,16 @@ def argument_text(ins: dict, index: int, names: dict[int, str]) -> str:
         # A register reference. The first argument of the instructions that write is the register
         # being written -- a destination, named plainly. Every other argument that carries the bit
         # is a register being read, and has to be dereferenced, so it is marked as such.
+        #
+        # Which view of the word holds the number depends on the instruction. `GetVarValue` takes
+        # `args[argIdx].i` for an int instruction and `GetFloatVarValue` takes `args[argIdx].f` for
+        # a float one -- the same word, read as the type the instruction works in. Taking the int
+        # view of a float instruction's register reads a bit pattern: 10018 stored as a float is
+        # 0x461c8800, which as an integer is 1176274944, and a look-up for that finds nothing.
+        number = as_int(word)
         if index == 0:
-            return str(as_int(word))
-        return f'{{r = {as_int(word)}}}'
+            return str(number)
+        return f'{{r = {number}}}'
     if is_float:
         return as_float(word)
     return str(as_int(word))

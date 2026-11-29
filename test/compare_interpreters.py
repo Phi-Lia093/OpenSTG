@@ -29,20 +29,34 @@ RUNNER = ROOT / 'test/vm/ecl_runner.lua'
 LINE = re.compile(r's=-?\d+ depth=\d+ t=\d+ \w+\(')
 STOPPED = 'stopped where an instruction needed the game'
 
+# How long one subroutine's run may take. The interpreter is given a frame count rather than a
+# deadline, so a subroutine waiting on a clock that never arrives would otherwise run until the
+# caller gave up -- ten minutes per subroutine, times every subroutine, is the whole batch.
+RUN_TIMEOUT = 60
+
 
 def run_original(sub: int, difficulty: int, frames: int, ecl: str,
                  seed: int = 0) -> tuple[list[str], bool]:
-    result = subprocess.run([str(HEADLESS / 'headless.exe'), f'th07.data/{ecl}', str(sub),
-                             str(difficulty), str(frames), str(seed)],
-                            capture_output=True, text=True, timeout=300, cwd=HEADLESS)
+    # Bounded, because a subroutine that loops without ever reaching an instruction above its clock
+    # never ends: the interpreter is asked for one frame at a time and there is nothing to say when
+    # to stop. A timeout turns that into a reported failure rather than a hung comparison.
+    try:
+        result = subprocess.run([str(HEADLESS / 'headless.exe'), f'th07.data/{ecl}', str(sub),
+                                 str(difficulty), str(frames), str(seed)],
+                                capture_output=True, text=True, timeout=RUN_TIMEOUT, cwd=HEADLESS)
+    except subprocess.TimeoutExpired:
+        return [], True
     lines = [line for line in result.stdout.splitlines() if LINE.match(line)]
     return lines, STOPPED in result.stderr
 
 
 def run_lua(stage: Path, sub: int, difficulty: int, steps: int, seed: int = 0) -> list[str] | None:
-    result = subprocess.run([str(DRIVER), str(RUNNER), str(stage), str(sub), str(steps),
-                             str(difficulty), str(seed)],
-                            capture_output=True, text=True, timeout=300)
+    try:
+        result = subprocess.run([str(DRIVER), str(RUNNER), str(stage), str(sub), str(steps),
+                                 str(difficulty), str(seed)],
+                                capture_output=True, text=True, timeout=RUN_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        return None
     if result.returncode != 0:
         return None
     return [line for line in result.stdout.splitlines() if LINE.match(line)]

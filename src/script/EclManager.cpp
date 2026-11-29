@@ -821,84 +821,65 @@ void EclManager::EndSpellcard()
     g_Stage.spellCardState = SPELLCARD_STATE_INACTIVE;
 }
 
-ZunResult EclManager::RunEcl(Enemy *enemy)
+// An interrupt, entered as a call.
+//
+// The interpreter reached this by a label inside the instruction switch, from two places: the
+// `SET_RUN_INTERRUPT` case and the top of the loop when an interrupt was pending. It is its own
+// function now because the switch has moved into one -- the label would have had to travel with it
+// to a scope the loop could not jump into.
+void EclManager::RunInterrupt(Enemy *enemy, EclRawInstr *instr)
 {
-    EclInterp *interp2;
-    i32 posModified;
-    f32 t2;
-    i32 interpIdx2;
-    u32 anmDirection;
-    f32 t1;
-    ZunVec3 unused_e4;
+    enemy->currentContext.curInstr = (EclRawInstr *)((u8 *)instr + instr->size);
+    if (!enemy->noStackRet)
+    {
+        enemy->savedContextStack[enemy->stackDepth] = enemy->currentContext;
+    }
+    g_EclManager.CallEclSub(&enemy->currentContext, enemy->interrupts[enemy->runInterrupt]);
+    if (enemy->stackDepth < ENEMY_STACK_SIZE)
+    {
+        enemy->stackDepth = enemy->stackDepth + 1;
+    }
+    enemy->runInterrupt = -1;
+}
+
+// One instruction, with the game's own meaning for it.
+//
+// This is the second half of RunEcl's loop, on its own. The loop asked whether the
+// instruction at the cursor runs this frame; this is what happens when the answer was yes.
+// A case that moves the cursor itself -- a call, a return, an interrupt -- says so by
+// returning ZUN_RESTART_LOOP, which means the same thing the `goto restart` it replaced did.
+ZunResult EclManager::ExecuteInstruction(Enemy *enemy, EclRawInstr *instr)
+{
     ZunVec3 moveVec;
     ZunVec3 relEnemySpawnPos;
-    AnyArg relSpawnInstrArgs[7];
     ZunVec3 absEnemySpawnPos;
-    AnyArg absSpawnInstrArgs[7];
     ZunVec3 pointItemPos;
-    i32 pointItemIdx;
-    i32 numPointItems;
     ZunVec3 itemDropPos;
-    i32 itemDropIdx;
-    i32 numDrops;
     ZunVec3 particleVel;
+    AnyArg relSpawnInstrArgs[7];
+    AnyArg absSpawnInstrArgs[7];
+    i32 arg;
     i32 bossIdx;
     i32 healthIdx;
-    f32 exitAngle;
-    AnyArg *effectInstrArgs;
-    i32 laserIdx;
-    AnyArg *laserInstrArgs;
-    EnemyLaserShooter *laserProps;
-    BulletCommand *bulletCommand;
-    EnemyBulletShooter *bulletProps;
-    AnyArg *bulletInstrArgs;
-    EclInterp *interp;
     i32 interpIdx;
+    i32 itemDropIdx;
+    i32 laserIdx;
+    i32 numDrops;
+    i32 numPointItems;
+    i32 pointItemIdx;
+    EnemyBulletShooter * bulletProps;
+    EnemyLaserShooter * laserProps;
+    BulletCommand * bulletCommand;
+    AnyArg * bulletInstrArgs;
+    AnyArg * laserInstrArgs;
+    AnyArg * effectInstrArgs;
+    EclInterp * interp;
+    i32 arg2;
+    f32 angle;
+    f32 speed;
+    f32 delta;
+    f32 exitAngle;
     f32 lerpDelta;
-    EclRawInstr *instr;
-    i32 arg;
-
-restart:
-    instr = enemy->currentContext.curInstr;
-    EclDebug::Run(enemy);
-    if (enemy->runInterrupt >= 0)
-    {
-        goto handle_interrupt;
-    }
-
-    if (enemy->periodicCallbackSub >= 0)
-    {
-        enemy->periodicCounter++;
-        if (enemy->periodicCounter.GetCurrent() >= enemy->periodicTimer.GetCurrent())
-        {
-            enemy->periodicCounter = 0;
-            enemy->savedContextStack[enemy->stackDepth] = enemy->currentContext;
-            enemy->currentContext.eclContextArgs = enemy->savedEclContextArgs;
-            g_EclManager.CallEclSub(&enemy->currentContext, (i16)enemy->periodicCallbackSub);
-            if (enemy->stackDepth < ENEMY_STACK_SIZE)
-            {
-                enemy->stackDepth++;
-            }
-            instr = enemy->currentContext.curInstr;
-            enemy->currentContext.isPeriodicSub = 1;
-        }
-    }
-    for (;;)
-    {
-        if (enemy->currentContext.waitTimer.GetCurrent() > 0)
-        {
-            enemy->currentContext.waitTimer--;
-            enemy->currentContext.time--;
-            goto exit;
-        }
-        if (enemy->currentContext.time == instr->time)
-        {
-            EclDebug::Instr(enemy, instr, instr->size);
-            EclDebug::EclSequence::Instruction(enemy, instr);
-            if ((instr->skipInstrOnDifficulty & g_GameManager.difficultyMask) == 0)
-            {
-                goto skip;
-            }
             switch (instr->id)
             {
             case ECL_UNIMP:
@@ -914,8 +895,11 @@ restart:
                 }
             case ECL_JUMP:
                 enemy->currentContext.time.current = instr->args[0].i;
-                instr = (EclRawInstr *)((u8 *)instr + instr->args[1].i);
-                continue;
+                // The cursor moves through the enemy's context rather than a local: this function
+                // is called from the loop, and what the loop reads next is that field.
+                enemy->currentContext.curInstr =
+                    (EclRawInstr *)((u8 *)instr + instr->args[1].i);
+                return ZUN_RESTART_LOOP;
             case ECL_SET_INT:
                 *GET_INT_PTR(enemy, 0) = GET_INT_VALUE(enemy, 1);
                 break;
@@ -1016,7 +1000,7 @@ restart:
                 {
                     if (interp->fn && interp->args[7].f != instr->args[0].f)
                     {
-                        continue;
+                        return ZUN_RESTART_LOOP;
                     }
                     interp->timer = 0;
                     interp->args[7].i = instr->args[0].i;
@@ -1105,8 +1089,9 @@ restart:
                 break;
             jump:
                 enemy->currentContext.time.current = instr->args[2].i;
-                instr = (EclRawInstr *)((u8 *)instr + instr->args[3].i);
-                continue;
+                enemy->currentContext.curInstr =
+                    (EclRawInstr *)((u8 *)instr + instr->args[3].i);
+                return ZUN_RESTART_LOOP;
             case ECL_SUB_CALL:
                 arg = instr->args[0].i;
                 enemy->currentContext.curInstr = (EclRawInstr *)((u8 *)instr + instr->size);
@@ -1120,7 +1105,7 @@ restart:
                 {
                     enemy->stackDepth++;
                 }
-                goto restart;
+                return ZUN_RESTART_LOOP;
             case ECL_SUB_RET:
                 if (enemy->noStackRet)
                 {
@@ -1133,7 +1118,7 @@ restart:
                     enemy->currentContext.isPeriodicSub = 0;
                 }
                 enemy->currentContext = enemy->savedContextStack[enemy->stackDepth];
-                goto restart;
+                return ZUN_RESTART_LOOP;
             case ECL_SET_ANM:
                 g_AnmManager->SetAnmIdxAndExecuteScript(
                     &enemy->primaryVm, GET_INT_VALUE(enemy, 0) + ANM_SCRIPT_ENEMY_ARRAY);
@@ -1585,20 +1570,8 @@ restart:
                 break;
             case ECL_SET_RUN_INTERRUPT:
                 enemy->runInterrupt = GET_INT_VALUE(enemy, 0);
-            handle_interrupt:
-                enemy->currentContext.curInstr = (EclRawInstr *)((u8 *)instr + instr->size);
-                if (!enemy->noStackRet)
-                {
-                    enemy->savedContextStack[enemy->stackDepth] = enemy->currentContext;
-                }
-                g_EclManager.CallEclSub(&enemy->currentContext,
-                                        enemy->interrupts[enemy->runInterrupt]);
-                if (enemy->stackDepth < ENEMY_STACK_SIZE)
-                {
-                    enemy->stackDepth = enemy->stackDepth + 1;
-                }
-                enemy->runInterrupt = -1;
-                goto restart;
+                EclManager::RunInterrupt(enemy, instr);
+                return ZUN_RESTART_LOOP;
             case ECL_SET_LIFE:
                 enemy->life = enemy->maxLife = GET_INT_VALUE(enemy, 0);
                 if (enemy->bossId == 0 && enemy->isBoss)
@@ -1873,6 +1846,100 @@ restart:
             case ECL_FREEZE_ECL_DURING_BOMB:
                 enemy->freezeEclDuringBombs = GET_INT_VALUE(enemy, 0);
                 break;
+            }
+    return ZUN_SUCCESS;
+}
+
+ZunResult EclManager::RunEcl(Enemy *enemy)
+{
+    EclInterp *interp2;
+    i32 posModified;
+    f32 t2;
+    i32 interpIdx2;
+    u32 anmDirection;
+    f32 t1;
+    ZunVec3 unused_e4;
+    ZunVec3 moveVec;
+    ZunVec3 relEnemySpawnPos;
+    AnyArg relSpawnInstrArgs[7];
+    ZunVec3 absEnemySpawnPos;
+    AnyArg absSpawnInstrArgs[7];
+    ZunVec3 pointItemPos;
+    i32 pointItemIdx;
+    i32 numPointItems;
+    ZunVec3 itemDropPos;
+    i32 itemDropIdx;
+    i32 numDrops;
+    ZunVec3 particleVel;
+    i32 bossIdx;
+    i32 healthIdx;
+    f32 exitAngle;
+    AnyArg *effectInstrArgs;
+    i32 laserIdx;
+    AnyArg *laserInstrArgs;
+    EnemyLaserShooter *laserProps;
+    BulletCommand *bulletCommand;
+    EnemyBulletShooter *bulletProps;
+    AnyArg *bulletInstrArgs;
+    EclInterp *interp;
+    i32 interpIdx;
+    f32 lerpDelta;
+    EclRawInstr *instr;
+    i32 arg;
+
+restart:
+    instr = enemy->currentContext.curInstr;
+    EclDebug::Run(enemy);
+    if (enemy->runInterrupt >= 0)
+    {
+        // A script asked for an interrupt to run. It becomes a call in the enemy's context, and the
+        // loop starts again from wherever that call begins -- which is what the label inside the
+        // switch used to do.
+        EclManager::RunInterrupt(enemy, instr);
+        goto restart;
+    }
+
+    if (enemy->periodicCallbackSub >= 0)
+    {
+        enemy->periodicCounter++;
+        if (enemy->periodicCounter.GetCurrent() >= enemy->periodicTimer.GetCurrent())
+        {
+            enemy->periodicCounter = 0;
+            enemy->savedContextStack[enemy->stackDepth] = enemy->currentContext;
+            enemy->currentContext.eclContextArgs = enemy->savedEclContextArgs;
+            g_EclManager.CallEclSub(&enemy->currentContext, (i16)enemy->periodicCallbackSub);
+            if (enemy->stackDepth < ENEMY_STACK_SIZE)
+            {
+                enemy->stackDepth++;
+            }
+            instr = enemy->currentContext.curInstr;
+            enemy->currentContext.isPeriodicSub = 1;
+        }
+    }
+    for (;;)
+    {
+        if (enemy->currentContext.waitTimer.GetCurrent() > 0)
+        {
+            enemy->currentContext.waitTimer--;
+            enemy->currentContext.time--;
+            goto exit;
+        }
+        if (enemy->currentContext.time == instr->time)
+        {
+            EclDebug::Instr(enemy, instr, instr->size);
+            EclDebug::EclSequence::Instruction(enemy, instr);
+            if ((instr->skipInstrOnDifficulty & g_GameManager.difficultyMask) == 0)
+            {
+                goto skip;
+            }
+            const ZunResult executed = EclManager::ExecuteInstruction(enemy, instr);
+            if (executed == ZUN_ERROR)
+            {
+                return ZUN_ERROR;
+            }
+            if (executed == ZUN_RESTART_LOOP)
+            {
+                goto restart;
             }
 
         skip:

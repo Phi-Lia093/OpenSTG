@@ -436,16 +436,21 @@ class Converter:
         if jump['opcode'] == DEC_JUMP:
             counter = jump['args'][2]
             register = as_int(counter)
-            # The count is whatever the register held when the loop began; the jump decrements
-            # first, so a loop body runs count times.
-            lines.append(f'      for _ = 1, e:intRegister({register}) do')
-            lines.append(f'        e:setIntRegister({register}, e:intRegister({register}) - 1)')
+            # The body runs before the count is tested, so it runs at least once whatever the
+            # register held. A `for` of zero passes would skip it -- and a script whose counter was
+            # never set, which is every script entered on its own rather than by its caller, would
+            # then do nothing at all where the game does one pass. `repeat` says what the binary
+            # says: run, decrement, and go round again while the count is still positive.
+            lines.append(f'      repeat')
+            lines.append(f'        -- the count is taken after the body runs, as the jump does')
+            decrement = True
         else:
             # A loop with no exit never returns to the runner, and the runner is what advances the
             # clock -- so the clock would never move and the loop would spin forever inside one
             # call. `tick` is a point where it always gives up its turn.
             lines.append(f'      while true do')
             lines.append(f'        e:tick()')
+            decrement = False
 
         # The body, minus the instructions that belong to the loop's own bookkeeping.
         #
@@ -469,7 +474,13 @@ class Converter:
         jump_name = self.names.get(jump['opcode'], 'JUMP')
         jump_args = ', '.join(read_argument(jump, index) for index in range(len(jump['args'])))
         lines.append(f'        e:jumped("{jump_name}", {jump["time"]}, {jump_args})')
-        lines.append(f'      end')
+        if decrement:
+            # The decrement belongs to the jump, so it happens after the body and before the test --
+            # which is the order the binary has.
+            lines.append(f'        e:setIntRegister({register}, e:intRegister({register}) - 1)')
+            lines.append(f'      until e:intRegister({register}) <= 0')
+        else:
+            lines.append(f'      end')
         return lines
 
 

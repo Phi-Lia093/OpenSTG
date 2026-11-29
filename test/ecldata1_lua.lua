@@ -21,29 +21,31 @@ return {
       e:SPAWN_PARTICLES(20, 64, -1)
       e:SET_INT(10012, 133)
       -- loop +176..+200: jumps back with clock 0
-      for _ = 1, e:intRegister(10012) do
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(0)
         e:SPAWN_PARTICLES(20, 4, -1)
         e:jumped("DEC_JUMP", 3, 0, -24, {r = 10012})
-      end
+        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      until e:intRegister(10012) <= 0
       e:at(3)
       e:SET_INT(10012, 700)
       -- loop +244..+268: jumps back with clock 3
-      for _ = 1, e:intRegister(10012) do
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(3)
         e:SPAWN_PARTICLES(20, 2, -1)
         e:jumped("DEC_JUMP", 6, 3, -24, {r = 10012})
-      end
+        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      until e:intRegister(10012) <= 0
       e:at(6)
       e:SET_INT(10012, 60)
       e:SET_FLOAT(1176260608, 1.0)
       e:SET_FLOAT(1176261632, 1.0)
       e:SET_FLOAT(1176262656, 1.0)
       -- loop +372..+696: jumps back with clock 6
-      for _ = 1, e:intRegister(10012) do
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(6)
         e:SPAWN_PARTICLES(20, 1, -1)
         e:SUB_FLOAT(1176260608, {r = 1176260608}, 0.0016666667070239782)
@@ -62,39 +64,43 @@ return {
         e:at(9)
         e:SET_GLOBAL_EFFECT_COLOR_MUL(1.0, {r = 1176261632}, {r = 1176262656}, {r = 1176260608})
         e:jumped("DEC_JUMP", 9, 6, -324, {r = 10012})
-      end
+        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      until e:intRegister(10012) <= 0
       e:at(9)
       e:SET_INT(10012, 60)
       e:SET_FLOAT(1176260608, 0.0)
       e:SET_FLOAT(1176261632, 0.0)
       -- loop +780..+840: jumps back with clock 9
-      for _ = 1, e:intRegister(10012) do
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(9)
         e:SPAWN_MOVING_PARTICLES(20, 1, -1, {r = 1176260608}, {r = 1176261632}, 0)
         e:SUB_FLOAT(1176260608, {r = 1176260608}, 0.008333333767950535)
         e:jumped("DEC_JUMP", 12, 9, -60, {r = 10012})
-      end
+        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      until e:intRegister(10012) <= 0
       e:at(12)
       e:SET_INT(10012, 933)
       -- loop +884..+920: jumps back with clock 12
-      for _ = 1, e:intRegister(10012) do
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(12)
         e:SPAWN_MOVING_PARTICLES(20, 1, -1, {r = 1176260608}, {r = 1176261632}, 0)
         e:jumped("DEC_JUMP", 15, 12, -36, {r = 10012})
-      end
+        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      until e:intRegister(10012) <= 0
       e:at(15)
       e:SET_INT(10012, 80)
       -- loop +964..+1048: jumps back with clock 15
-      for _ = 1, e:intRegister(10012) do
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(15)
         e:SPAWN_MOVING_PARTICLES(20, 1, -1, {r = 1176260608}, {r = 1176261632}, 0)
         e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.009999999776482582)
         e:ADD_FLOAT(1176261632, {r = 1176261632}, 0.004999999888241291)
         e:jumped("DEC_JUMP", 18, 15, -84, {r = 10012})
-      end
+        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      until e:intRegister(10012) <= 0
       -- loop +1072..+1108: jumps back with clock 18
       while true do
         e:tick()
@@ -109,12 +115,13 @@ return {
       e:SET_INT(10012, {r = 10029})
       e:PLAY_SOUND(5)
       -- loop +36..+60: jumps back with clock 0
-      for _ = 1, e:intRegister(10012) do
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(0)
         e:SPAWN_PARTICLES(17, {r = 10030}, -8355585)
         e:jumped("DEC_JUMP", 4, 0, -24, {r = 10012})
-      end
+        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      until e:intRegister(10012) <= 0
       e:at(4)
       e:SUB_RET()
       return
@@ -524,8 +531,8 @@ return {
       e:SET_INT(10012, 8)
       e:SUB_FLOAT(1176260608, {r = 1176281088}, 3.1415927410125732)
       -- loop +240..+440: jumps back with clock 90
-      for _ = 1, e:intRegister(10012) do
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(90)
         e:only(1).SPAWN_BULLET_PATTERN_SPREAD_ABS(393217, 1, 1, 1075838976, 1065353216, 1176260608, {r = 0}, 516)
         e:only(2).SPAWN_BULLET_PATTERN_SPREAD_ABS(393217, 1, 3, 1077936128, 1065353216, 1176260608, {r = 0}, 516)
@@ -533,7 +540,8 @@ return {
         e:only(8).SPAWN_BULLET_PATTERN_SPREAD_ABS(393217, 2, 5, 1082130432, 1065353216, 1176260608, {r = 1036586971}, 516)
         e:SUB_FLOAT(1176260608, {r = 1176260608}, 0.6283185482025146)
         e:jumped("DEC_JUMP", 92, 90, -200, {r = 10012})
-      end
+        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      until e:intRegister(10012) <= 0
       e:at(142)
       e:MOVE_DIR_TIME(0, 0, 1.5707963705062866, 2.0)
       e:at(2142)
@@ -556,8 +564,8 @@ return {
       e:SET_INT(10012, 8)
       e:SUB_FLOAT(1176260608, {r = 1176281088}, 3.1415927410125732)
       -- loop +240..+440: jumps back with clock 90
-      for _ = 1, e:intRegister(10012) do
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(90)
         e:only(1).SPAWN_BULLET_PATTERN_SPREAD_ABS(655361, 1, 1, 1075838976, 1065353216, 1176260608, {r = 0}, 516)
         e:only(2).SPAWN_BULLET_PATTERN_SPREAD_ABS(655361, 1, 3, 1077936128, 1065353216, 1176260608, {r = 0}, 516)
@@ -565,7 +573,8 @@ return {
         e:only(8).SPAWN_BULLET_PATTERN_SPREAD_ABS(655361, 2, 5, 1082130432, 1065353216, 1176260608, {r = 1036586971}, 516)
         e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.6283185482025146)
         e:jumped("DEC_JUMP", 92, 90, -200, {r = 10012})
-      end
+        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      until e:intRegister(10012) <= 0
       e:at(142)
       e:MOVE_DIR_TIME(0, 0, 1.5707963705062866, 2.0)
       e:at(2142)
@@ -916,8 +925,8 @@ return {
       e:RAND_SIGN_FLOAT(1176260608, 1046857978)
       e:ADD_FLOAT(1176260608, {r = 1176260608}, {r = 1176263680})
       -- loop +448..+648: jumps back with clock 0
-      for _ = 1, e:intRegister(10012) do
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(0)
         e:SUB_FLOAT(1176262656, 3.4000000953674316, {r = 1176262656})
         e:only(4).SPAWN_BULLET_PATTERN_RING_ABS(393221, 4, 1, 1176262656, {r = 1065353216}, 1176263680, {r = 0}, 512)
@@ -925,7 +934,8 @@ return {
         e:only(8).SPAWN_BULLET_PATTERN_RING_ABS(393221, 8, 1, 1176262656, {r = 1065353216}, 1176263680, {r = 0}, 512)
         e:only(8).SPAWN_BULLET_PATTERN_RING_ABS(983045, 4, 1, 1176262656, {r = 1065353216}, 1176260608, {r = 0}, 517)
         e:jumped("DEC_JUMP", 6, 0, -200, {r = 10012})
-      end
+        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      until e:intRegister(10012) <= 0
       e:at(6)
       e:UNIMP()
       e:END()
@@ -964,8 +974,8 @@ return {
       e:SET_FLOAT(1176261632, -1.5707963705062866)
       e:INIT_BULLET_CMD(0, 1, 0, -1, -1, -1082130432, -1082130432)
       -- loop +100..+368: jumps back with clock 0
-      for _ = 1, e:intRegister(10012) do
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(0)
         e:only(1).SPAWN_BULLET_PATTERN_SPREAD_ABS(655362, 3, 1, 1069547520, 1065353216, 1176260608, {r = 1057360530}, 517)
         e:only(2).SPAWN_BULLET_PATTERN_SPREAD_ABS(655362, 5, 1, 1069547520, 1065353216, 1176260608, {r = 1050728828}, 517)
@@ -975,7 +985,8 @@ return {
         e:SPAWN_BULLET_PATTERN_SPREAD_ABS(393219, 1, 5, 1082130432, 1065353216, 1176261632, {r = 0}, 4)
         e:SUB_FLOAT(1176261632, {r = 1176261632}, {r = 1176290304})
         e:jumped("DEC_JUMP", 8, 0, -268, {r = 10012})
-      end
+        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      until e:intRegister(10012) <= 0
       e:at(8)
       e:SUB_RET()
       return
@@ -990,8 +1001,8 @@ return {
       e:SET_ANM(137)
       e:ADD_FLOAT(1176290304, {r = 1176281088}, {r = 1176290304})
       -- loop +140..+364: jumps back with clock 0
-      for _ = 1, e:intRegister(10012) do
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(0)
         e:RAND_FLOAT_ADD(1176291328, 1069547520, -1093874483)
         e:RAND_ADD(10029, 20, 100)
@@ -1003,7 +1014,8 @@ return {
         e:SPAWN_ENEMY_REL(35, {r = 1176260608}, {r = 1176261632}, 0, 1, -2, 10)
         e:SUB_FLOAT(1176290304, {r = 1176290304}, {r = 1176263680})
         e:jumped("DEC_JUMP", 2, 0, -224, {r = 10012})
-      end
+        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      until e:intRegister(10012) <= 0
       e:at(2)
       e:SUB_RET()
       return
@@ -1015,8 +1027,8 @@ return {
       e:SET_FLOAT(1176261632, -1.5707963705062866)
       e:INIT_BULLET_CMD(0, 1, 0, -1, -1, -1082130432, -1082130432)
       -- loop +100..+464: jumps back with clock 0
-      for _ = 1, e:intRegister(10012) do
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(0)
         e:only(1).SPAWN_BULLET_PATTERN_SPREAD_ABS(655362, 3, 1, 1069547520, 1065353216, 1176260608, {r = 1053364187}, 516)
         e:only(2).SPAWN_BULLET_PATTERN_SPREAD_ABS(655362, 5, 1, 1069547520, 1065353216, 1176260608, {r = 1044975579}, 516)
@@ -1029,7 +1041,8 @@ return {
         e:JUMP_IF_NEQ(10000, 0, 0, 72)
         e:SPAWN_BULLET_PATTERN_RING_AIMED(393217, 16, 1, 1065353216, 1065353216, 1176261632, {r = 0}, 5)
         e:jumped("DEC_JUMP", 8, 0, -364, {r = 10012})
-      end
+        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      until e:intRegister(10012) <= 0
       e:at(8)
       e:SUB_RET()
       return
@@ -1376,8 +1389,8 @@ return {
       e:DIV_FLOAT(1176260608, {r = 1176291328}, 1106247680)
       e:INIT_BULLET_CMD(0, 16, 0, 120, -1, 1012560910, -998653952)
       -- loop +348..+600: jumps back with clock 120
-      for _ = 1, e:intRegister(10012) do
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(120)
         e:ADD_FLOAT(1176311808, {r = 1176311808}, {r = 1176260608})
         e:MOD(10000, {r = 10012}, 2)
@@ -1387,7 +1400,8 @@ return {
         e:only(4).SPAWN_BULLET_PATTERN_RANDOM(393217, 2, 1, 1065353216, 1045220557, 1078530011, -1068953637, 530)
         e:only(8).SPAWN_BULLET_PATTERN_RANDOM(393217, 3, 1, 1065353216, 1045220557, 1078530011, -1068953637, 530)
         e:jumped("DEC_JUMP", 123, 120, -252, {r = 10012})
-      end
+        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      until e:intRegister(10012) <= 0
       e:at(123)
       e:SET_PRIMARY_VM_INTERRUPT(1)
       e:at(163)
@@ -1575,8 +1589,8 @@ return {
       e:SET_INT(10012, 80)
       e:SET_FLOAT(1176292352, 1.5707963705062866)
       -- loop +272..+496: jumps back with clock 0
-      for _ = 1, e:intRegister(10012) do
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(0)
         e:RAND_FLOAT_ADD(1176290304, 1086918619, -1068953637)
         e:RAND_FLOAT_ADD(1176291328, 1028443341, -1127428915)
@@ -1588,7 +1602,8 @@ return {
         e:SPAWN_ENEMY_REL(36, {r = 1176260608}, {r = 1176261632}, 0, 1, -2, 10)
         e:ADD_FLOAT(1176292352, {r = 1176292352}, 0.20943951606750488)
         e:jumped("DEC_JUMP", 4, 0, -224, {r = 10012})
-      end
+        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      until e:intRegister(10012) <= 0
       e:at(4)
       e:SET_DESPAWN_ON_OOB(0)
       e:at(4004)
@@ -1607,8 +1622,8 @@ return {
       e:SET_FLOAT(1176261632, 1.0)
       e:SET_FLOAT(1176262656, 0.0)
       -- loop +224..+488: jumps back with clock 0
-      for _ = 1, e:intRegister(10012) do
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(0)
         e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176262656}, {r = 1176261632})
         e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
@@ -1619,7 +1634,8 @@ return {
         e:ADD_FLOAT(1176261632, {r = 1176261632}, 0.4000000059604645)
         e:ADD_FLOAT(1176262656, {r = 1176262656}, 0.2617993950843811)
         e:jumped("DEC_JUMP", 0, 0, -264, {r = 10012})
-      end
+        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      until e:intRegister(10012) <= 0
       e:SUB_RET()
       return
   end,
@@ -1635,8 +1651,8 @@ return {
       e:SET_FLOAT(1176261632, 1.100000023841858)
       e:SET_FLOAT(1176262656, 0.0)
       -- loop +224..+488: jumps back with clock 0
-      for _ = 1, e:intRegister(10012) do
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(0)
         e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176262656}, {r = 1176261632})
         e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
@@ -1647,7 +1663,8 @@ return {
         e:ADD_FLOAT(1176261632, {r = 1176261632}, 0.5)
         e:ADD_FLOAT(1176262656, {r = 1176262656}, 0.13089969754219055)
         e:jumped("DEC_JUMP", 0, 0, -264, {r = 10012})
-      end
+        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      until e:intRegister(10012) <= 0
       e:SUB_RET()
       return
   end,
@@ -1663,8 +1680,8 @@ return {
       e:SET_FLOAT(1176261632, 1.2000000476837158)
       e:SET_FLOAT(1176262656, 0.0)
       -- loop +224..+680: jumps back with clock 0
-      for _ = 1, e:intRegister(10012) do
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(0)
         e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176262656}, {r = 1176261632})
         e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
@@ -1680,7 +1697,8 @@ return {
         e:ADD_FLOAT(1176261632, {r = 1176261632}, 0.6000000238418579)
         e:ADD_FLOAT(1176262656, {r = 1176262656}, 0.13089969754219055)
         e:jumped("DEC_JUMP", 0, 0, -456, {r = 10012})
-      end
+        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      until e:intRegister(10012) <= 0
       e:SUB_RET()
       return
   end,
@@ -1696,8 +1714,8 @@ return {
       e:SET_FLOAT(1176261632, 1.100000023841858)
       e:SET_FLOAT(1176262656, 0.0)
       -- loop +224..+920: jumps back with clock 0
-      for _ = 1, e:intRegister(10012) do
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(0)
         e:INIT_BULLET_CMD(0, 64, 0, 50, 1, {r = 1176262656}, {r = 1176261632})
         e:SPAWN_BULLET_PATTERN_SPREAD_AIMED(524289, 1, 1, 10004.0, {r = 1065353216}, 0.0, 0.0, 576)
@@ -1720,7 +1738,8 @@ return {
         e:ADD_FLOAT(1176261632, {r = 1176261632}, 0.6000000238418579)
         e:ADD_FLOAT(1176262656, {r = 1176262656}, 0.13089969754219055)
         e:jumped("DEC_JUMP", 0, 0, -696, {r = 10012})
-      end
+        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      until e:intRegister(10012) <= 0
       e:SUB_RET()
       return
   end,
@@ -1825,26 +1844,28 @@ return {
       e:SET_INT(10012, 30)
       e:PLAY_SOUND(5)
       -- loop +36..+60: jumps back with clock 0
-      for _ = 1, e:intRegister(10012) do
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(0)
         e:SPAWN_PARTICLES(17, 4, -8355585)
         e:jumped("DEC_JUMP", 4, 0, -24, {r = 10012})
-      end
+        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      until e:intRegister(10012) <= 0
       e:at(4)
       e:SET_INT(10013, {r = 10029})
       e:PLAY_SOUND(16)
       e:SET_ANM(137)
       e:DIV_FLOAT(1176263680, 1086918619, {r = 1176286208})
       -- loop +160..+240: jumps back with clock 4
-      for _ = 1, e:intRegister(10013) do
-        e:setIntRegister(10013, e:intRegister(10013) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(4)
         e:SPAWN_ENEMY_REL(50, 0, 0, 0, 1, -2, 0)
         e:ADD_FLOAT(1176290304, {r = 1176290304}, {r = 1176263680})
         e:NORMALIZE_ANGLE(1176290304)
         e:jumped("DEC_JUMP", 4, 4, -80, {r = 10013})
-      end
+        e:setIntRegister(10013, e:intRegister(10013) - 1)
+      until e:intRegister(10013) <= 0
       e:SUB_RET()
       return
   end,
@@ -1870,8 +1891,8 @@ return {
       e:SET_MOVE_ACCEL(1176260608)
       e:SET_INT(10012, 12)
       -- loop +344..+696: jumps back with clock 120
-      for _ = 1, e:intRegister(10012) do
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(120)
         e:DIV_FLOAT(1176303616, {r = 1176303616}, 1068708659)
         e:ADD_FLOAT(1176260608, {r = 1176302592}, 3.1415927410125732)
@@ -1884,7 +1905,8 @@ return {
         e:SUB_FLOAT(1176260608, {r = 1176260608}, 1.5707963705062866)
         e:only(2).SPAWN_BULLET_PATTERN_SPREAD_ABS(393218, 1, 1, 1061997773, 1061997773, 1176260608, {r = 1070141403}, 578)
         e:jumped("DEC_JUMP", 125, 120, -352, {r = 10012})
-      end
+        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      until e:intRegister(10012) <= 0
       e:at(125)
       e:SET_MOVE_ACCEL(0)
       e:at(135)
@@ -1906,8 +1928,8 @@ return {
       e:SET_INT(10012, 6)
       e:SET_GLOBAL_EFFECT_COLOR_MUL(1.0, 1.0, 1.0, 1.0)
       -- loop +200..+976: jumps back with clock 0
-      for _ = 1, e:intRegister(10012) do
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(0)
         e:at(1)
         e:ADD_FLOAT(1176260608, {r = 1176260608}, 0.19634954631328583)
@@ -1951,7 +1973,8 @@ return {
         e:SPAWN_MOVING_PARTICLES(22, 1, -128, {r = 1176260608}, 0, 0)
         e:PLAY_SOUND(7)
         e:jumped("DEC_JUMP", 10, 0, -776, {r = 10012})
-      end
+        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      until e:intRegister(10012) <= 0
       e:at(10)
       e:PLAY_SOUND(18)
       e:SPAWN_MOVING_PARTICLES(22, 64, -8355585, -998653952, 0, 0)
@@ -2057,14 +2080,15 @@ return {
       e:PLAY_SOUND(16)
       e:SET_ANM(137)
       -- loop +164..+244: jumps back with clock 4
-      for _ = 1, e:intRegister(10013) do
-        e:setIntRegister(10013, e:intRegister(10013) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(4)
         e:SPAWN_ENEMY_REL(54, 0, 0, 0, 1, -2, 0)
         e:ADD_FLOAT(1176291328, {r = 1176291328}, {r = 1176263680})
         e:NORMALIZE_ANGLE(1176290304)
         e:jumped("DEC_JUMP", 4, 4, -80, {r = 10013})
-      end
+        e:setIntRegister(10013, e:intRegister(10013) - 1)
+      until e:intRegister(10013) <= 0
       e:SUB_RET()
       return
   end,
@@ -2083,15 +2107,16 @@ return {
       e:MOVE_ORBIT(120, {r = 1176274944}, {r = 1176275968}, {r = 1176276992}, {r = 1176290304}, {r = 1176291328}, 0, {r = 1176292352})
       e:SET_INT(10012, 12)
       -- loop +244..+380: jumps back with clock 0
-      for _ = 1, e:intRegister(10012) do
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(0)
         e:DIV_FLOAT(1176303616, {r = 1176303616}, 1068708659)
         e:ADD_FLOAT(1176260608, {r = 1176302592}, 3.1415927410125732)
         e:only(4).SPAWN_BULLET_PATTERN_SPREAD_ABS(393221, 3, 1, 1072064102, 1056964608, 1176260608, {r = 1061752795}, 514)
         e:only(8).SPAWN_BULLET_PATTERN_SPREAD_ABS(393221, 3, 2, 1072064102, 1056964608, 1176260608, {r = 1061752795}, 514)
         e:jumped("DEC_JUMP", 8, 0, -136, {r = 10012})
-      end
+        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      until e:intRegister(10012) <= 0
       e:at(68)
       e:SET_DESPAWN_ON_OOB(0)
       e:at(2068)
@@ -2183,14 +2208,15 @@ return {
       e:PLAY_SOUND(16)
       e:SET_ANM(137)
       -- loop +164..+244: jumps back with clock 4
-      for _ = 1, e:intRegister(10013) do
-        e:setIntRegister(10013, e:intRegister(10013) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(4)
         e:SPAWN_ENEMY_REL(57, 0, 0, 0, 1, -2, 0)
         e:ADD_FLOAT(1176291328, {r = 1176291328}, {r = 1176263680})
         e:NORMALIZE_ANGLE(1176290304)
         e:jumped("DEC_JUMP", 4, 4, -80, {r = 10013})
-      end
+        e:setIntRegister(10013, e:intRegister(10013) - 1)
+      until e:intRegister(10013) <= 0
       e:SUB_RET()
       return
   end,
@@ -2211,8 +2237,8 @@ return {
       e:INIT_BULLET_CMD(0, 1, 0, -1, -1, -1082130432, -1082130432)
       e:INIT_BULLET_CMD(1, 16, 0, 60, -1, 1015580809, -998653952)
       -- loop +324..+508: jumps back with clock 0
-      for _ = 1, e:intRegister(10012) do
-        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      repeat
+        -- the count is taken after the body runs, as the jump does
         e:setClock(0)
         e:DIV_FLOAT(1176303616, {r = 1176303616}, 1068708659)
         e:SUB_FLOAT(1176260608, 0.0, {r = 1176302592})
@@ -2222,7 +2248,8 @@ return {
         e:SUB_FLOAT(1176260608, 0.0, {r = 1176302592})
         e:SPAWN_BULLET_PATTERN_RING_ABS(327686, 5, 1, 1056964608, 1056964608, 1176260608, {r = 1078530011}, 529)
         e:jumped("DEC_JUMP", 24, 0, -184, {r = 10012})
-      end
+        e:setIntRegister(10012, e:intRegister(10012) - 1)
+      until e:intRegister(10012) <= 0
       e:at(84)
       e:SET_DESPAWN_ON_OOB(0)
       e:at(2084)

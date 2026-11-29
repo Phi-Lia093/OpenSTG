@@ -565,10 +565,14 @@ function EclRunner:SUB_CALL(subId)
     self.localInts, self.localFloats = {}, {}
     self.currentSub = subId
     self.clock = 0
-    self.returned = false
-    callee(self)
-    -- The callee may have returned early. Its remaining instructions belong to a path it did not
-    -- take, and running them would be the caller's instructions executed inside the callee.
+
+    -- The caller is suspended here and the callee takes its turn. A plain call would run the callee
+    -- to completion before the caller moved on, which is not what happens: a callee can wait for a
+    -- clock of its own, and while it waits the frame is over.
+    coroutine.yield({ call = subId })
+
+    -- Reached when the callee returns: the caller carries on at the instruction after the call, at
+    -- the clock it had when it made it.
     self.localInts, self.localFloats = savedInts, savedFloats
     self.currentSub = savedSub
     self.clock = savedClock
@@ -577,11 +581,11 @@ end
 
 function EclRunner:SUB_RET()
     self:record('SUB_RET')
+    -- Unwinds the callee. The caller's `SUB_CALL` resumes with the state it suspended with, which is
+    -- what makes the caller continue at the instruction after the call.
+    coroutine.yield({ ret = true })
 end
 
-function EclRunner:SUB_RET()
-    self:record('SUB_RET')
-end
 
 -- The test a conditional jump makes, as a value rather than a jump.
 --
@@ -1050,23 +1054,69 @@ function EclRunner:run(script, steps, maxJumps, allSubs, difficulty, startSub, s
     local routine = coroutine.create(script)
     local jumps = 0
 
-    -- Resume until the subroutine waits for time, jumps, or ends.
+    -- The call stack, as coroutines.
     --
-    -- A subroutine that runs off the end of its function is dead; resuming it again is an error
-    -- rather than a wait, so the state is checked first and reported as the end.
+    -- `SUB_CALL` yields `{ call = n }` and leaves the caller suspended exactly where it is; the
+    -- callee becomes the routine being resumed. `SUB_RET` yields `{ ret = true }`, the callee is
+    -- dropped and the caller resumes -- which continues it at the instruction after the call, with
+    -- the clock it had then, because that is what the suspended coroutine still holds.
+    --
+    -- That is the same thing the interpreter does with `savedContextStack`, except nothing has to be
+    -- copied: a coroutine is already a saved context.
+    local stack = {}
+
+    -- Resumes the routine on top of the stack once, and says what it did.
+    --
+    -- `'wait'` is `at` yielding because the clock is behind: the caller has to see it so the clock
+    -- can advance. `'returned'` is a callee that ran off the end of its function without a
+    -- `SUB_RET`, which is a return all the same. `'end'` is the top-level script finishing.
     local function settle()
-        if coroutine.status(routine) == 'dead' then
+        local current = stack[#stack] or routine
+        if coroutine.status(current) == 'dead' then
+            if #stack > 0 then
+                table.remove(stack)
+                return 'returned', nil
+            end
             self.finished = true
             return 'end', 0
         end
-        local ok, kind, target = coroutine.resume(routine, self)
+        local ok, kind, target = coroutine.resume(current, self)
         if not ok then
             error('subroutine failed: ' .. tostring(kind))
+        end
+        if kind == nil then
+            return 'wait', nil
         end
         return kind, target
     end
 
-    local kind, target = settle()
+    -- Settles until the routine on top of the stack has something the clock loop has to act on. A
+    -- call or a return changes which routine is on top and is not one of those; a wait is.
+    local function next_event()
+        while true do
+            local kind, target = settle()
+            if kind == 'wait' or kind == 'end' or kind == 'jump' then
+                return kind, target
+            end
+            if type(kind) == 'table' and kind.call then
+                local callee = self.subs[kind.call]
+                if not callee then
+                    self.finished = true
+                    return 'end', 0
+                end
+                stack[#stack + 1] = coroutine.create(function()
+                    callee(self)
+                end)
+            elseif type(kind) == 'table' and kind.ret then
+                if #stack > 0 then
+                    table.remove(stack)
+                end
+            end
+            -- 'returned' and the call/return cases fall through to the next pass.
+        end
+    end
+
+    local kind, target = next_event()
     local ticks = 0
 
     while not self.finished and ticks < steps do
@@ -1076,12 +1126,13 @@ function EclRunner:run(script, steps, maxJumps, allSubs, difficulty, startSub, s
                 break
             end
             -- Jumping does not advance time; the subroutine lands somewhere and continues.
-            kind, target = settle()
+            kind, target = next_event()
         else
-            -- The subroutine is waiting for a later time.
+            -- 'wait' or 'end': the clock advances either way, which is what the interpreter did --
+            -- it stopped the frame and moved its clock on.
             self.clock = self.clock + 1
             ticks = ticks + 1
-            kind, target = settle()
+            kind, target = next_event()
         end
     end
 

@@ -99,14 +99,39 @@ end
 function E:jumped(name, time, ...)
 end
 
+-- Reading and writing a register from Lua.
+--
+-- The generated scripts use these in their loops: a counted loop reads its counter, and a
+-- decrementing one writes it back. They are not instructions -- the binary did the same work in the
+-- loop condition of a `DEC_JUMP` -- so they go to the game directly rather than through the
+-- instruction path, which has nothing by these names.
+function E:intRegister(id)
+    return ecl_read(id, false)
+end
+
+function E:setIntRegister(id, value)
+    ecl_write(id, value, false)
+end
+
+function E:floatRegister(id)
+    return ecl_read(id, true)
+end
+
+function E:setFloatRegister(id, value)
+    ecl_write(id, value, true)
+end
+
+-- The instruction name a method stands for. Kept as a table so that a name the scripts use but the
+-- host has no method for is reported rather than silently turned into a call of nothing.
 setmetatable(E, {
-    __index = function(_, name)
-        return function(self, ...)
+    __index = function(self, name)
+        return function(...)
             -- The end of a script is not an instruction: opcode -1 is the terminator, not something
-            -- the interpreter dispatches. The script stops here, which the host reads as the enemy's
-            -- script having finished.
+            -- the interpreter dispatches, so there is nothing to hand to the game. The script stops
+            -- here, which the host reads as the script having finished.
             if name == 'END' then
                 coroutine.yield('end')
+                return
             end
             ecl_instruction(name, ...)
         end

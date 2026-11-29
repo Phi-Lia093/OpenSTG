@@ -365,26 +365,6 @@ struct EclManager
     static void MathCubicInterp(Enemy *enemy, EclInterp *interp, f32 t);
     static void BeginSpellcard(Enemy *enemy, EclRawInstr *instr);
     static void EndSpellcard();
-
-    // Runs one instruction, with the game's own meaning for it.
-    //
-    // `RunEcl` is a loop: ask whether the instruction at the cursor runs this frame, and if it does,
-    // do what its opcode says. This is the second half exposed on its own, so that something else
-    // can be responsible for the first. A Lua script deciding which instruction runs and then
-    // handing it here gets the game's behaviour for it, unchanged, without that behaviour being
-    // written twice.
-    //
-    // Returns ZUN_ERROR for the opcodes that end the script, ZUN_RESTART_FRAME for the ones that
-    // only move the cursor -- a plain jump -- and ZUN_RESTART_LOOP for the ones that also want the
-    // frame's checks re-run -- a call, a return, an interrupt. The three mean what the `goto` and
-    // `continue` they replaced meant inside the loop.
-    static constexpr ZunResult ZUN_RESTART_LOOP = (ZunResult)1;
-    static constexpr ZunResult ZUN_RESTART_FRAME = (ZunResult)2;
-    static ZunResult ExecuteInstruction(Enemy *enemy, EclRawInstr *instr);
-
-    // Enters a pending interrupt as a call on the enemy's context.
-    static void RunInterrupt(Enemy *enemy, EclRawInstr *instr);
-
     ZunResult RunEcl(Enemy *enemy);
 
     EclRawHeader *eclFile;

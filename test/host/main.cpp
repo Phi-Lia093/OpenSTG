@@ -1,29 +1,35 @@
-// Run the original ECL interpreter once, outside the game and with no window.
+// Run a subroutine on the original interpreter and print the instruction sequence it executed.
 //
-// The interpreter is compiled from the game's own source, unedited. Everything it links against is
-// the game's too -- the managers are the real types, default constructed. What is not real is the
-// behaviour: the managers' methods are the game's, and calling one would reach for a graphics
-// device that does not exist. So this program does not call them. It sets up an enemy, points it at
-// a subroutine, and runs the interpreter until it stops, watching only what the interpreter itself
-// does.
+// The output is the same text the Lua interpreter produces when it is asked to report a run, so the
+// two can be compared line by line. That comparison is the point of this program: two
+// implementations of one interpreter, given the same file and the same starting state, must produce
+// the same sequence of instructions.
 //
-// The first question this answers is whether any of that is possible at all: whether the
-// interpreter can be linked and run without SDL being initialised, without a window, and without a
-// renderer. If it cannot, the whole approach is wrong and worth knowing now rather than later.
+// Nothing of the game is initialised. There is no window, no renderer and no audio; the enemy is
+// built here, the interpreter runs on it, and what it did is printed.
 
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 
-#include <SDL3/SDL_stdinc.h>
+#include <windows.h>
 
 #include "data/AssetStore.hpp"
+#include "game/BulletManager.hpp"
+#include "game/EffectManager.hpp"
 #include "game/EnemyManager.hpp"
+#include "game/ItemManager.hpp"
+#include "game/Player.hpp"
+#include "game/Stage.hpp"
 #include "script/AnmManager.hpp"
+#include "script/EclDebug.hpp"
 #include "script/EclManager.hpp"
+#include "ui/AsciiManager.hpp"
+#include "ui/Gui.hpp"
 
-// Defined in the game's own main.cpp, which this program replaces. It is the one thing the rest of
+// Defined in the game's own main.cpp, which this program replaces. It is the one symbol the rest of
 // the game needs from that file: a screenshot is taken at the end of a frame, and without the frame
-// loop nothing asks for one, but the symbol has to exist for the linker.
+// loop nothing asks for one, but the linker needs it to exist.
 void AnmManager::TakeScreenshotIfRequested()
 {
     if (this->screenshotTextureId >= 0)
@@ -37,18 +43,45 @@ void AnmManager::TakeScreenshotIfRequested()
     }
 }
 
+namespace
+{
+void Print(const char *line, void *context)
+{
+    (void)context;
+    printf("%s\n", line);
+    fflush(stdout);
+}
+
+// Runs one frame, reporting whether it survived.
+//
+// Kept in its own function because the compiler will not allow structured exception handling in a
+// function that also has objects to unwind, and the frame loop has the enemy.
+bool RunOneFrame(Enemy *enemy, ZunResult *result)
+{
+    __try
+    {
+        *result = g_EclManager.RunEcl(enemy);
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER)
+    {
+        return false;
+    }
+    return true;
+}
+} // namespace
+
 int main(int argc, char **argv)
 {
-    if (argc < 2)
+    if (argc < 3)
     {
-        fprintf(stderr, "usage: %s <ecldata1.ecl> [sub]\n", argv[0]);
+        fprintf(stderr, "usage: %s <file.ecl> <sub> [difficulty] [frames]\n", argv[0]);
         return 2;
     }
 
-    const i32 sub = argc > 2 ? atoi(argv[2]) : 1;
+    const i32 sub = atoi(argv[2]);
+    const i32 difficulty = argc > 3 ? atoi(argv[3]) : 3;
+    const i32 frames = argc > 4 ? atoi(argv[4]) : 600;
 
-    // The asset container the game reads from, opened the same way it opens it. Without this the
-    // interpreter cannot find its file; with it, nothing else about the game is needed.
     if (!AssetStore::Open())
     {
         fprintf(stderr, "no asset directory beside the program\n");
@@ -60,21 +93,32 @@ int main(int argc, char **argv)
         fprintf(stderr, "cannot load %s\n", argv[1]);
         return 1;
     }
-    printf("loaded %s: %d subroutines\n", argv[1], (int)g_EclManager.eclFile->subCount);
+    if (sub < 0 || sub >= (i32)g_EclManager.eclFile->subCount)
+    {
+        fprintf(stderr, "no subroutine %d\n", (int)sub);
+        return 1;
+    }
 
-    // One enemy, starting at the subroutine's first instruction.
-    //
-    // The game allocates an enemy and fills every one of these before a script runs; a bare
-    // allocation leaves them as whatever was in memory, and the interpreter branches on several of
-    // them -- a zero where a negative means "none" is taken as an index, and the run goes somewhere
-    // else entirely. They are set the way a spawn would set them.
-    // The game sets this when a run starts. At zero the scripts' clocks never advance, because
-    // every timer tick adds the multiplier to a sub-frame instead of counting a whole frame.
+    // What the game sets up before a run, and a bare allocation does not. A zero where a negative
+    // means "none" is read as an index and the interpreter follows it somewhere unintended; and a
+    // framerate multiplier of zero stops every timer, so the clock never reaches the time an
+    // instruction asks for.
     g_Supervisor.effectiveFramerateMultiplier = 1.0f;
+    g_GameManager.difficulty = difficulty;
+    g_GameManager.difficultyMask = 1u << difficulty;
+
+    // The managers the interpreter calls into. They are the game's own globals, constructed by the
+    // game's own code; what they lack is a world behind them. The instructions whose work would
+    // reach a renderer or an array with no contents do nothing in this build, so what is left for
+    // the managers is the fields the interpreter reads and writes directly -- and those are already
+    // where a default-constructed object puts them.
+    //
+    // Nothing is memset here. These objects hold more than plain data, and zeroing them would
+    // corrupt whatever they are built from rather than give them empty contents.
+    static AnmManager anmManager;
+    g_AnmManager = &anmManager;
 
     Enemy *enemy = new Enemy();
-    // Zero first, then the fields that mean "none" are set to their sentinel: a zero there is
-    // read as an index and the interpreter follows it somewhere unintended.
     memset((void *)enemy, 0, sizeof(Enemy));
     enemy->currentContext.subId = (i16)sub;
     enemy->currentContext.curInstr = g_EclManager.subTable[sub];
@@ -86,37 +130,46 @@ int main(int argc, char **argv)
     enemy->runInterrupt = -1;
     enemy->periodicCallbackSub = -1;
     enemy->deathCallbackSub = -1;
+    enemy->timerCallbackSub = -1;
     for (i32 i = 0; i < ARRAY_SIZE_SIGNED(enemy->lifeCallbackSub); i++)
     {
         enemy->lifeCallbackSub[i] = -1;
     }
-    enemy->timerCallbackSub = -1;
     enemy->moveMode = ENEMY_MOVE_POLAR;
 
-    printf("sub table entry %d = %p, first instruction time = %u id = %d\n", (int)sub,
-           (void *)g_EclManager.subTable[sub], (unsigned)g_EclManager.subTable[sub]->time,
-           (int)g_EclManager.subTable[sub]->id);
-    printf("enemy curInstr = %p, runInterrupt = %d, periodicCallbackSub = %d\n",
-           (void *)enemy->currentContext.curInstr, (int)enemy->runInterrupt,
-           (int)enemy->periodicCallbackSub);
+    EclDebug::EclSequence::Begin(Print, nullptr);
 
-    printf("running subroutine %d\n", (int)sub);
-
-    for (int frame = 0; frame < 8; frame++)
+    // The interpreter runs until the script ends or until an instruction reaches into a manager
+    // whose insides are not there -- a bullet manager with no bullet array, an effect manager with
+    // no renderer. The sequence is produced before the instruction executes, so a run that stops
+    // this way still reports every instruction it got to, which is what is being compared.
+    bool stoppedEarly = false;
+    for (i32 frame = 0; frame < frames; frame++)
     {
-        const ZunResult result = g_EclManager.RunEcl(enemy);
-        printf("  frame %d: time current=%d sub=%.3f instr=+%d result=%d\n", frame,
-               (int)enemy->currentContext.time.current,
-               (double)enemy->currentContext.time.subFrame,
-               (int)((u8 *)enemy->currentContext.curInstr - (u8 *)g_EclManager.subTable[sub]),
-               (int)result);
-        if (result != ZUN_SUCCESS)
+        ZunResult result = ZUN_ERROR;
+        if (!RunOneFrame(enemy, &result))
+        {
+            stoppedEarly = true;
+            break;
+        }
+
+        if (result != ZUN_SUCCESS || !enemy->currentContext.curInstr)
         {
             break;
         }
     }
 
+    EclDebug::EclSequence::End();
+    if (stoppedEarly)
+    {
+        fprintf(stderr, "stopped where an instruction needed the game\n");
+    }
+    else
+    {
+        fprintf(stderr, "finished: curInstr=%p life=%d sub=%d\n",
+                (void *)enemy->currentContext.curInstr, (int)enemy->life,
+                (int)enemy->currentContext.subId);
+    }
     delete enemy;
-    printf("done\n");
     return 0;
 }

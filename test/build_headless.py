@@ -49,7 +49,7 @@ def main() -> int:
 
     print(f'compiling {len(SOURCES) + 1} sources')
     command = [str(b.CL), '/nologo', '/MT', '/std:c++17', '/EHsc', '/O2',
-               '/D_CRT_SECURE_NO_WARNINGS', '/D_USE_MATH_DEFINES',
+               '/D_CRT_SECURE_NO_WARNINGS', '/D_USE_MATH_DEFINES', '/DTH07_HEADLESS',
                '/wd4996', '/wd4244', '/wd4267', '/wd4245', '/wd4018', '/wd4838',
                *[str(ROOT / s) for s in SOURCES],
                str(ROOT / 'test/host/main.cpp'),

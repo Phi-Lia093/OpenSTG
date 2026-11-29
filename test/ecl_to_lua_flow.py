@@ -326,7 +326,14 @@ class Converter:
         # for each carries the time it ran at.
         lines.append(f'      e:at({ins["time"]})')
         opcode_name = self.names.get(ins['opcode'], f'OP{ins["opcode"]}')
-        lines.append(f'      if e:compare({left}, "{test}", {right}, "{opcode_name}") then')
+        # The last two words are the time the jump sets and where it goes. Neither decides this
+        # comparison, but the original writes them down and the two sides are compared line by
+        # line, so they are passed through to be recorded.
+        trailing = ', '.join(str(as_int(ins['args'][index]))
+                             for index in range(2, len(ins['args'])))
+        trailing = f', {trailing}' if trailing else ''
+        lines.append(f'      if e:compare({left}, "{test}", {right}, "{opcode_name}", false'
+                     f'{trailing}) then')
 
         # The block runs when the jump does not, so it starts at the time of its own first
         # instruction -- not at the clock the jump would have set. The jump's clock only takes
@@ -367,8 +374,10 @@ class Converter:
             # last instruction of the then-path, and it is what sends that path past the else.
             jump_instruction = body[position]
             jump_name = self.names.get(jump_instruction['opcode'], 'JUMP')
+            jump_args = ', '.join(read_argument(jump_instruction, index)
+                                  for index in range(len(jump_instruction['args'])))
             lines.append(f'        e:jumped("{jump_name}", {jump_instruction["time"]}, '
-                         f'{as_int(jump_instruction["args"][0])})')
+                         f'{jump_args})')
             lines.append(f'      else')
             # The else is the path the jump took, so its first instruction is at the clock the
             # jump set; `else_time` starts empty so that instruction's own `at` is written.
@@ -458,7 +467,8 @@ class Converter:
         # and the trace records. A loop written by hand would not need this; a conversion that is
         # compared instruction for instruction does.
         jump_name = self.names.get(jump['opcode'], 'JUMP')
-        lines.append(f'        e:jumped("{jump_name}", {jump["time"]}, {clock})')
+        jump_args = ', '.join(read_argument(jump, index) for index in range(len(jump['args'])))
+        lines.append(f'        e:jumped("{jump_name}", {jump["time"]}, {jump_args})')
         lines.append(f'      end')
         return lines
 

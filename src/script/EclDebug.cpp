@@ -1,4 +1,5 @@
 #include "script/EclDebug.hpp"
+#include "script/EclOpcodeNames.hpp"
 
 #include <cstdarg>
 #include <cstdio>
@@ -175,4 +176,80 @@ void Note(const char *format, ...)
     fprintf(file, "\n");
     fclose(file);
 }
+
+// --- reporting the instruction sequence, for comparing two interpreters ----------------------
+//
+// Each of the two interpreters reports one line per instruction: the subroutine and depth it was
+// in, the clock it ran at, the instruction's name and its arguments. If the two sequences are the
+// same, the interpreters agree about the script, which is the only thing being asked of them.
+//
+// The arguments are the raw words. The same word is an int or a float depending on the instruction,
+// so reporting it as a value would lose the distinction the comparison depends on.
+
+namespace EclSequence
+{
+namespace
+{
+Emit g_emit = nullptr;
+void *g_context = nullptr;
+} // namespace
+
+void Begin(Emit emit, void *context)
+{
+    g_emit = emit;
+    g_context = context;
+}
+
+void End()
+{
+    g_emit = nullptr;
+    g_context = nullptr;
+}
+
+bool Active()
+{
+    return g_emit != nullptr;
+}
+
+const char *NameOf(i32 opcode)
+{
+    return EclOpcodeNames::Of(opcode);
+}
+
+void Format(char *out, i32 size, i32 sub, i32 depth, i32 time, const char *name, const i32 *args,
+            i32 count)
+{
+    i32 written = snprintf(out, size, "s=%d depth=%d t=%d %s(", sub, depth, time, name);
+    for (i32 index = 0; index < count && written > 0 && written < size; index++)
+    {
+        written += snprintf(out + written, size - written, "%s%d", index ? "," : "",
+                            (int)args[index]);
+    }
+    if (written > 0 && written < size)
+    {
+        snprintf(out + written, size - written, ")");
+    }
+}
+
+void Instruction(Enemy *enemy, const EclRawInstr *instr)
+{
+    if (!g_emit || !enemy || !instr)
+    {
+        return;
+    }
+
+    i32 words[16] = {};
+    const i32 count = ArgumentCount(instr);
+    const i32 kept = count < 16 ? count : 16;
+    for (i32 index = 0; index < kept; index++)
+    {
+        words[index] = instr->args[index].i;
+    }
+
+    char line[512];
+    Format(line, (i32)sizeof(line), (i32)enemy->currentContext.subId, (i32)enemy->stackDepth,
+           (i32)enemy->currentContext.time.current, NameOf(instr->id), words, kept);
+    g_emit(line, g_context);
+}
+} // namespace EclSequence
 } // namespace EclDebug

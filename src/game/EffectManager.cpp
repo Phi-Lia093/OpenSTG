@@ -471,6 +471,13 @@ i32 EffectManager::UpdateNoOp(Effect *effect)
     return 1;
 }
 
+
+#if defined(TH07_HEADLESS)
+Effect *EffectManager::SpawnEffect(i32 effectId, ZunVec3 *pos, i32 numParticles, u32 color)
+{
+    return nullptr;
+}
+#else
 Effect *EffectManager::SpawnEffect(i32 effectId, ZunVec3 *pos, i32 numParticles, u32 color)
 {
     i32 i;
@@ -533,6 +540,8 @@ Effect *EffectManager::SpawnEffect(i32 effectId, ZunVec3 *pos, i32 numParticles,
 
     return i >= MAX_NORMAL_EFFECTS ? &this->effects[MAX_EFFECTS] : effect;
 }
+#endif
+
 
 Effect *EffectManager::SpawnMovingParticles(i32 effectId, ZunVec3 *pos, ZunVec3 *velocity,
                                             i32 numParticles, u32 color)

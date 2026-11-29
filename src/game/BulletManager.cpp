@@ -566,6 +566,13 @@ void BulletManager::RemoveBulletsInRadius(ZunVec3 *centerPos, f32 radius)
     }
 }
 
+
+#if defined(TH07_HEADLESS)
+i32 BulletManager::SpawnBulletPattern(EnemyBulletShooter *bulletProps)
+{
+    return 0;
+}
+#else
 i32 BulletManager::SpawnBulletPattern(EnemyBulletShooter *bulletProps)
 {
     f32 angle;
@@ -596,6 +603,8 @@ stop:
     }
     return 0;
 }
+#endif
+
 
 Laser *BulletManager::SpawnLaserPattern(EnemyLaserShooter *laserShooter)
 {

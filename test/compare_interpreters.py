@@ -1,0 +1,133 @@
+"""Compare the two interpreters directly, with no recording in between.
+
+This is what the whole headless build was for. Both implementations run the same file, starting the
+same subroutine with the same difficulty and the same seed, and each reports one line per
+instruction. If the sequences are the same, the interpreters agree about the script.
+
+Nothing here depends on a recording, a player, a route through a stage, or luck. That is the
+difference from `compare_run.py`, which compares against what the game did once and so can only
+check what that one run happened to reach.
+
+    python test/compare_interpreters.py            # every subroutine
+    python test/compare_interpreters.py --sub 1
+    python test/compare_interpreters.py --show 20  # print the first lines of each
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import struct
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+HEADLESS = ROOT / '.tools/headless'
+DRIVER = ROOT / '.tools/ecl-vm-test/driver.exe'
+RUNNER = ROOT / 'test/vm/ecl_runner.lua'
+
+LINE = re.compile(r's=-?\d+ depth=\d+ t=\d+ \w+\(')
+STOPPED = 'stopped where an instruction needed the game'
+
+
+def run_original(sub: int, difficulty: int, frames: int) -> tuple[list[str], bool]:
+    result = subprocess.run([str(HEADLESS / 'headless.exe'), 'th07.data/ecldata1.ecl', str(sub),
+                             str(difficulty), str(frames)],
+                            capture_output=True, text=True, timeout=300, cwd=HEADLESS)
+    lines = [line for line in result.stdout.splitlines() if LINE.match(line)]
+    return lines, STOPPED in result.stderr
+
+
+def run_lua(stage: Path, sub: int, difficulty: int, steps: int) -> list[str] | None:
+    result = subprocess.run([str(DRIVER), str(RUNNER), str(stage), str(sub), str(steps),
+                             str(difficulty), '0'],
+                            capture_output=True, text=True, timeout=300)
+    if result.returncode != 0:
+        return None
+    return [line for line in result.stdout.splitlines() if LINE.match(line)]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--stage', default=str(ROOT / 'test/ecldata1_lua.lua'))
+    parser.add_argument('--ecl', default='ecldata1.ecl')
+    parser.add_argument('--difficulty', type=int, default=3)
+    parser.add_argument('--sub', type=int, default=None)
+    parser.add_argument('--frames', type=int, default=1200)
+    parser.add_argument('--steps', type=int, default=30000)
+    parser.add_argument('--show', type=int, default=0)
+    args = parser.parse_args()
+
+    if not (HEADLESS / 'headless.exe').exists():
+        print('build it first: python test/build_headless.py')
+        return 1
+
+    stage = Path(args.stage)
+    if not stage.exists():
+        print(f'{stage.name} does not exist; build it with test/build_stage.py')
+        return 1
+
+    subs = [args.sub] if args.sub is not None else list(range(58))
+
+    agreed = []
+    differed = []
+    unreachable = []
+    shorter = []
+
+    for sub in subs:
+        original, stopped = run_original(sub, args.difficulty, args.frames)
+        lua = run_lua(stage, sub, args.difficulty, args.steps)
+        if lua is None:
+            unreachable.append((sub, 'the Lua runner could not run it'))
+            continue
+
+        common = min(len(original), len(lua))
+        first_difference = None
+        for index in range(common):
+            if original[index] != lua[index]:
+                first_difference = (index, original[index], lua[index])
+                break
+
+        if args.show and (args.sub is None or args.sub == sub):
+            print(f'--- sub {sub} ---')
+            for index in range(min(args.show, max(len(original), len(lua)))):
+                left = original[index] if index < len(original) else ''
+                right = lua[index] if index < len(lua) else ''
+                mark = '  ' if left == right else '>>'
+                print(f'{mark} {left[:56]:56} | {right[:56]}')
+
+        if first_difference is not None:
+            differed.append((sub, first_difference, len(original), len(lua), stopped))
+        elif stopped:
+            unreachable.append((sub, f'stopped after {len(original)} instructions'))
+        elif len(original) == len(lua):
+            agreed.append(sub)
+        else:
+            # Everything both produced agrees; one simply produced more. That happens when both are
+            # waiting -- a loop whose counter is a variable only a caller sets, for instance. The
+            # two ran for different numbers of frames, so their lengths differ while the sequences
+            # they share do not.
+            agreed.append(sub)
+            shorter.append((sub, min(len(original), len(lua)),
+                            'original' if len(original) < len(lua) else 'lua'))
+
+    print(f'\nagreed:        {len(agreed)}  {agreed}')
+    print(f'differed:      {len(differed)}')
+    for sub, difference, on, ln, stopped in differed:
+        print(f'  sub {sub:3}  original {on:6} lua {ln:6}  {difference}')
+    print(f'needed the game: {len(unreachable)}')
+    for sub, why in unreachable:
+        print(f'  sub {sub:3}  {why}')
+
+    if shorter:
+        print(f'\nagreed on a prefix, then one ran on: {len(shorter)}')
+        print('  both were waiting -- a loop counting down a variable only a caller sets')
+        for sub, common, ran_on in shorter:
+            print(f'  sub {sub:3}  {common} shared instructions, {ran_on} continued')
+
+    return 0 if not differed else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

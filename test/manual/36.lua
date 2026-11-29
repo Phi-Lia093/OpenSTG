@@ -62,38 +62,41 @@ return function(e)
   -- not, everything up to +704 is passed over -- the difficulty branch included, which is why that
   -- branch sits inside this one.
   e:RAND(10001, 2)
-  if e:compare({r = 10001}, "==", 0, "JUMP_IF_NEQ", false) then
+  if e:compare({r = 10001}, "==", 0, "JUMP_IF_NEQ", false, 0, 372) then
     e:INIT_BULLET_CMD(0, 1, 0, -1, -1, -1082130432, -1082130432)
-    if e:compare({r = 10016}, "==", 0, "JUMP_IF_NEQ", false) then
+    if e:compare({r = 10016}, "==", 0, "JUMP_IF_NEQ", false, 0, 88) then
       e:INIT_BULLET_CMD(1, 16, 0, 120, -1, -1129665877, 1007192201)
-    elseif e:compare({r = 10016}, "==", 1, "JUMP_IF_NEQ", false) then
+    elseif e:compare({r = 10016}, "==", 1, "JUMP_IF_NEQ", false, 0, 88) then
       e:INIT_BULLET_CMD(1, 16, 0, 120, -1, -1129665877, 1007192201)
-    elseif e:compare({r = 10016}, "==", 2, "JUMP_IF_NEQ", false) then
+    elseif e:compare({r = 10016}, "==", 2, "JUMP_IF_NEQ", false, 0, 88) then
       e:INIT_BULLET_CMD(1, 16, 0, 120, -1, -1129665877, 1007192201)
     else
-      e:INIT_BULLET_CMD(1, 16, 0, 120, -1, -1127428915, 1007192201)
+      e:INIT_BULLET_CMD(1, 16, 0, 120, -1, -1127428915, -998653952)
     end
   end
 
   -- The second half: its own draw, then the shots. The difficulty is not tested here at all -- it
   -- is carried by each shot's own mask, so the trace shows every shot in order and each one is
   -- skipped or taken by the difficulty rather than by a branch.
+  --
+  -- Each shot's arguments differ: the count, the spread and the speed. They are the words from the
+  -- file, given as the signed integers they are, because that is what both sides report.
   e:RAND(10001, 2)
-  if e:compare({r = 10001}, "==", 0, "JUMP_IF_NEQ", false) then
+  if e:compare({r = 10001}, "==", 0, "JUMP_IF_NEQ", false, 0, 72) then
     e:only(1).SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 1}, 1, 1176261632,
-                                              {r = 1065353216}, 1176260608, {r = 1044975579}, 533)
+                                              {r = 1065353216}, 1176260608, 1044975579, 533)
   end
   e:RAND(10001, 3)
-  if e:compare({r = 10001}, "~=", 0, "JUMP_IF_EQ", false) then
-    e:only(2).SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 2}, 1, 1176261632,
-                                              {r = 1065353216}, 1176260608, {r = 1044975579}, 533)
+  if e:compare({r = 10001}, "~=", 0, "JUMP_IF_EQ", false, 0, 72) then
+    e:only(2).SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 1}, 1, 1176261632,
+                                              {r = 1065353216}, 1176260608, 1078530011, 533)
   end
   e:RAND(10001, 4)
-  if e:compare({r = 10001}, "~=", 0, "JUMP_IF_EQ", false) then
+  if e:compare({r = 10001}, "~=", 0, "JUMP_IF_EQ", false, 0, 116) then
     e:only(4).SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 2}, 1, 1176261632,
-                                              {r = 1065353216}, 1176260608, {r = 1044975579}, 533)
+                                              {r = 1065353216}, 1176260608, 1019809755, 533)
     e:only(8).SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 3}, 1, 1176261632, 1056964608,
-                                              1176260608, {r = 1055246586}, 533)
+                                              1176260608, 1019809755, 533)
   end
 
   e:SET_PRIMARY_VM_INTERRUPT(1)

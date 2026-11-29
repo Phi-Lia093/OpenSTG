@@ -122,18 +122,44 @@ function EclRunner:randomFloat()
 end
 
 -- Records one instruction. `time` is the clock it ran at, which is what the trace carries.
+-- The 32-bit word a Lua number stands for.
+--
+-- The two interpreters are compared line by line, so they have to write a number the same way. The
+-- original records the word the file holds: an integer's value, or a float's bit pattern. A float is
+-- turned back into that pattern here, which is what makes a position set to 32.0 read as
+-- 1107296256 on both sides rather than as 32 and 1107296256.
+local function asWord(value)
+    if math.type(value) == 'integer' then
+        return value & 0xFFFFFFFF
+    end
+    local packed = string.pack('<f', value)
+    return string.unpack('<I4', packed)
+end
+
+-- The same word read as a signed 32-bit integer, which is how the original prints it.
+local function asSigned(word)
+    if word >= 0x80000000 then
+        return word - 0x100000000
+    end
+    return word
+end
+
 function EclRunner:record(name, ...)
     local parts = {}
-    for i = 1, select('#', ...) do
+    -- Trailing nils are dropped. A method is written with as many parameters as the largest form of
+    -- its instruction takes, and a shorter instruction then arrives with the rest absent; the
+    -- original reports only the words in the file, so a `nil` would be a difference that is not one.
+    local count = select('#', ...)
+    while count > 0 and select(count, ...) == nil do
+        count = count - 1
+    end
+
+    for i = 1, count do
         local value = select(i, ...)
         if type(value) == 'number' then
-            -- Integers and floats are written differently so a reader can tell them apart: the
-            -- game stores a word, and the same worth in each type is a different word.
-            if math.type(value) == 'integer' then
-                parts[#parts + 1] = string.format('%d', value)
-            else
-                parts[#parts + 1] = string.format('%.9g', value)
-            end
+            -- Signed, because the original prints the word with %d: -1 and 4294967295 are the same
+            -- word, and the two sides have to spell it the same way to be compared.
+            parts[#parts + 1] = string.format('%d', asSigned(asWord(value)))
         elseif type(value) == 'table' then
             -- A register reference records the register's number: that is what the file holds and
             -- what the game's trace shows, not the value the register happened to have.
@@ -352,11 +378,12 @@ function EclRunner:JUMP(clock, target)
 end
 
 function EclRunner:SUB_FLOAT(register, left, right)
-    left = self:derefFloat(left)
+    self:record('SUB_FLOAT', register, left, right)
+left = self:derefFloat(left)
     right = self:derefFloat(right)
     local result = left - right
     self:floatTable(register)[register] = result
-    self:record('SUB_FLOAT', register, left, right)
+
 end
 
 
@@ -365,11 +392,12 @@ function EclRunner:SPAWN_MOVING_PARTICLES(kind, count, color, x, y, z)
 end
 
 function EclRunner:ADD_FLOAT(register, left, right)
-    left = self:derefFloat(left)
+    self:record('ADD_FLOAT', register, left, right)
+left = self:derefFloat(left)
     right = self:derefFloat(right)
     local result = left + right
     self:floatTable(register)[register] = result
-    self:record('ADD_FLOAT', register, left, right)
+
 end
 
 
@@ -385,12 +413,15 @@ end
 -- In the binary the jump is an instruction like any other: it decrements its counter, sets the
 -- clock, moves the cursor and is recorded. A loop in Lua has no such instruction, so the object is
 -- named here to keep it visible -- the trace of the game has one line per pass and so must this.
-function EclRunner:jumped(name, time, clock)
+function EclRunner:jumped(name, time, ...)
     -- Recorded at the instruction's own time, not the clock's, for the same reason the game does:
     -- the clock is set by the jump and the record is of the jump, which happened at its own time.
+    --
+    -- The arguments are the instruction's whole argument list, because the comparison is line by
+    -- line against the original and it reports the words the file holds.
     local saved = self.clock
     self.clock = time
-    self:record(name, clock)
+    self:record(name, ...)
     self.clock = saved
 end
 
@@ -414,10 +445,11 @@ end
 -- treats it as such -- what is being checked is that the instruction happens, at the right time,
 -- with the right arguments, not that the same number comes out.
 function EclRunner:RAND_FLOAT_ADD(register, range, add)
-    range = self:derefFloat(range)
+    self:record('RAND_FLOAT_ADD', register, range, add)
+range = self:derefFloat(range)
     add = self:derefFloat(add)
     self:floatTable(register)[register] = self:randomFloat() * range + add
-    self:record('RAND_FLOAT_ADD', register, range, add)
+
 end
 
 
@@ -494,12 +526,17 @@ end
 -- The comparison itself is not recorded. The jump it replaces is, by the block it guarded never
 -- having run; recording it as well would put a line in the trace that the game's own trace has only
 -- when the jump is taken.
-function EclRunner:compare(left, test, right, opcodeName, isFloat)
+function EclRunner:compare(left, test, right, opcodeName, isFloat, ...)
     -- The comparison is recorded, because in the binary it is an instruction like any other: the
     -- trace has a line for it whether or not it jumps, and the block it skipped simply does not
     -- appear. Recording it only when it jumps would lose a line per pass.
+    --
+    -- It is recorded with the words the file holds, which is four for a conditional jump: the two
+    -- that are compared, the time the jump sets, and where it goes. The last two decide nothing
+    -- about this comparison -- they are how the script is written, not what it tests -- but the
+    -- original writes them down and the comparison is line by line.
     if opcodeName then
-        self:record(opcodeName, left, right)
+        self:record(opcodeName, left, right, ...)
     end
 
     -- The comparison is of the values, so a register among the arguments is read.
@@ -538,53 +575,60 @@ function EclRunner:compare(left, test, right, opcodeName, isFloat)
 end
 
 function EclRunner:SUB(register, left, right)
-    left = self:derefInt(left)
+    self:record('SUB', register, left, right)
+left = self:derefInt(left)
     right = self:derefInt(right)
     local result = left - right
     self:registerTable(register)[register] = result
-    self:record('SUB', register, left, right)
+
 end
 
 function EclRunner:MUL(register, left, right)
-    left = self:derefInt(left)
+    self:record('MUL', register, left, right)
+left = self:derefInt(left)
     right = self:derefInt(right)
     local result = left * right
     self:registerTable(register)[register] = result
-    self:record('MUL', register, left, right)
+
 end
 
 function EclRunner:DIV(register, left, right)
+    -- Recorded as given: the original reports the words the file holds, which for these arguments
+    -- are register numbers. It never resolves them, because it does not need to.
+    self:record('DIV', register, left, right)
     left = self:derefInt(left)
     right = self:derefInt(right)
     -- The game divides ints, where a zero divisor is undefined behaviour. Answering zero keeps the
     -- run going and makes the difference visible in the log rather than crashing the comparison.
     local result = right == 0 and 0 or math.floor(left / right)
     self:registerTable(register)[register] = result
-    self:record('DIV', register, left, right)
 end
 
 function EclRunner:MOD(register, left, right)
-    left = self:derefInt(left)
+    self:record('MOD', register, left, right)
+left = self:derefInt(left)
     right = self:derefInt(right)
     local result = right == 0 and 0 or (left % right)
     self:registerTable(register)[register] = result
-    self:record('MOD', register, left, right)
+
 end
 
 function EclRunner:MUL_FLOAT(register, left, right)
-    left = self:derefFloat(left)
+    self:record('MUL_FLOAT', register, left, right)
+left = self:derefFloat(left)
     right = self:derefFloat(right)
     local result = left * right
     self:floatTable(register)[register] = result
-    self:record('MUL_FLOAT', register, left, right)
+
 end
 
 function EclRunner:DIV_FLOAT(register, left, right)
-    left = self:derefFloat(left)
+    self:record('DIV_FLOAT', register, left, right)
+left = self:derefFloat(left)
     right = self:derefFloat(right)
     local result = right == 0.0 and 0.0 or (left / right)
     self:floatTable(register)[register] = result
-    self:record('DIV_FLOAT', register, left, right)
+
 end
 
 -- Wraps an angle into the range the game keeps angles in.
@@ -607,11 +651,12 @@ end
 -- out; a fixed stand-in keeps the rest of the script's arithmetic comparable, which a random one
 -- would not.
 function EclRunner:RAND_ADD(register, range, add)
-    range = self:derefInt(range)
+    self:record('RAND_ADD', register, range, add)
+range = self:derefInt(range)
     add = self:derefInt(add)
     local value = (range ~= 0 and (self:randomU32() % (range & 0xFFFFFFFF)) or 0) + add
     self:registerTable(register)[register] = value
-    self:record('RAND_ADD', register, range, add)
+
 end
 
 
@@ -624,32 +669,36 @@ end
 
 
 function EclRunner:ADD(register, left, right)
-    left = self:derefInt(left)
+    self:record('ADD', register, left, right)
+left = self:derefInt(left)
     right = self:derefInt(right)
     local result = left + right
     self:registerTable(register)[register] = result
-    self:record('ADD', register, left, right)
+
 end
 
 function EclRunner:RAND(register, range)
-    range = self:derefInt(range)
+    self:record('RAND', register, range)
+range = self:derefInt(range)
     local value = range ~= 0 and (self:randomU32() % (range & 0xFFFFFFFF)) or 0
     self:registerTable(register)[register] = value
-    self:record('RAND', register, range)
+
 end
 
 function EclRunner:RAND_SIGN_FLOAT(register, value)
-    value = self:derefFloat(value)
+    self:record('RAND_SIGN_FLOAT', register, value)
+value = self:derefFloat(value)
     local sign = (self:randomU16() & 1) ~= 0 and 1.0 or -1.0
     self:floatTable(register)[register] = sign * value
-    self:record('RAND_SIGN_FLOAT', register, value)
+
 end
 
 
 function EclRunner:RAND_FLOAT(register, range)
-    range = self:derefFloat(range)
-    self:floatTable(register)[register] = self:randomFloat() * range
     self:record('RAND_FLOAT', register, range)
+range = self:derefFloat(range)
+    self:floatTable(register)[register] = self:randomFloat() * range
+
 end
 
 -- The angle for an enemy to leave along, which depends on which side of it the player is on.
@@ -726,18 +775,20 @@ end
 
 -- A signed value drawn from the generator: +1 or -1 times the magnitude.
 function EclRunner:RAND_SIGN(register, magnitude)
-    magnitude = self:derefInt(magnitude)
+    self:record('RAND_SIGN', register, magnitude)
+magnitude = self:derefInt(magnitude)
     local sign = (self:randomU16() & 1) ~= 0 and 1 or -1
     self:registerTable(register)[register] = sign * magnitude
-    self:record('RAND_SIGN', register, magnitude)
+
 end
 
 -- A value the game holds about a boss. The runner answers zero: what a script does with it is not
 -- this instruction's meaning, and the comparison records that the script asked.
 function EclRunner:GET_BOSS_INT(register, which)
-    which = self:derefInt(which)
-    self:registerTable(register)[register] = 0
     self:record('GET_BOSS_INT', register, which)
+which = self:derefInt(which)
+    self:registerTable(register)[register] = 0
+
 end
 
 
@@ -761,35 +812,39 @@ end
 
 -- A linear interpolation between two values, written to a register.
 function EclRunner:LERP(register, start, finish, t)
-    start = self:derefFloat(start)
+    self:record('LERP', register, start, finish, t)
+start = self:derefFloat(start)
     finish = self:derefFloat(finish)
     t = self:derefFloat(t)
     self:floatTable(register)[register] = start + (finish - start) * t
-    self:record('LERP', register, start, finish, t)
+
 end
 
 -- A velocity from an angle and a magnitude: the two components, written to two registers.
 function EclRunner:VEC_FROM_ANGLE_MAG(xRegister, yRegister, angle, magnitude)
-    angle = self:derefFloat(angle)
+    self:record('VEC_FROM_ANGLE_MAG', xRegister, yRegister, angle, magnitude)
+angle = self:derefFloat(angle)
     magnitude = self:derefFloat(magnitude)
     self.floatTable(xRegister)[xRegister] = math.cos(angle) * magnitude
     self.floatTable(yRegister)[yRegister] = math.sin(angle) * magnitude
-    self:record('VEC_FROM_ANGLE_MAG', xRegister, yRegister, angle, magnitude)
+
 end
 
 -- The angle of a vector, in the range the game keeps angles in.
 function EclRunner:ATAN2(register, y, x)
-    y = self:derefFloat(y)
+    self:record('ATAN2', register, y, x)
+y = self:derefFloat(y)
     x = self:derefFloat(x)
     self:floatTable(register)[register] = math.atan(y, x)
-    self:record('ATAN2', register, y, x)
+
 end
 
 -- A signed decrement.
 function EclRunner:DEC(register, amount)
-    amount = self:derefInt(amount)
-    self:registerTable(register)[register] = self:intRegister(register) - amount
     self:record('DEC', register, amount)
+amount = self:derefInt(amount)
+    self:registerTable(register)[register] = self:intRegister(register) - amount
+
 end
 
 -- The angle for an enemy to leave along, drawn from the generator.
@@ -809,9 +864,10 @@ end
 
 -- A value the game holds about a boss. The runner answers zero, as it does for the integer one.
 function EclRunner:GET_BOSS_FLOAT(register, which)
-    which = self:derefInt(which)
-    self:floatTable(register)[register] = 0.0
     self:record('GET_BOSS_FLOAT', register, which)
+which = self:derefInt(which)
+    self:floatTable(register)[register] = 0.0
+
 end
 
 
@@ -838,25 +894,28 @@ end
 
 -- Adds to a register held as a time: the interval timers the move instructions use.
 function EclRunner:ADD_TIME(register, amount)
-    amount = self:derefInt(amount)
-    self:registerTable(register)[register] = self:intRegister(register) + amount
     self:record('ADD_TIME', register, amount)
+amount = self:derefInt(amount)
+    self:registerTable(register)[register] = self:intRegister(register) + amount
+
 end
 
 function EclRunner:MOD_FLOAT(register, left, right)
-    left = self:derefFloat(left)
+    self:record('MOD_FLOAT', register, left, right)
+left = self:derefFloat(left)
     right = self:derefFloat(right)
     local result = right == 0.0 and 0.0 or (left % right)
     self:floatTable(register)[register] = result
-    self:record('MOD_FLOAT', register, left, right)
+
 end
 
 -- A float in a range: the generator's fraction scaled from one bound to another.
 function EclRunner:RAND_FLOAT_RANGE(register, low, high)
-    low = self:derefFloat(low)
+    self:record('RAND_FLOAT_RANGE', register, low, high)
+low = self:derefFloat(low)
     high = self:derefFloat(high)
     self:floatTable(register)[register] = low + (high - low) * self:randomFloat()
-    self:record('RAND_FLOAT_RANGE', register, low, high)
+
 end
 
 -- The move interpolators. The timer decides how long the movement takes; the interpreter stores it

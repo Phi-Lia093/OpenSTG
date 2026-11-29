@@ -894,6 +894,7 @@ restart:
         if (enemy->currentContext.time == instr->time)
         {
             EclDebug::Instr(enemy, instr, instr->size);
+            EclDebug::EclSequence::Instruction(enemy, instr);
             if ((instr->skipInstrOnDifficulty & g_GameManager.difficultyMask) == 0)
             {
                 goto skip;

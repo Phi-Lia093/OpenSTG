@@ -48,23 +48,23 @@ return function(e)
     e:RAND_ADD(10000, 2, 5)
 
     -- +436: on Easy the draw decides; on anything else this is passed over.
-    if e:compare({r = 10016}, "==", 0, "JUMP_IF_NEQ", false) then
+    if e:compare({r = 10016}, "==", 0, "JUMP_IF_NEQ", false, 0, 140) then
       e:RAND(10001, 2)
       -- +484: a zero draw means no shot at all.
-      if e:compare({r = 10001}, "==", 0, "JUMP_IF_NEQ", false) then
+      if e:compare({r = 10001}, "==", 0, "JUMP_IF_NEQ", false, 0, 72) then
         e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 1}, 1, 1176261632, {r = 1065353216},
                                           1176260608, {r = 1044975579}, 533)
       end
     else
       -- +576: reached only when the difficulty is not Easy.
-      if e:compare({r = 10016}, "==", 1, "JUMP_IF_NEQ", false) then
+      if e:compare({r = 10016}, "==", 1, "JUMP_IF_NEQ", false, 0, 92) then
         e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 1}, 1, 1176261632, {r = 1065353216},
                                           1176260608, {r = 1044975579}, 533)
       else
         e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 2}, 1, 1176261632, {r = 1065353216},
-                                          1176260608, {r = 1044975579}, 533)
+                                          1176260608, 1055246586, 533)
         e:SPAWN_BULLET_PATTERN_SPREAD_ABS(655360003, {r = 2}, 1, 1176261632, {r = 1065353216},
-                                          1176260608, {r = 1044975579}, 533)
+                                          1176260608, 1055246586, 533)
       end
     end
 

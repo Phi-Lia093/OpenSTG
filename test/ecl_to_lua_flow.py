@@ -321,6 +321,10 @@ class Converter:
 
         lines = [f'      -- condition +{ins["offset"]}: jumps to +{target} when {left} {compare} '
                  f'{right}, so this block runs otherwise']
+        # The condition is an instruction with a time of its own, and it is reached at that time --
+        # a chain of conditions at 120, 240 and 360 has to wait between them, and the recorded line
+        # for each carries the time it ran at.
+        lines.append(f'      e:at({ins["time"]})')
         opcode_name = self.names.get(ins['opcode'], f'OP{ins["opcode"]}')
         lines.append(f'      if e:compare({left}, "{test}", {right}, "{opcode_name}") then')
 
@@ -369,13 +373,24 @@ class Converter:
             # The else is the path the jump took, so its first instruction is at the clock the
             # jump set; `else_time` starts empty so that instruction's own `at` is written.
             else_time = None
-            for item in else_body:
+            position_index = else_first
+            while position_index < else_end:
+                item = self.instructions[position_index]
                 if item['opcode'] in (JUMP, DEC_JUMP):
                     break
+                if item['opcode'] in CONDITIONS:
+                    # A condition inside the else is written the same way as one outside, and it
+                    # consumes the instructions it guards.
+                    inner_lines, next_index = self.emit_condition(item, position_index)
+                    lines.extend('    ' + line for line in inner_lines)
+                    position_index = next_index
+                    else_time = None
+                    continue
                 if item['time'] != else_time:
                     lines.append(f'        e:at({item["time"]})')
                     else_time = item['time']
                 lines.append('  ' + self.emit_instruction(item))
+                position_index += 1
             lines.append('      end')
             return [line for line in lines if line], else_end
 

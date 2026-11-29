@@ -155,6 +155,7 @@ return {
       e:only(8).ADD(10002, {r = 10002}, 2)
       e:only(8).ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
       -- condition +352: jumps to +400 when {r = 10001} > 0, so this block runs otherwise
+      e:at(0)
       if e:compare({r = 10001}, "<=", 0, "JUMP_IF_GT") then
         e:at(0)
         e:SET_INT(10001, 1)
@@ -190,6 +191,7 @@ return {
       e:only(8).ADD(10002, {r = 10002}, 2)
       e:only(8).ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
       -- condition +352: jumps to +400 when {r = 10001} > 0, so this block runs otherwise
+      e:at(0)
       if e:compare({r = 10001}, "<=", 0, "JUMP_IF_GT") then
         e:at(0)
         e:SET_INT(10001, 1)
@@ -225,6 +227,7 @@ return {
       e:only(8).ADD(10002, {r = 10002}, 2)
       e:only(8).ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
       -- condition +352: jumps to +400 when {r = 10001} > 0, so this block runs otherwise
+      e:at(0)
       if e:compare({r = 10001}, "<=", 0, "JUMP_IF_GT") then
         e:at(0)
         e:SET_INT(10001, 1)
@@ -317,6 +320,7 @@ return {
       e:only(8).ADD(10002, {r = 10002}, 2)
       e:only(8).ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
       -- condition +352: jumps to +400 when {r = 10001} > 0, so this block runs otherwise
+      e:at(0)
       if e:compare({r = 10001}, "<=", 0, "JUMP_IF_GT") then
         e:at(0)
         e:SET_INT(10001, 1)
@@ -352,6 +356,7 @@ return {
       e:only(8).ADD(10002, {r = 10002}, 2)
       e:only(8).ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
       -- condition +352: jumps to +400 when {r = 10001} > 0, so this block runs otherwise
+      e:at(0)
       if e:compare({r = 10001}, "<=", 0, "JUMP_IF_GT") then
         e:at(0)
         e:SET_INT(10001, 1)
@@ -387,6 +392,7 @@ return {
       e:only(8).ADD(10002, {r = 10002}, 2)
       e:only(8).ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
       -- condition +352: jumps to +400 when {r = 10001} > 0, so this block runs otherwise
+      e:at(0)
       if e:compare({r = 10001}, "<=", 0, "JUMP_IF_GT") then
         e:at(0)
         e:SET_INT(10001, 1)
@@ -422,6 +428,7 @@ return {
       e:only(8).ADD(10002, {r = 10002}, 2)
       e:only(8).ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
       -- condition +352: jumps to +400 when {r = 10001} > 0, so this block runs otherwise
+      e:at(0)
       if e:compare({r = 10001}, "<=", 0, "JUMP_IF_GT") then
         e:at(0)
         e:SET_INT(10001, 1)
@@ -454,6 +461,7 @@ return {
       e:only(8).ADD(10002, {r = 10002}, 2)
       e:only(8).ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
       -- condition +352: jumps to +400 when {r = 10001} > 0, so this block runs otherwise
+      e:at(0)
       if e:compare({r = 10001}, "<=", 0, "JUMP_IF_GT") then
         e:at(0)
         e:SET_INT(10001, 1)
@@ -486,6 +494,7 @@ return {
       e:only(8).ADD(10002, {r = 10002}, 2)
       e:only(8).ADD_FLOAT(1176261632, {r = 1176261632}, 1.5)
       -- condition +352: jumps to +400 when {r = 10001} > 0, so this block runs otherwise
+      e:at(0)
       if e:compare({r = 10001}, "<=", 0, "JUMP_IF_GT") then
         e:at(0)
         e:SET_INT(10001, 1)
@@ -613,6 +622,7 @@ return {
       e:SET_TIMER_CALLBACK_THRESHOLD(1680)
       e:SET_TIMER_CALLBACK_SUB(28)
       -- condition +268: jumps to +380 when {r = 10016} < 2, so this block runs otherwise
+      e:at(0)
       if e:compare({r = 10016}, ">=", 2, "JUMP_IF_LT") then
         e:at(0)
         e:SET_LIFE_CALLBACK(0, 1200, 29)
@@ -809,6 +819,7 @@ return {
       e:SET_FLOAT(1176290304, 192.0)
       e:SET_FLOAT(1176291328, 140.0)
       -- condition +40: jumps to +368 when {r = 10016} ~= 2, so this block runs otherwise
+      e:at(0)
       if e:compare({r = 10016}, "==", 2, "JUMP_IF_NEQ") then
         e:at(0)
         e:SET_SHOOT_INTERVAL(0)
@@ -1385,6 +1396,7 @@ return {
       e:SET_FLOAT(1176290304, 192.0)
       e:SET_FLOAT(1176291328, 112.0)
       -- condition +40: jumps to +368 when {r = 10016} ~= 0, so this block runs otherwise
+      e:at(0)
       if e:compare({r = 10016}, "==", 0, "JUMP_IF_NEQ") then
         e:at(0)
         e:SET_SHOOT_INTERVAL(0)
@@ -1403,22 +1415,68 @@ return {
         e:SET_INVINCIBILITY_TIMER(300)
         e:jumped("JUMP", 120, 480)
       else
-        e:at(120)
-        e:JUMP_IF_NEQ(10016, 1, 240, 328)
-        e:SET_SHOOT_INTERVAL(0)
-        e:REMOVE_ALL_ENEMIES()
-        e:SET_BULLET_SOUND(-1, -1)
-        e:SET_CAN_BE_DAMAGED(0)
-        e:SET_SHOOT_OFFSET(0, 0, 0)
-        e:SET_TIMER_CALLBACK_THRESHOLD(3000)
-        e:BIND_TIMER_CALLBACK_TO_DEATH()
-        e:SET_TIMER(0)
-        e:SET_INT(10015, 0)
-        e:MOVE_POS_TIME(120, 4, {r = 1176290304}, {r = 1176291328}, 0)
-        e:BEGIN_SPELLCARD(196608, 775883808, 539615019, -517392087, 958996521, -131472087, 556396843, -601112023, -1431655766, -1431655766, -1431655766, -1431655766, -1431655766)
-        e:at(240)
-        e:SET_CAN_BE_DAMAGED(1)
-        e:SET_INVINCIBILITY_TIMER(300)
+          -- condition +368: jumps to +696 when {r = 10016} ~= 1, so this block runs otherwise
+          e:at(120)
+          if e:compare({r = 10016}, "==", 1, "JUMP_IF_NEQ") then
+            e:at(120)
+            e:SET_SHOOT_INTERVAL(0)
+            e:REMOVE_ALL_ENEMIES()
+            e:SET_BULLET_SOUND(-1, -1)
+            e:SET_CAN_BE_DAMAGED(0)
+            e:SET_SHOOT_OFFSET(0, 0, 0)
+            e:SET_TIMER_CALLBACK_THRESHOLD(3000)
+            e:BIND_TIMER_CALLBACK_TO_DEATH()
+            e:SET_TIMER(0)
+            e:SET_INT(10015, 0)
+            e:MOVE_POS_TIME(120, 4, {r = 1176290304}, {r = 1176291328}, 0)
+            e:BEGIN_SPELLCARD(196608, 775883808, 539615019, -517392087, 958996521, -131472087, 556396843, -601112023, -1431655766, -1431655766, -1431655766, -1431655766, -1431655766)
+            e:at(240)
+            e:SET_CAN_BE_DAMAGED(1)
+            e:SET_INVINCIBILITY_TIMER(300)
+            e:jumped("JUMP", 240, 480)
+          else
+              -- condition +696: jumps to +1024 when {r = 10016} ~= 2, so this block runs otherwise
+              e:at(240)
+              if e:compare({r = 10016}, "==", 2, "JUMP_IF_NEQ") then
+                e:at(240)
+                e:SET_SHOOT_INTERVAL(0)
+                e:REMOVE_ALL_ENEMIES()
+                e:SET_BULLET_SOUND(-1, -1)
+                e:SET_CAN_BE_DAMAGED(0)
+                e:SET_SHOOT_OFFSET(0, 0, 0)
+                e:SET_TIMER_CALLBACK_THRESHOLD(3000)
+                e:BIND_TIMER_CALLBACK_TO_DEATH()
+                e:SET_TIMER(0)
+                e:SET_INT(10015, 0)
+                e:MOVE_POS_TIME(120, 4, {r = 1176290304}, {r = 1176291328}, 0)
+                e:BEGIN_SPELLCARD(262144, 775883808, 539615019, -517392087, 958996521, -131472087, 556396843, -2020949463, -824652830, -1428411513, -1431655766, -1431655766, -1431655766)
+                e:at(360)
+                e:SET_CAN_BE_DAMAGED(1)
+                e:SET_INVINCIBILITY_TIMER(300)
+                e:jumped("JUMP", 360, 480)
+              else
+                  -- condition +1024: jumps to +1332 when {r = 10016} ~= 3, so this block runs otherwise
+                  e:at(360)
+                  if e:compare({r = 10016}, "==", 3, "JUMP_IF_NEQ") then
+                    e:at(360)
+                    e:SET_SHOOT_INTERVAL(0)
+                    e:REMOVE_ALL_ENEMIES()
+                    e:SET_BULLET_SOUND(-1, -1)
+                    e:SET_CAN_BE_DAMAGED(0)
+                    e:SET_SHOOT_OFFSET(0, 0, 0)
+                    e:SET_TIMER_CALLBACK_THRESHOLD(3000)
+                    e:BIND_TIMER_CALLBACK_TO_DEATH()
+                    e:SET_TIMER(0)
+                    e:SET_INT(10015, 0)
+                    e:MOVE_POS_TIME(120, 4, {r = 1176290304}, {r = 1176291328}, 0)
+                    e:BEGIN_SPELLCARD(327680, 775883808, 539615019, -517392087, 958996521, -131472087, 556396843, -2020949463, -876290074, -2016820258, -1431643093, -1431655766, -1431655766)
+                    e:at(480)
+                    e:SET_CAN_BE_DAMAGED(1)
+                    e:SET_INVINCIBILITY_TIMER(300)
+                  end
+                  e:at(480)
+              end
+          end
       end
       -- loop +1332..+2528: jumps back with clock 480
       while true do
@@ -1668,6 +1726,7 @@ return {
       e:SET_FLOAT(1176290304, 192.0)
       e:SET_FLOAT(1176291328, 112.0)
       -- condition +40: jumps to +368 when {r = 10016} ~= 0, so this block runs otherwise
+      e:at(0)
       if e:compare({r = 10016}, "==", 0, "JUMP_IF_NEQ") then
         e:at(0)
         e:SET_SHOOT_INTERVAL(0)
@@ -1686,22 +1745,26 @@ return {
         e:SET_INVINCIBILITY_TIMER(360)
         e:jumped("JUMP", 120, 240)
       else
-        e:at(120)
-        e:JUMP_IF_NEQ(10016, 1, 240, 308)
-        e:SET_SHOOT_INTERVAL(0)
-        e:REMOVE_ALL_ENEMIES()
-        e:SET_BULLET_SOUND(-1, -1)
-        e:SET_CAN_BE_DAMAGED(0)
-        e:SET_SHOOT_OFFSET(0, 0, 0)
-        e:SET_TIMER_CALLBACK_THRESHOLD(3000)
-        e:BIND_TIMER_CALLBACK_TO_DEATH()
-        e:SET_TIMER(0)
-        e:SET_INT(10015, 0)
-        e:MOVE_POS_TIME(120, 4, {r = 1176290304}, {r = 1176291328}, 0)
-        e:BEGIN_SPELLCARD(458752, 775935033, -567681237, 623452969, -282463957, -14030807, -282516695, -383128535, -1431643093, -1431655766, -1431655766, -1431655766, -1431655766)
-        e:at(240)
-        e:SET_CAN_BE_DAMAGED(1)
-        e:SET_INVINCIBILITY_TIMER(360)
+          -- condition +368: jumps to +676 when {r = 10016} ~= 1, so this block runs otherwise
+          e:at(120)
+          if e:compare({r = 10016}, "==", 1, "JUMP_IF_NEQ") then
+            e:at(120)
+            e:SET_SHOOT_INTERVAL(0)
+            e:REMOVE_ALL_ENEMIES()
+            e:SET_BULLET_SOUND(-1, -1)
+            e:SET_CAN_BE_DAMAGED(0)
+            e:SET_SHOOT_OFFSET(0, 0, 0)
+            e:SET_TIMER_CALLBACK_THRESHOLD(3000)
+            e:BIND_TIMER_CALLBACK_TO_DEATH()
+            e:SET_TIMER(0)
+            e:SET_INT(10015, 0)
+            e:MOVE_POS_TIME(120, 4, {r = 1176290304}, {r = 1176291328}, 0)
+            e:BEGIN_SPELLCARD(458752, 775935033, -567681237, 623452969, -282463957, -14030807, -282516695, -383128535, -1431643093, -1431655766, -1431655766, -1431655766, -1431655766)
+            e:at(240)
+            e:SET_CAN_BE_DAMAGED(1)
+            e:SET_INVINCIBILITY_TIMER(360)
+          end
+          e:at(240)
       end
       e:at(240)
       e:SET_BULLET_SOUND(7, 25)
@@ -1978,6 +2041,7 @@ return {
   end,
   [53] = function(e)
       -- condition +0: jumps to +112 when {r = 10030} ~= 1, so this block runs otherwise
+      e:at(0)
       if e:compare({r = 10030}, "==", 1, "JUMP_IF_NEQ") then
         e:at(0)
         e:SET_INT(10012, 12)
@@ -2103,6 +2167,7 @@ return {
   end,
   [56] = function(e)
       -- condition +0: jumps to +112 when {r = 10030} ~= 1, so this block runs otherwise
+      e:at(0)
       if e:compare({r = 10030}, "==", 1, "JUMP_IF_NEQ") then
         e:at(0)
         e:SET_INT(10012, 12)

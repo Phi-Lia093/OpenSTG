@@ -899,8 +899,13 @@ ZunResult EclManager::ExecuteInstruction(Enemy *enemy, EclRawInstr *instr)
                 }
             case ECL_JUMP:
                 enemy->currentContext.time.current = instr->args[0].i;
-                instr = (EclRawInstr *)((u8 *)instr + instr->args[1].i);
-                return ZUN_RESTART_LOOP;
+                // Through the enemy's context, not a local: this function is called from the loop,
+                // and what the loop reads next is that field. A jump also goes straight back to the
+                // loop's time test, which is what its `continue` did -- not through the frame's
+                // checks, which a jump never ran.
+                enemy->currentContext.curInstr =
+                    (EclRawInstr *)((u8 *)instr + instr->args[1].i);
+                return ZUN_RESTART_FRAME;
             case ECL_SET_INT:
                 *GET_INT_PTR(enemy, 0) = GET_INT_VALUE(enemy, 1);
                 break;
@@ -1001,7 +1006,11 @@ ZunResult EclManager::ExecuteInstruction(Enemy *enemy, EclRawInstr *instr)
                 {
                     if (interp->fn && interp->args[7].f != instr->args[0].f)
                     {
-                        return ZUN_RESTART_LOOP;
+                        // Next slot. This belongs to the loop over the interpolator array, not to
+                        // the interpreter's: turning it into a restart drops the instruction and
+                        // re-runs the frame, which leaves nothing installed and a boss that never
+                        // leaves.
+                        continue;
                     }
                     interp->timer = 0;
                     interp->args[7].i = instr->args[0].i;
@@ -1094,8 +1103,11 @@ ZunResult EclManager::ExecuteInstruction(Enemy *enemy, EclRawInstr *instr)
                 // script was written with rather than one this function performs.
                 EclManager::LastComparisonHeld = true;
                 enemy->currentContext.time.current = instr->args[2].i;
-                instr = (EclRawInstr *)((u8 *)instr + instr->args[3].i);
-                return ZUN_RESTART_LOOP;
+                // The cursor through the context, and back to the loop's time test: a taken
+                // conditional is the same control transfer a plain jump is.
+                enemy->currentContext.curInstr =
+                    (EclRawInstr *)((u8 *)instr + instr->args[3].i);
+                return ZUN_RESTART_FRAME;
             case ECL_SUB_CALL:
                 arg = instr->args[0].i;
                 enemy->currentContext.curInstr = (EclRawInstr *)((u8 *)instr + instr->size);
@@ -1860,7 +1872,7 @@ ZunResult EclManager::ExecuteInstruction(Enemy *enemy, EclRawInstr *instr)
 // periodic callbacks are checked, and a boss's script can be moved on by its timer. None of
 // it is an instruction, and all of it has to happen for a script to make progress -- a
 // clock that stands still means every `at` waits for ever.
-void EclManager::UpdateFrame(Enemy *enemy)
+void EclManager::UpdateFrame(Enemy *enemy, EclRawInstr *instr)
 {
     // The locals the block used while it lived in RunEcl's function body.
     EclInterp *interp2;
@@ -2111,9 +2123,16 @@ void EclManager::UpdateFrame(Enemy *enemy)
                 enemy->pos = oldPos;
             }
         }
-        // The cursor write that used to be here belongs to the instruction loop, not to the
-        // frame. A script keeps its own position, so this only advances the clock and the things
-        // that are not instructions.
+        // The cursor is fixed on the instruction that just ran.
+        //
+        // The interpreter needs this: its loop reads `curInstr` at the top of each pass, and a frame
+        // that ended on an instruction the cursor had already moved past would resume somewhere the
+        // script never went -- which looks like a script that stopped, not like a fault. A script
+        // keeps its own position in its coroutine, so it passes null and nothing is written.
+        if (instr)
+        {
+            enemy->currentContext.curInstr = instr;
+        }
         enemy->currentContext.time++;
         if (enemy->isBoss && enemy->bossId == 0 &&
             (g_EnemyManager.spellcardInfo.isActive && g_EnemyManager.spellcardInfo.isCapturing))
@@ -2163,7 +2182,8 @@ ZunResult EclManager::RunEcl(Enemy *enemy)
         if (EclScript::Active(enemy) || EclScript::Start(enemy))
         {
             const ZunResult scripted = EclScript::Run(enemy);
-            EclManager::UpdateFrame(enemy);
+            // A script keeps its own position in its coroutine, so there is no cursor to fix.
+            EclManager::UpdateFrame(enemy, nullptr);
             return scripted;
         }
     }
@@ -2250,8 +2270,19 @@ restart:
             {
                 return ZUN_ERROR;
             }
+            if (executed == ZUN_RESTART_FRAME)
+            {
+                // The cursor moved and nothing else has to happen first: this is the `continue` the
+                // interpreter used for a plain jump or a taken conditional, which went straight back
+                // to the test at the top of the loop. Restarting the frame would re-run the interrupt
+                // and periodic-callback checks, which the jump did not do.
+                instr = enemy->currentContext.curInstr;
+                continue;
+            }
             if (executed == ZUN_RESTART_LOOP)
             {
+                // A call, a return or an interrupt: back to the top of the frame, re-reading the
+                // cursor and re-checking what is pending.
                 goto restart;
             }
 
@@ -2262,7 +2293,7 @@ restart:
         else
         {
         exit:
-            EclManager::UpdateFrame(enemy);
+            EclManager::UpdateFrame(enemy, instr);
             return ZUN_SUCCESS;
         }
     }

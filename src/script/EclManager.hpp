@@ -377,8 +377,12 @@ struct EclManager
     static inline bool RunningFromScript = false;
 
     // Everything a frame does that is not an instruction: the clock, the move interpolators, the
-    // periodic callbacks. Both interpreters need it.
-    static void UpdateFrame(Enemy *enemy);
+    // periodic callbacks, and fixing the cursor on the instruction that ran.
+    //
+    // `instr` is that instruction, or null when a script is running -- a script keeps its own
+    // position in its coroutine, and writing a cursor it does not use would fix it on an instruction
+    // the script had already moved past.
+    static void UpdateFrame(Enemy *enemy, EclRawInstr *instr);
 
     static ZunResult ExecuteInstruction(Enemy *enemy, EclRawInstr *instr);
 

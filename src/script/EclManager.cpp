@@ -1,5 +1,6 @@
 #include "script/EclManager.hpp"
 #include "script/EclDebug.hpp"
+#include "script/EclScript.hpp"
 
 #include <cstdio>
 
@@ -1000,7 +1001,10 @@ ZunResult EclManager::ExecuteInstruction(Enemy *enemy, EclRawInstr *instr)
                 {
                     if (interp->fn && interp->args[7].f != instr->args[0].f)
                     {
-                        return ZUN_RESTART_LOOP;
+                        // Next slot. This `continue` belongs to the loop over the interpolator
+                        // array, not to the interpreter's own -- the split turned it into a restart
+                        // once, which dropped the instruction and re-ran the frame around it.
+                        continue;
                     }
                     interp->timer = 0;
                     interp->args[7].i = instr->args[0].i;
@@ -1852,6 +1856,25 @@ ZunResult EclManager::ExecuteInstruction(Enemy *enemy, EclRawInstr *instr)
 
 ZunResult EclManager::RunEcl(Enemy *enemy)
 {
+    // A script from assets/ecl/, if there is one and it has been asked for.
+    //
+    // The whole of this function is skipped when it has: the script owns the control flow that the
+    // loop below implements, and calls back into ExecuteInstruction for what an instruction means.
+    // When there is no script -- the default, and what TH07_ECL_LUA_SKIP leaves behind -- the binary
+    // interpreter runs exactly as it always did.
+    if (EclScript::Wants(enemy))
+    {
+        if (!EclScript::Active(enemy) && !EclScript::Start(enemy))
+        {
+            // Nothing to run it with. Falls through to the binary interpreter rather than leaving
+            // the enemy with no script at all.
+        }
+        else
+        {
+            return EclScript::Run(enemy);
+        }
+    }
+
     EclInterp *interp2;
     i32 posModified;
     f32 t2;

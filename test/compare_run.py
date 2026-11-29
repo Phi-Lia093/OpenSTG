@@ -87,9 +87,11 @@ def trace_sequence(trace: Path, enemy: str, root_sub: int) -> list[tuple[int, in
     return sequence
 
 
-def lua_sequence(stage: Path, sub: int, steps: int, difficulty: int) -> list | None:
+def lua_sequence(stage: Path, sub: int, steps: int, difficulty: int,
+                 seed: int = 0) -> list | None:
     result = subprocess.run([str(DRIVER), str(RUNNER), str(stage), str(sub), str(steps),
-                             str(difficulty)], capture_output=True, text=True, timeout=300)
+                             str(difficulty), str(seed)], capture_output=True, text=True,
+                            timeout=300)
     if result.returncode != 0:
         return None
     out = []
@@ -107,6 +109,8 @@ def main() -> int:
     parser.add_argument('--difficulty', type=int, default=1, help='Easy 0 .. Lunatic 3')
     parser.add_argument('--steps', type=int, default=4000)
     parser.add_argument('--sub', type=int, default=1)
+    parser.add_argument('--seed', type=int, default=0,
+                        help="the generator's seed the recording was played with")
     parser.add_argument('--show', type=int, default=0)
     args = parser.parse_args()
 
@@ -125,7 +129,7 @@ def main() -> int:
     enemy = max(counts, key=counts.get)
 
     traced = trace_sequence(trace, enemy, args.sub)
-    lua = lua_sequence(stage, args.sub, args.steps, args.difficulty)
+    lua = lua_sequence(stage, args.sub, args.steps, args.difficulty, args.seed)
     if lua is None:
         print('the Lua runner failed to run it')
         return 1

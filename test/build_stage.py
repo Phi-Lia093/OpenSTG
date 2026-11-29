@@ -1,0 +1,84 @@
+"""Build a stage's Lua, letting hand-written subroutines replace theirs.
+
+The generator does what it can and gets most subroutines right. The ones it mis-nests are written by
+hand, one file per subroutine in test/manual, named after the subroutine it holds.
+
+A hand-written file holds a bare function:
+
+    return function(e)
+      e:at(0)
+      ...
+    end
+
+which is spliced in whole. Writing a function rather than a table keeps the file readable on its
+own, and the comment at its top can say what the subroutine does and why it is not generated.
+
+    python test/build_stage.py ecldata1
+"""
+
+from __future__ import annotations
+
+import re
+import struct
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'test'))
+
+import ecl_to_lua_flow
+
+MANUAL = ROOT / 'test/manual'
+
+
+def main() -> int:
+    name = sys.argv[1] if len(sys.argv) > 1 else 'ecldata1'
+    source = ROOT / f'build/run/th07.data/{name}.ecl'
+    data = source.read_bytes()
+    names = ecl_to_lua_flow.opcode_names()
+    sub_count = struct.unpack_from('<h', data, 0)[0]
+
+    # The hand-written subroutines: sub35.lua holds subroutine 35.
+    manual: dict[int, str] = {}
+    if MANUAL.is_dir():
+        for path in sorted(MANUAL.glob('*.lua')):
+            match = re.fullmatch(r'(\d+)\.lua', path.name)
+            if not match:
+                continue
+            number = int(match.group(1))
+            manual[number] = path.read_text(encoding='utf-8')
+
+    out = [f'-- Generated from {source.name} by test/build_stage.py.']
+    out.append('-- A subroutine marked hand-written is taken whole from test/manual.')
+    out.append('return {')
+    generated = 0
+    hand = 0
+    for index in range(sub_count):
+        if index in manual:
+            text = manual[index]
+            body = re.sub(r'^return\s+function\s*\(e\)\s*\n', '', text, flags=re.M)
+            body = re.sub(r'\nend\s*$', '', body)
+            out.append(f'  -- [{index}] written by hand, from test/manual/{index}.lua')
+            out.append(f'  [{index}] = function(e)')
+            out.extend(body.splitlines())
+            out.append('  end,')
+            hand += 1
+            continue
+        converter = ecl_to_lua_flow.Converter(ecl_to_lua_flow.read_sub(data, index), names)
+        out.append(f'  [{index}] = function(e)')
+        out.extend(converter.emit())
+        out.append('  end,')
+        generated += 1
+    out.append('}')
+
+    target = ROOT / 'test' / f'{name}_lua.lua'
+    target.write_text('\n'.join(out) + '\n', encoding='utf-8')
+    print(f'{name}: {sub_count} subroutines, {generated} generated, {hand} hand-written')
+    print(f'  written to {target.name}')
+    if manual:
+        print(f'  hand-written: {sorted(manual)}')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

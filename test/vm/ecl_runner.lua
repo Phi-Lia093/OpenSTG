@@ -99,15 +99,16 @@ end
 -- The arithmetic is written to wrap at sixteen bits, which is what the game's do: the seed is a
 -- u16 and every step is masked.
 local function nextSeed(seed)
-    local step = ((seed ~ 0x9630) - 0x6553) & 0xFFFF
-    return ((((step & 0xC000) >> 14) + step * 4) & 0xFFFF), step
+    local stepped = ((seed ~ 0x9630) - 0x6553) & 0xFFFF
+    local next_ = ((((stepped & 0xC000) >> 14) + stepped * 4) & 0xFFFF)
+    -- The game returns the seed it has just moved to, not the intermediate.
+    return next_
 end
 
 function EclRunner:randomU16()
-    local value
-    self.seed, value = nextSeed(self.seed)
+    self.seed = nextSeed(self.seed)
     self.generationCount = self.generationCount + 1
-    return value
+    return self.seed
 end
 
 function EclRunner:randomU32()

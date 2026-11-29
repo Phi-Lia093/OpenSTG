@@ -2,189 +2,217 @@
 
 Enemy scripts. The original game stores them as `ecldataN.ecl`, a binary format: a header naming how
 many subroutines and timelines there are, a table of offsets, then for each subroutine a run of
-fixed-size instructions with variable argument tails. `assets/ecl/` holds them as Lua instead.
+fixed-size instructions with variable argument tails.
 
-## The form
+`assets/ecl/` holds them as Lua instead -- all eight stages, 762 subroutines -- and this document is
+the plan for what that Lua has to look like for the game to run it. The first attempt is described
+at the end, because what went wrong in it is the reason for everything above it.
 
-An instruction is a call, and its time is a wait:
+## Where this stands
+
+The scripts exist and are checked. Nothing in the game reads them yet: `src/` runs the binary
+interpreter it always had, and `TH07_ECL_LUA` does not exist.
+
+What is here:
+
+| | |
+| --- | --- |
+| `assets/ecl/ecldata1..8.lua` | 762 subroutines, converted from the binary |
+| `test/manual/<stage>/` | the four subroutines the converter could not express, written by hand |
+| `test/compare_interpreters.py` | runs the game's interpreter headless and compares it with the Lua one |
+| `test/build_headless.py` | builds the game's interpreter as a standalone program |
+
+The comparison is what makes the rest possible. Both interpreters read the same file and the same
+enemy, and each reports one line per instruction; if the sequences match, they agree about the
+script. It covers every branch, including the ones a recording never took, because both sides are
+given the same starting state rather than being replayed from a play-through.
+
+## The fault that ended the first attempt
+
+The first attempt wrote jumps as Lua structures: a backwards jump became a `while` or a `repeat`, a
+forwards one became an `if`/`else`, and a conditional became a Lua comparison. That is a rewrite of
+the program in a different language, and it failed for a reason that should have been obvious before
+it was tried:
+
+**The interpreter's time model and a coroutine's do not agree.**
+
+The interpreter runs one instruction, then asks whether the *next* instruction's time has come. If it
+has, that one runs too, in the same frame. Several instructions with the same `time` all run in one
+pass. A coroutine that waits with "yield while the clock is behind `t`" has to make the same decision
+at exactly the same places, and every place it made it differently was a difference in behaviour --
+one that the comparison saw immediately but that could only be fixed by finding the place.
+
+The rewrite also destroyed the one property that made the conversion checkable: a Lua structure does
+not say which instruction is at which offset, so an instruction that ran at the wrong moment could
+not be traced back to the instruction it was supposed to be.
+
+ANM does not have this problem, and its solution is the one to copy. See below.
+
+## What ANM does, and whether ECL can do the same
+
+ANM's scripts are also Lua and also ran into this. Its answers:
+
+| Problem | ANM's answer |
+| --- | --- |
+| A jump changes where execution goes | Lua's own `goto` to a `::label::`, one label per jump target |
+| A jump changes the clock as well | `SET_CLOCK(t)` then `goto`, emitted together, never separated |
+| Waiting for a time | `s:at(t)` yields with **`lua_yieldk` and a continuation** |
+| An interrupt resumes somewhere else | the coroutine is built again with the label as its entry point |
+
+The `at` one is the subtle one and is worth stating plainly, because it is where a naive
+implementation looks right and is not: a C function that yields with plain `lua_yield` does not run
+again when it is resumed. The resume returns *from* the function, and the script carries on past the
+wait. `lua_yieldk` with a continuation is what makes the wait actually wait.
+
+ANM's `JUMP_IF_*` opcodes are not turned into Lua `if` statements at all. They are instructions,
+dispatched by name like every other, and the *jump* is the `goto` the script was written with. The
+comparison between a condition and the branch it takes is not Lua's business.
+
+**ECL is the same shape and can be written the same way.** Both are linear instruction streams with
+timed instructions, jumps that set a clock, and conditionals that decide whether the next instruction
+runs. Neither has a call stack the language has to model. The differences are small:
+
+| | ANM | ECL |
+| --- | --- | --- |
+| Time check | instruction's time against the VM's clock | same |
+| Jump | sets the clock, then moves | same |
+| Label targets | named by offset | same |
+| Interrupts | rebuild the coroutine at a label | a call: the target is pushed and a `SUB_RET` returns to it |
+| Subroutine calls | none | `SUB_CALL` / `SUB_RET` |
+
+The call stack is the one thing ECL has that ANM does not, and it is where the design below spends
+its effort.
+
+## The rule for the new plan: one call per instruction, no rewriting
+
+**Every instruction in the binary is one method call in the Lua, and the Lua contains nothing else.**
+
+No `while`. No `repeat`. No `if`. No `and`/`or` that stands in for a branch. The only Lua the file
+contains is:
 
     e:at(0)
     e:SET_ANM(0)
-    e:SET_HITBOX_SIZE(0.0, 0.0, 32.0)
-    e:at(3)
-    while ... do
-      e:SET_CLOCK(0)
-      e:SPAWN_PARTICLES(20, 4, -1)
-      e:jumped("DEC_JUMP", 3, 0)
-    end
+    e:SET_HITBOX_SIZE(24.0, 24.0, 32.0)
+    e:MOVE_DIR_TIME(60, 4, 1.5708, 2.8)
+    e:at(60)
+    e:SET_CLOCK(3)
+    goto J244
+    ::J268::
+    e:SPAWN_PARTICLES(20, 2, -1)
 
-Three things about the original have to be said in Lua's own terms, because Lua has no cursor to
-move:
+Each line is one instruction, in the order the binary has them, with the arguments the binary has.
+`::J<offset>::` is a jump target; `goto J<offset>` is a jump. The offset is the instruction's offset
+in its own subroutine, so a label can be found from the binary without a search.
 
-| Original | Here |
+**Conditional jumps are instructions, not branches.** `e:JUMP_IF_NEQ(a, b, t, distance)` asks the game
+to evaluate the comparison and, if it holds, to move the cursor — the same thing the binary does. When
+it does not hold, execution simply continues to the next line, which is the next instruction. The
+script never decides anything; it only says what the file says.
+
+**What this buys.** The Lua becomes a transcription, so the comparison between it and the binary is a
+comparison of one line against one instruction, position by position. A difference is a difference in
+one instruction, not in how a structure was chosen. And a script that is being driven incorrectly can
+be read against the binary directly, line by line, without having to reason about control flow at all.
+
+## How execution works
+
+The cursor is the coroutine's position. `at(t)` is the only thing that moves time forward, and
+`lua_yieldk` is what makes it wait; everything else runs straight through.
+
+    frame:
+        resume the coroutine
+        it runs `at`, `at` yields when the clock is behind
+        it runs the instructions of the time it reached, one call each
+        it reaches the next `at`, which yields
+
+That is exactly what the interpreter's loop does — one time's instructions per frame — because the
+`at`s are at the same places the interpreter's time checks are.
+
+**Jumps** are `goto`, so the coroutine's position is the program's position and no cursor variable
+exists on either side.
+
+**Calls.** `SUB_CALL` cannot be a Lua call — the callee is a numbered subroutine, not a function
+value, and `SUB_RET` has to return to the caller's *next instruction*. Two ways to do it:
+
+1. **A stack of coroutines.** `SUB_CALL` pushes the current coroutine and starts the callee's; the
+   runner resumes whichever is on top; `SUB_RET` pops. Simple, and the position is still the
+   coroutine's.
+2. **An index stack in the runner.** `SUB_CALL` records a return point — the label of the next
+   instruction — and a `goto` to the callee's entry. `SUB_RET` reads the top and jumps there.
+
+(1) is closer to what the binary does and needs no return labels in the file; (2) keeps everything in
+one coroutine. The plan is to start with (1), because it makes `SUB_RET` a real return rather than a
+computed jump, and a computed jump is the kind of thing that is right until it is not.
+
+## What the converter has to produce
+
+The converter changes in one way: it stops interpreting control flow and starts emitting it.
+
+| Binary | Lua |
 | --- | --- |
-| A backwards jump | A loop, with the clock reset by `e:setClock` at the top of each pass |
-| A forwards jump | The middle of an `if`/`else`; what it skips is the then-path |
-| A conditional jump | `e:compare(a, op, b, name, isFloat)` as an `if` -- the block runs when the comparison does **not** hold |
-| An instruction only some difficulties reach | `e:only(mask).NAME(...)`; always reported, effective where the mask matches |
-| A subroutine call | A function call: Lua nests it, and the callee gets fresh locals and a clock at zero |
-| A return | `return`; what follows it in the file belongs to another path |
+| any instruction | one method call, arguments as the file holds them |
+| `JUMP` (sets clock, moves) | `e:SET_CLOCK(t)` then `goto J<target>` |
+| `DEC_JUMP` | `e:DEC_JUMP(r, t, distance)` then `goto J<target>` — the counter is the game's |
+| `JUMP_IF_*` | one call; the game decides and moves the cursor |
+| every jump target | a `::J<offset>::` label |
+| `SUB_CALL` | `e:SUB_CALL(n)` |
+| `SUB_RET` | `e:SUB_RET()` |
+| `END` | `e:END()` |
 
-`e:jumped` exists for one reason: the game's trace has a line for the jump on every pass, so a loop
-that stayed silent would disagree with it from the second pass on.
+Nothing is folded, merged, or simplified. A `JUMP` that goes backwards produces a `goto` backwards,
+which is legal Lua and needs no loop construct.
 
 ## How it is checked
 
-Two ways, and the second is the better one.
+Two levels, and the first is the one that matters.
 
-### Directly, against the game's own interpreter
+**At conversion time**, `test/compare_interpreters.py` runs the game's interpreter (built standalone
+by `test/build_headless.py`, no window, no SDL) and the Lua one over the same subroutine, both given
+the same enemy and difficulty, and compares their instruction sequences line by line: subroutine,
+depth, clock, instruction name, argument words. This covers every subroutine and every branch, not
+just the ones a recording reached.
 
-The game's ECL interpreter is compiled unedited and run outside the game: no window, no SDL, no
-renderer. Both it and the Lua one are given the same file and the same enemy, and each reports one
-line per instruction -- subroutine, depth, clock, name, arguments. If the sequences match, the two
-agree about the script.
+**In the game**, both interpreters run side by side on the same script — one writing, one watched —
+and their enemy state is compared field by field after each frame. This is the check the first
+attempt never got to, because the two were never running the same instructions per frame to begin
+with.
 
-Nothing here depends on a recording, a player, a route or luck. A subroutine whose branches turn on
-a random number is checked completely, because both sides are fed the same starting state; a
-subroutine the recording never reached is checked too.
+The switch for the in-game run is three-valued so that a single subroutine can be the only one using
+the scripts:
 
-    python test/build_headless.py          # build the game's interpreter standalone
-    python test/compare_interpreters.py    # compare every subroutine
+    TH07_ECL_LUA=0        nothing; the binary interpreter, exactly as before
+    TH07_ECL_LUA=1        every subroutine that has a Lua form
+    TH07_ECL_LUA=3        only the stage numbered 3
 
-How the standalone build works matters, because it constrains what can be compared. The
-interpreter's dependencies turn out to be the whole game -- compiling it alone leaves fifty symbols
-unresolved, and following those runs through `GameManager` into `Chain` into the interface until
-every source file is in. So the program is the game's own forty-six objects linked against a
-different entry point. `main.cpp` is what initialises SDL and drives the frame loop; without it,
-nothing opens a window and the interpreter runs on the enemy it is handed.
+with `TH07_ECL_LUA_SKIP` naming subroutines to leave on the binary path.
 
-A handful of manager methods are empty when `TH07_HEADLESS` is defined -- spawning a bullet reaches
-a manager with no contents, an effect reaches a renderer that is not there. The guard is on the
-definition only, and a normal build compiles exactly what it did before. The methods touch the
-*effect* of an instruction, never its control flow: the interpreter decides where to go next before
-it calls one, and the sequence is written before that.
+## Order of work
 
-### Against a recording
+1. Write the Lua form of one small subroutine by hand — `ecldata1.ecl`'s subroutine 3, which is
+   `SET_ANM`, `MOVE_DIR_TIME`, a wait, a random angle, a bullet pattern and an `UNIMP` — and check it
+   against the binary with the headless comparison. This settles the shape of the file.
+2. Add `SUB_CALL`/`SUB_RET` and check a subroutine that calls another.
+3. Change the converter to emit that shape, and re-check all eight stages.
+4. Put the runtime in the game behind `TH07_ECL_LUA`, one stage at a time, starting with the stage
+   whose subroutines most agree.
 
-`test/compare_run.py` replays a subroutine against `TH07_ECL_DEBUG=1`'s `ecltrace.txt`, cut at the
-point the stage starts over and archived under `.tools/traces/`. It checks the same things, but only
-along the one path that recording took, and only for what the recording reached.
+Each step is checked before the next one is started. That is the part the first attempt got wrong:
+it changed the converter, the runtime and the game together, and when the result misbehaved there was
+no way to tell which of the three had done it.
 
-That is what it is worth: on the first stage, the recording covers 47 of 58 subroutines, and the
-random ones only up to the draws the player's play happened to make. The direct comparison covers
-every subroutine and every branch.
+## What the first attempt got right, and should be kept
 
-The first stage, on Lunatic:
+- **One call per instruction, and the game performs it.** The scripts are a transcription of names and
+  arguments; the meaning of an instruction stays in the game's own switch, which is where it is
+  already correct. 159 cases were not rewritten.
+- **`lua_yieldk` with a continuation for `at`.** A plain `lua_yield` in a C function does not resume
+  into the function; the wait does not wait.
+- **The headless interpreter as a comparison target.** `test/build_headless.py` builds every source
+  file in the game against a different `main`, and the interpreter runs with no window, no SDL and no
+  renderer.
 
-| | Count |
-| --- | --- |
-| Subroutines in the stage | 58 |
-| Agree with the game's interpreter | **26** |
-| Reach into a manager that is not there | 19 |
-| Differ for a reason that is not a difference | 12 |
+## What it got wrong, in one line
 
-Every stage, as it stands:
-
-| Stage | Subroutines | Agree | Differ | Need the game |
-| --- | --- | --- | --- | --- |
-| 1 | 58 | 26 | 12 | 20 |
-| 2 | 77 | 24 | 23 | 30 |
-| 3 | 60 | 21 | 4 | 35 |
-| 4 | 153 | 56 | 18 | 79 |
-| 5 | 78 | 29 | 13 | 36 |
-| 6 | 74 | 16 | 8 | 50 |
-| 7 | 126 | 52 | 6 | 68 |
-| 8 | 136 | 54 | 7 | 75 |
-
-All eight stages are in `assets/ecl/` -- 762 subroutines. No subroutine differs about an instruction
-it executed; the "differ" column is entirely the two boundaries described below, plus a small
-number of subroutines whose locals a previous script had set.
-
-The eighth stage's two hand-written subroutines are near copies of the seventh's: 125 is 121 with a
-different subroutine called at the end, which is what a stage reusing its predecessors' patterns
-looks like.
-
-(The last two overlap: a subroutine can stop on a manager and never get far enough to differ.)
-
-The twelve that differ do so for two reasons, and neither is a disagreement about the script:
-
-* **A counter only a caller sets.** Subroutine 2 counts a loop down from a variable shared by every
-  subroutine of one enemy, and the only thing that sets it is the stage's wave scheduler. Entered
-  alone, the original reads whatever was in that memory -- zero here, but not zero when the game
-  ran. Two runs of the original would not agree either; there is nothing to compare against.
-
-* **An instruction that starts another enemy.** `SPAWN_ENEMY_REL` makes the original run the spawned
-  enemy's script in the same frame; the Lua side has no enemy manager, so it records the instruction
-  and stops. The script is not in dispute -- what happens after it is.
-
-Both are the boundary of running the interpreter without the game, not a fault in either
-interpreter. They are the same subroutines that the recording could not check either.
-
-### What disappears when the scripts go back into the game
-
-Two of those reasons are not the Lua side's to implement, and it is worth being clear about why,
-because it changes what has to be compared.
-
-The interpolator loop is in `RunEcl`'s end-of-frame section, not in the instruction stream. It walks
-`enemy->currentContext.interps`, advances a timer, applies an easing curve and calls one of
-`g_EclInterpFuncs` -- which are `EclManager::MathLerp` and `MathCubicInterp`, engine functions, not
-scripts. A script's only part in it is `INIT_INTERP`, which fills in that array. So when the Lua
-interpreter runs inside the game, it writes the same array and the game's own code does the rest;
-there is nothing to reimplement.
-
-`SPAWN_ENEMY_REL` is the same shape. The script asks for an enemy; `EnemyManager::SpawnEnemyEx`
-makes it and starts its script. The Lua side has no enemy manager to call, so the comparison stops
-there -- but in the game it calls the same manager the original does.
-
-In both cases the difference is that the comparison runs the two interpreters *without* the game,
-where one of them has a manager to reach and the other does not. Neither is a difference in what the
-scripts say.
-
-So the count that matters is not "how many subroutines agree completely" but "does every instruction
-they share agree". On the first stage that is 26 complete agreements and 32 subroutines whose
-instructions agree up to the first instruction that needs a manager. No subroutine disagrees about an
-instruction it executed.
-
-### The two hand-written subroutines
-
-Subroutines 35 and 36 of the first stage mis-nest under the converter and are written by hand. Under
-the recording they could only be checked up to the draw that particular play produced; under the
-direct comparison they are checked completely, and both agree. That is what the standalone build
-bought: two subroutines moved from "probably right" to "agrees with the game's own interpreter, every
-instruction".
-
-## The instruction set
-
-All 158 instructions the format defines are implemented. Twelve are conditional jumps, which the
-converter writes as an `if`; three are exits, which the runner handles; the remaining 143 have a
-method. `test/instruction_audit.py` holds the count so it does not drift.
-
-Nineteen of them no recorded stage reached. Those were written from the interpreter's own switch
-rather than from a trace, so they are implemented but unchecked: a script that names one runs
-instead of stopping, and a fault in one would be found by a recording that reached it.
-
-## Converting another stage
-
-    python test/convert_stage.py ecldata2        # the whole stage as Lua
-    python test/build_stage.py  ecldata2         # with test/manual/ecldata2/ spliced in
-    python test/compare_interpreters.py --stage test/ecldata2_lua.lua --ecl ecldata2.ecl
-
-A subroutine the generator mis-nests is written by hand as `test/manual/<stage>/N.lua` -- a bare
-`return function(e) ... end` with a comment saying what the subroutine does and why the generator
-could not express it -- and `build_stage.py` splices it in. When a stage's count is as high as it can
-be, `tools/promote_ecl.py N` moves it into `assets/ecl/`.
-
-A subroutine is put there for one of two reasons. The generator's block-at-a-time approach
-mis-nests any control flow deeper or less regular than a single if/else over loops; and a jump whose
-target lies inside the block a condition guards makes the generator infer a nesting that is really a
-cycle, which it then expands until it runs out of memory.
-
-That second failure now has a budget: a condition may nest eight deep and a subroutine may emit
-twenty thousand instructions before the converter gives up. Without it the first seventh-stage
-subroutine that hit it took the whole batch down by consuming the machine's memory; with it, the
-converter fails in a fraction of a second and `build_stage.py` writes a subroutine that raises when
-called, so a stage can be built, compared and shipped while that one is being written.
-
-Hand-written so far: 111 and 121 of the seventh stage; 115 and 125 of the eighth. Each carries a
-comment listing the offsets and what the flow does, so a reader can check it against the binary
-without running either interpreter.
+It rewrote control flow into Lua structures instead of transcription, and then could not make the
+coroutine's time agree with the interpreter's — so every difference between them looked like a script
+that was wrong, and none of them could be traced back to an instruction.

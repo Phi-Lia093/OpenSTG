@@ -145,8 +145,15 @@ class Transcription:
                 # destination -- so a mask bit means a register to read on either of them. The plain
                 # argument text would write the first one as a bare number, because for every other
                 # instruction the first argument is a destination.
-                arguments = ', '.join(self.read_argument(ins, i, binary.CONDITIONS[opcode][1])
-                                      for i in range(len(ins['args'])))
+                #
+                # Only those two are the comparison's operands. The third and fourth are the clock the
+                # jump sets and the distance it moves, and they are integers however the comparison is
+                # made: reading them as floats turned 0x148 into 2.1e-43, which is a clock of zero and
+                # a distance of nothing.
+                is_float = binary.CONDITIONS[opcode][1]
+                arguments = ', '.join(
+                    self.read_argument(ins, i, is_float and i < 2)
+                    for i in range(len(ins['args'])))
                 name = self.instruction_name(ins)
                 lines.append('      ' + self.call(ins, arguments))
                 lines.append('      if e:took_jump() then')

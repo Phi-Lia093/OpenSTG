@@ -68,10 +68,20 @@ struct Running
     int threadRef;
     i32 subId;
 
-    // The periodic callback's own coroutine, when one is running. Zero means none. It is a separate
-    // entry rather than a stack because the two run side by side: the callback does not suspend the
-    // script, it interrupts the frame the script gets, and both are resumed once per frame.
+    // The periodic callback's own coroutine, when one is running. Zero means none.
+    //
+    // A callback is a call: while it runs the script is suspended, and the two are not advanced in
+    // the same frame. Its instructions belong to its own subroutine, which is why the number is kept
+    // beside it.
     int callbackRef = 0;
+    i32 callbackSub = -1;
+
+    // A copy of the instruction the enemy's per-frame routine reads its arguments from.
+    //
+    // `SET_EX_INS` stores a pointer to the instruction on the enemy, and the function it names is
+    // called at the end of every frame after that. The interpreter's instruction is in the ecl file
+    // and stays valid; a script's is a local, so without this copy the routine reads freed stack.
+    std::vector<u8> exInstr;
 };
 std::unordered_map<Enemy *, Running> g_running;
 
@@ -356,7 +366,10 @@ int Instruction(lua_State *L)
     // The instruction, in the form the interpreter writes it, so the two runs can be compared.
     const std::vector<i32> &stack = g_callStacks[g_current];
     const i32 runningSub = stack.empty() ? (i32)g_current->currentContext.subId : stack.back();
-    BackendLog::Instruction(g_current, runningSub, instr, kept, name);
+    // Named from the opcode, not from what the script called it: the interpreter names it from the
+    // table, and an instruction that appears under two names reads as a difference where there is
+    // none. Opcode zero has no name and both sides say `?`.
+    BackendLog::Instruction(g_current, runningSub, instr, kept, EclOpcodeNames::Of(opcode));
 
     // The interpreter writes its line before it tests the difficulty, and a skipped instruction still
     // appears in its trace with the effect withheld. The same order here keeps the two sequences
@@ -373,6 +386,22 @@ int Instruction(lua_State *L)
     EclManager::RunningFromScript = true;
     const ZunResult result = EclManager::ExecuteInstruction(g_current, instr);
     EclManager::RunningFromScript = false;
+
+    // If that instruction installed a per-frame routine, the enemy now holds a pointer to the
+    // instruction the routine reads its arguments from -- and this one is a local. Move it onto the
+    // enemy's own copy before this function returns and the bytes go away. Checked after the
+    // instruction runs, because that is when the pointer is set; the routine it names is then called
+    // at the end of every frame for as long as the script leaves it installed.
+    if (previous && previous->currentContext.eclExInstr == instr)
+    {
+        auto owner = g_running.find(previous);
+        if (owner != g_running.end())
+        {
+            owner->second.exInstr.assign(storage, storage + instr->size);
+            previous->currentContext.eclExInstr = (EclRawInstr *)owner->second.exInstr.data();
+        }
+    }
+
     g_current = previous;
 
     if (result == ZUN_ERROR)
@@ -381,10 +410,16 @@ int Instruction(lua_State *L)
         return lua_error(L);
     }
 
-    // A conditional jump decided something; remember what, so that `took_jump` can report it.
-    // What a conditional compared, for the difficulty test that answers differently here than in the
-    // interpreter. The value is read the same way the interpreter reads it, so a difference is in the
-    // operands and not in the reading.
+    // `SET_WAIT_TIMER` is a pause, and the interpreter takes it by ending the frame at the top of
+    // its loop -- after consuming one of the wait's units and giving back the clock for it. There is
+    // no loop here, so the script does the same and ends its turn: yielding is what ends a frame for
+    // a script, and resuming continues after the instruction, which has already run.
+    if (g_current && g_current->currentContext.waitTimer.GetCurrent() > 0)
+    {
+        g_current->currentContext.waitTimer--;
+        g_current->currentContext.time.current--;
+        return lua_yield(L, 0);
+    }
 
     // A conditional decided something; remember what, so that `took_jump` can report it. `DEC_JUMP`
     // belongs here as much as the comparisons do: it is a conditional as far as the script is
@@ -438,23 +473,14 @@ int Note(lua_State *L)
     return 0;
 }
 
-// Whether the subroutine a call named came back as a function. A call to a subroutine that resolves
-// to anything else runs nothing, silently, and leaves no trace but the missing instructions.
 // The bits of the difficulties being played, as the interpreter has them.
 //
-// A script that performs an instruction itself -- a call, a return -- still has to make the test the
-// interpreter would have made, and the mask it is tested against is this.
+// A script that performs an instruction itself -- a call with a difficulty mask -- has to make the
+// test the interpreter would have made, and this is what it tests against.
 int DifficultyMask(lua_State *L)
 {
     lua_pushinteger(L, (lua_Integer)g_GameManager.difficultyMask);
     return 1;
-}
-
-int NoteResolved(lua_State *L)
-{
-    // A call that resolves to nothing runs nothing, silently, and leaves no trace but the
-    // instructions that never appear. This is the one line that says which it was.
-    return 0;
 }
 
 int Subroutine(lua_State *L)
@@ -573,7 +599,6 @@ bool Available()
                 lua_register(g_state, "ecl_took_jump", TookJump);
                 lua_register(g_state, "ecl_note", Note);
                 lua_register(g_state, "ecl_difficulty_mask", DifficultyMask);
-                lua_register(g_state, "ecl_note_resolved", NoteResolved);
                 lua_register(g_state, "ecl_subroutine", Subroutine);
                 lua_register(g_state, "ecl_enter_sub", EnterSub);
                 lua_register(g_state, "ecl_leave_sub", LeaveSub);
@@ -692,6 +717,7 @@ bool StartCallback(Enemy *enemy, i32 subId)
         luaL_unref(g_state, LUA_REGISTRYINDEX, found->second.callbackRef);
     }
     found->second.callbackRef = threadRef;
+    found->second.callbackSub = subId;
     return true;
 }
 
@@ -728,10 +754,18 @@ bool RunCallback(Enemy *enemy)
     enemy->currentContext.eclContextArgs = enemy->savedEclContextArgs;
     enemy->currentContext.isPeriodicSub = 1;
 
+    // Its instructions belong to the callback's subroutine, not to the enemy's.
+    g_callStacks[enemy].push_back(found->second.callbackSub);
+
     g_current = enemy;
     int results = 0;
     const int resumed = lua_resume(thread, g_state, 0, &results);
     g_current = nullptr;
+
+    if (!g_callStacks[enemy].empty())
+    {
+        g_callStacks[enemy].pop_back();
+    }
 
     // What the callback left in its registers goes back to the place the interpreter keeps them, and
     // the script's own go back where they were. The clock is the script's: a callback does not move
@@ -753,6 +787,18 @@ bool RunCallback(Enemy *enemy)
 
 ZunResult Run(Enemy *enemy)
 {
+    // One unit of a wait, and the clock given back for it.
+    //
+    // The interpreter's loop does exactly this before deciding not to run an instruction, and the
+    // frame it happens in still advances the clock once, so the pair nets to nothing. Without it the
+    // wait would last for ever; without the clock the enemy would age while it waited.
+    if (enemy && enemy->currentContext.waitTimer.GetCurrent() > 0)
+    {
+        enemy->currentContext.waitTimer--;
+        enemy->currentContext.time.current--;
+        return ZUN_SUCCESS;
+    }
+
     auto found = g_running.find(enemy);
     if (found == g_running.end())
     {

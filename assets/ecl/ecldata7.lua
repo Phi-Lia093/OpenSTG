@@ -1800,12 +1800,12 @@ return {
   [86] = function(e)
       e:at(0)
       e:RAND_FLOAT_ADD({w = 1176262656}, 1053364187, 1068494303)
-      e:JUMP_IF_LEQ_FLOAT({r = 1176281088}, 0.39269909262657166, 0.0, 1.064986832886861e-43)
+      e:JUMP_IF_LEQ_FLOAT({r = 1176281088}, 0.39269909262657166, 0, 76)
       if e:took_jump() then
         e:setClock(0)
         goto J100
       end
-      e:JUMP_IF_GEQ_FLOAT({r = 1176281088}, 2.7488934993743896, 0.0, 6.726232628759122e-44)
+      e:JUMP_IF_GEQ_FLOAT({r = 1176281088}, 2.7488934993743896, 0, 48)
       if e:took_jump() then
         e:setClock(0)
         goto J100
@@ -1816,7 +1816,7 @@ return {
       e:SPAWN_BULLET_PATTERN_RING_ABS(65546, 1, 1, 1094713344, 1067030938, 1176262656, {r = 1053364187}, 4168)
       e:at(40)
       e:RUN_EX_INS(4, 0)
-      e:JUMP_IF_NEQ_FLOAT({r = 1176260608}, -999.0, 5.605193857299268e-44, 5.605193857299268e-44)
+      e:JUMP_IF_NEQ_FLOAT({r = 1176260608}, -999.0, 40, 40)
       if e:took_jump() then
         e:setClock(40)
         goto J244
@@ -2408,7 +2408,7 @@ return {
       ::J628::
       e:SUB_FLOAT({w = 1176260608}, {r = 1176265728}, {r = 1176281088})
       e:NORMALIZE_ANGLE({w = 1176260608})
-      e:JUMP_IF_LEQ_FLOAT({r = 1176260608}, 0.5235987901687622, 0.0, 1.0089348943138683e-43)
+      e:JUMP_IF_LEQ_FLOAT({r = 1176260608}, 0.5235987901687622, 0, 72)
       if e:took_jump() then
         e:setClock(0)
         goto J740
@@ -2418,7 +2418,7 @@ return {
       e:setClock(0)
       goto J792
       ::J740::
-      e:JUMP_IF_GEQ_FLOAT({r = 1176260608}, -0.5235987901687622, 0.0, 7.286752014489049e-44)
+      e:JUMP_IF_GEQ_FLOAT({r = 1176260608}, -0.5235987901687622, 0, 52)
       if e:took_jump() then
         e:setClock(0)
         goto J792
@@ -3044,7 +3044,7 @@ return {
       end
       e:RAND_FLOAT_ADD({w = 1176261632}, 1115684864, {r = 1176275968})
       e:ADD_FLOAT({w = 1176261632}, {r = 1176261632}, 64.0)
-      e:JUMP_IF_LT_FLOAT({r = 1176261632}, 448.0, 0.0, 9.528829557408756e-44)
+      e:JUMP_IF_LT_FLOAT({r = 1176261632}, 448.0, 0, 68)
       if e:took_jump() then
         e:setClock(0)
         goto J456
@@ -3058,7 +3058,7 @@ return {
       ::J476::
       e:RAND_FLOAT_ADD({w = 1176261632}, -1031798784, {r = 1176275968})
       e:SUB_FLOAT({w = 1176261632}, {r = 1176261632}, 96.0)
-      e:JUMP_IF_GT_FLOAT({r = 1176261632}, 128.0, 0.0, 9.528829557408756e-44)
+      e:JUMP_IF_GT_FLOAT({r = 1176261632}, 128.0, 0, 68)
       if e:took_jump() then
         e:setClock(0)
         goto J592
@@ -3205,7 +3205,7 @@ return {
       e:PLAY_SOUND(5)
       e:at(845)
       e:OP0()
-      e:JUMP_IF_GEQ_FLOAT({r = 1176278016}, 192.0, 1.1840972023544704e-42, 1.401298464324817e-43)
+      e:JUMP_IF_GEQ_FLOAT({r = 1176278016}, 192.0, 845, 100)
       if e:took_jump() then
         e:setClock(845)
         goto J1224
@@ -3501,7 +3501,7 @@ return {
       e:SET_FLOAT({w = 1176299520}, 192.0)
       e:SET_FLOAT({w = 1176300544}, 0.013089969754219055)
       e:SUB_CALL(122)
-      e:JUMP_IF_LEQ_FLOAT({r = 1176260608}, 40.0, 2.802596928649634e-45, 7.286752014489049e-44)
+      e:JUMP_IF_LEQ_FLOAT({r = 1176260608}, 40.0, 2, 52)
       if e:took_jump() then
         e:setClock(2)
         goto J824

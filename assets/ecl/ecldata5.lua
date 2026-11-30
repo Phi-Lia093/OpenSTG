@@ -1651,7 +1651,7 @@ return {
       e:SPAWN_POINT_ITEMS(7)
       e:at(40)
       e:SET_SHOOT_OFFSET(0, 0, 0)
-      e:JUMP_IF_GEQ_FLOAT({r = 1176274944}, 192.0, 5.605193857299268e-44, 1.1210387714598537e-43)
+      e:JUMP_IF_GEQ_FLOAT({r = 1176274944}, 192.0, 40, 80)
       if e:took_jump() then
         e:setClock(40)
         goto J464
@@ -2369,7 +2369,7 @@ return {
       e:SET_POS({w = 1176290304}, {r = 1176291328}, 0)
       e:PLAY_SOUND(15)
       e:SET_BULLET_SOUND(7, -1)
-      e:JUMP_IF_GEQ_FLOAT({r = 1176290304}, 192.0, 7.006492321624085e-44, 8.96831017167883e-44)
+      e:JUMP_IF_GEQ_FLOAT({r = 1176290304}, 192.0, 50, 64)
       if e:took_jump() then
         e:setClock(50)
         goto J292

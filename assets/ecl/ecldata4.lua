@@ -1881,7 +1881,7 @@ return {
       e:at(31)
       e:SET_SHOOT_OFFSET({w = 1176260608}, 0, 0)
       e:ADD_FLOAT({w = 1176263680}, {r = 1176260608}, {r = 1176274944})
-      e:JUMP_IF_LEQ_FLOAT({r = 1176260608}, 0.0, 4.344025239406933e-44, 1.0089348943138683e-43)
+      e:JUMP_IF_LEQ_FLOAT({r = 1176260608}, 0.0, 31, 72)
       if e:took_jump() then
         e:setClock(31)
         goto J416
@@ -5155,7 +5155,7 @@ return {
       e:NORMALIZE_ANGLE({w = 1176262656})
       e:SET_FLOAT({w = 1176263680}, 6.0)
       e:SET_FLOAT({w = 1176264704}, 0.015707964077591896)
-      e:JUMP_IF_GEQ_FLOAT({r = 1176283136}, 128.0, 2.1019476964872256e-43, 1.0089348943138683e-43)
+      e:JUMP_IF_GEQ_FLOAT({r = 1176283136}, 128.0, 150, 72)
       if e:took_jump() then
         e:setClock(150)
         goto J680
@@ -5193,7 +5193,7 @@ return {
       e:NORMALIZE_ANGLE({w = 1176262656})
       e:SET_FLOAT({w = 1176263680}, 6.0)
       e:SET_FLOAT({w = 1176264704}, -0.015707964077591896)
-      e:JUMP_IF_GEQ_FLOAT({r = 1176283136}, 128.0, 2.14398665041697e-43, 1.0089348943138683e-43)
+      e:JUMP_IF_GEQ_FLOAT({r = 1176283136}, 128.0, 153, 72)
       if e:took_jump() then
         e:setClock(153)
         goto J1196
@@ -5231,7 +5231,7 @@ return {
       e:NORMALIZE_ANGLE({w = 1176262656})
       e:SET_FLOAT({w = 1176263680}, 6.0)
       e:SET_FLOAT({w = 1176264704}, 0.015707964077591896)
-      e:JUMP_IF_GEQ_FLOAT({r = 1176283136}, 128.0, 2.1860256043467146e-43, 1.0089348943138683e-43)
+      e:JUMP_IF_GEQ_FLOAT({r = 1176283136}, 128.0, 156, 72)
       if e:took_jump() then
         e:setClock(156)
         goto J1712
@@ -5269,7 +5269,7 @@ return {
       e:NORMALIZE_ANGLE({w = 1176262656})
       e:SET_FLOAT({w = 1176263680}, 6.0)
       e:SET_FLOAT({w = 1176264704}, -0.015707964077591896)
-      e:JUMP_IF_GEQ_FLOAT({r = 1176283136}, 128.0, 2.228064558276459e-43, 1.0089348943138683e-43)
+      e:JUMP_IF_GEQ_FLOAT({r = 1176283136}, 128.0, 159, 72)
       if e:took_jump() then
         e:setClock(159)
         goto J2228
@@ -5334,7 +5334,7 @@ return {
       e:NORMALIZE_ANGLE({w = 1176262656})
       e:SET_FLOAT({w = 1176263680}, 6.0)
       e:SET_FLOAT({w = 1176264704}, 0.015707964077591896)
-      e:JUMP_IF_GEQ_FLOAT({r = 1176283136}, 128.0, 2.1019476964872256e-43, 1.0089348943138683e-43)
+      e:JUMP_IF_GEQ_FLOAT({r = 1176283136}, 128.0, 150, 72)
       if e:took_jump() then
         e:setClock(150)
         goto J680
@@ -5372,7 +5372,7 @@ return {
       e:NORMALIZE_ANGLE({w = 1176262656})
       e:SET_FLOAT({w = 1176263680}, 6.0)
       e:SET_FLOAT({w = 1176264704}, -0.015707964077591896)
-      e:JUMP_IF_GEQ_FLOAT({r = 1176283136}, 128.0, 2.14398665041697e-43, 1.0089348943138683e-43)
+      e:JUMP_IF_GEQ_FLOAT({r = 1176283136}, 128.0, 153, 72)
       if e:took_jump() then
         e:setClock(153)
         goto J1196
@@ -5410,7 +5410,7 @@ return {
       e:NORMALIZE_ANGLE({w = 1176262656})
       e:SET_FLOAT({w = 1176263680}, 6.0)
       e:SET_FLOAT({w = 1176264704}, 0.015707964077591896)
-      e:JUMP_IF_GEQ_FLOAT({r = 1176283136}, 128.0, 2.1860256043467146e-43, 1.0089348943138683e-43)
+      e:JUMP_IF_GEQ_FLOAT({r = 1176283136}, 128.0, 156, 72)
       if e:took_jump() then
         e:setClock(156)
         goto J1712
@@ -5448,7 +5448,7 @@ return {
       e:NORMALIZE_ANGLE({w = 1176262656})
       e:SET_FLOAT({w = 1176263680}, 6.0)
       e:SET_FLOAT({w = 1176264704}, -0.015707964077591896)
-      e:JUMP_IF_GEQ_FLOAT({r = 1176283136}, 128.0, 2.228064558276459e-43, 1.0089348943138683e-43)
+      e:JUMP_IF_GEQ_FLOAT({r = 1176283136}, 128.0, 159, 72)
       if e:took_jump() then
         e:setClock(159)
         goto J2228
@@ -5584,7 +5584,7 @@ return {
       e:at(120)
       e:op(0x07, 'ATAN2', {w = 1176260608}, {r = 1176266752}, {r = 1176267776}, {r = 1176274944}, {r = 1176275968})
       e:op(0x08, 'MUL_FLOAT', {w = 1176260608}, {r = 1176260608}, -1082130432)
-      e:JUMP_IF_LEQ_FLOAT({r = 1176283136}, 32.0, 1.6815581571897805e-43, 5.997557427310217e-43)
+      e:JUMP_IF_LEQ_FLOAT({r = 1176283136}, 32.0, 120, 428)
       if e:took_jump() then
         e:setClock(120)
         goto J1380
@@ -6270,7 +6270,7 @@ return {
       e:SET_MOVE_ACCEL(1023969417)
       e:ADD_FLOAT({w = 1176262656}, {r = 1176262656}, 1.5707963705062866)
       e:NORMALIZE_ANGLE({w = 1176262656})
-      e:JUMP_IF_LEQ_FLOAT({r = 1176262656}, 0.0, 2.5223372357846707e-43, 9.528829557408756e-44)
+      e:JUMP_IF_LEQ_FLOAT({r = 1176262656}, 0.0, 180, 68)
       if e:took_jump() then
         e:setClock(180)
         goto J756

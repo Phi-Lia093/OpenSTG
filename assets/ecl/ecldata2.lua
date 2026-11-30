@@ -2791,7 +2791,7 @@ return {
       end
       e:at(270)
       e:OP0()
-      e:JUMP_IF_LT_FLOAT({r = 1176278016}, 192.0, 3.783505853677006e-43, 1.4573504028978098e-43)
+      e:JUMP_IF_LT_FLOAT({r = 1176278016}, 192.0, 270, 104)
       if e:took_jump() then
         e:setClock(270)
         goto J1868
@@ -3101,7 +3101,7 @@ return {
   [69] = function(e)
       e:at(0)
       e:RAND_SIGN_FLOAT({w = 1176260608}, 1053364187)
-      e:JUMP_IF_GEQ_FLOAT({r = 1176260608}, 0.0, 0.0, 9.528829557408756e-44)
+      e:JUMP_IF_GEQ_FLOAT({r = 1176260608}, 0.0, 0, 68)
       if e:took_jump() then
         e:setClock(0)
         goto J88

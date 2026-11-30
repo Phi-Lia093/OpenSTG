@@ -306,6 +306,29 @@ i32 *EclManager::GetVar(Enemy *enemy, i32 *eclVar, u16 paramMask, i32 idx)
         return &enemy->currentContext.eclContextArgs.globalVars.intVars[2];
     case ECL_VAR_LOCAL_INT3_4:
         return &enemy->currentContext.eclContextArgs.globalVars.intVars[3];
+    // A float register, addressed as an integer.
+    //
+    // ECL does not type its operands where it writes: `RAND_SIGN(10004, 0)` names a float register
+    // and stores an integer in it. Without these the destination fell through to the fallback, which
+    // hands back the argument's address inside the instruction -- so the write landed in the ecl
+    // file's buffer, shared by every enemy running that subroutine, and the interpreter stopped
+    // matching the file. Subroutine 8 of the third stage does exactly this.
+    case ECL_VAR_LOCAL_FLOAT1_1:
+        return (i32 *)&enemy->currentContext.eclContextArgs.floatVars1[0];
+    case ECL_VAR_LOCAL_FLOAT1_2:
+        return (i32 *)&enemy->currentContext.eclContextArgs.floatVars1[1];
+    case ECL_VAR_LOCAL_FLOAT1_3:
+        return (i32 *)&enemy->currentContext.eclContextArgs.floatVars1[2];
+    case ECL_VAR_LOCAL_FLOAT1_4:
+        return (i32 *)&enemy->currentContext.eclContextArgs.floatVars1[3];
+    case ECL_VAR_LOCAL_FLOAT1_5:
+        return (i32 *)&enemy->currentContext.eclContextArgs.floatVars1[4];
+    case ECL_VAR_LOCAL_FLOAT1_6:
+        return (i32 *)&enemy->currentContext.eclContextArgs.floatVars1[5];
+    case ECL_VAR_LOCAL_FLOAT1_7:
+        return (i32 *)&enemy->currentContext.eclContextArgs.floatVars1[6];
+    case ECL_VAR_LOCAL_FLOAT1_8:
+        return (i32 *)&enemy->currentContext.eclContextArgs.floatVars1[7];
     case ECL_VAR_LOCAL_INT2_1:
         return &enemy->currentContext.eclContextArgs.intVars2[0];
     case ECL_VAR_LOCAL_INT2_2:
@@ -2288,9 +2311,11 @@ ZunResult EclManager::RunEcl(Enemy *enemy)
             if (enemy->periodicCounter.GetCurrent() >= enemy->periodicTimer.GetCurrent())
             {
                 enemy->periodicCounter = 0;
-                if (EclScript::Active(enemy) && EclScript::StartCallback(enemy, enemy->periodicCallbackSub))
+                if (!EclScript::CallbackActive(enemy) && EclScript::Active(enemy) &&
+                    EclScript::StartCallback(enemy, enemy->periodicCallbackSub))
                 {
-                    // Started; it is advanced below, alongside the script.
+                    // Started. The script is suspended until it returns -- see below, where only one
+                    // of the two is resumed per frame.
                 }
                 else
                 {
@@ -2318,10 +2343,19 @@ ZunResult EclManager::RunEcl(Enemy *enemy)
             EclScript::Release(enemy);
         }
 
+        // A periodic callback is a call: while one is running the script is suspended, and the
+        // interpreter resumes the caller only after the callback has returned. Advancing both in the
+        // same frame would run the script through work the interpreter had not reached yet.
+        if (EclScript::CallbackActive(enemy))
+        {
+            EclScript::RunCallback(enemy);
+            EclManager::UpdateFrame(enemy, nullptr);
+            return ZUN_SUCCESS;
+        }
+
         if (EclScript::Active(enemy) || EclScript::Start(enemy))
         {
             const ZunResult scripted = EclScript::Run(enemy);
-            EclScript::RunCallback(enemy);
             // A script keeps its own position in its coroutine, so there is no cursor to fix.
             EclManager::UpdateFrame(enemy, nullptr);
             return scripted;

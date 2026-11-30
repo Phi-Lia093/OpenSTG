@@ -892,7 +892,7 @@ return {
       e:ADD_FLOAT({w = 1176260608}, {r = 1176260608}, 0.20943951606750488)
       e:SUB_FLOAT({w = 1176261632}, {r = 1176261632}, 0.20943951606750488)
       e:INC({w = 10001})
-      e:JUMP_IF_GEQ_FLOAT({r = 1176283136}, 64.0, 2.802596928649634e-45, 1.3452465257518244e-43)
+      e:JUMP_IF_GEQ_FLOAT({r = 1176283136}, 64.0, 2, 96)
       if e:took_jump() then
         e:setClock(2)
         goto J828
@@ -942,7 +942,7 @@ return {
       e:SUB_FLOAT({w = 1176261632}, {r = 1176261632}, 0.20943951606750488)
       e:INC({w = 10001})
       e:MOD({w = 10002}, {r = 10001}, 3)
-      e:JUMP_IF_GEQ_FLOAT({r = 1176283136}, 64.0, 2.802596928649634e-45, 1.3452465257518244e-43)
+      e:JUMP_IF_GEQ_FLOAT({r = 1176283136}, 64.0, 2, 96)
       if e:took_jump() then
         e:setClock(2)
         goto J852
@@ -994,7 +994,7 @@ return {
       e:SUB_FLOAT({w = 1176261632}, {r = 1176261632}, 0.20943951606750488)
       e:INC({w = 10001})
       e:MOD({w = 10002}, {r = 10001}, 3)
-      e:JUMP_IF_GEQ_FLOAT({r = 1176283136}, 64.0, 2.802596928649634e-45, 1.3452465257518244e-43)
+      e:JUMP_IF_GEQ_FLOAT({r = 1176283136}, 64.0, 2, 96)
       if e:took_jump() then
         e:setClock(2)
         goto J820
@@ -1045,7 +1045,7 @@ return {
       e:SUB_FLOAT({w = 1176261632}, {r = 1176261632}, 0.20943951606750488)
       e:INC({w = 10001})
       e:MOD({w = 10002}, {r = 10001}, 3)
-      e:JUMP_IF_GEQ_FLOAT({r = 1176283136}, 64.0, 2.802596928649634e-45, 1.3452465257518244e-43)
+      e:JUMP_IF_GEQ_FLOAT({r = 1176283136}, 64.0, 2, 96)
       if e:took_jump() then
         e:setClock(2)
         goto J800
@@ -2170,7 +2170,7 @@ return {
         e:setClock(550)
         goto J1880
       end
-      e:JUMP_IF_GEQ_FLOAT({r = 1176261632}, 2.0, 7.847271400218976e-43, 7.286752014489049e-44)
+      e:JUMP_IF_GEQ_FLOAT({r = 1176261632}, 2.0, 560, 52)
       if e:took_jump() then
         e:setClock(560)
         goto J1976

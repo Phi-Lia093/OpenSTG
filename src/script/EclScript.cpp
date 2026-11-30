@@ -76,6 +76,13 @@ struct Running
     int callbackRef = 0;
     i32 callbackSub = -1;
 
+    // The callback's own clock, and the caller's while it is held.
+    //
+    // Only the clock moves: the rest of the context -- interpolators, animation slots, the per-frame
+    // routine -- stays the enemy's, because those describe the enemy and not the subroutine.
+    i32 callbackClock = 0;
+    i32 callerClock = 0;
+
     // A copy of the instruction the enemy's per-frame routine reads its arguments from.
     //
     // `SET_EX_INS` stores a pointer to the instruction on the enemy, and the function it names is
@@ -718,6 +725,10 @@ bool StartCallback(Enemy *enemy, i32 subId)
     }
     found->second.callbackRef = threadRef;
     found->second.callbackSub = subId;
+
+    // The callback starts now, at frame zero, and the caller's clock is held until it returns.
+    found->second.callbackClock = 0;
+    found->second.callerClock = enemy->currentContext.time.current;
     return true;
 }
 
@@ -753,6 +764,7 @@ bool RunCallback(Enemy *enemy)
     const EnemyEclContext scriptContext = enemy->currentContext;
     enemy->currentContext.eclContextArgs = enemy->savedEclContextArgs;
     enemy->currentContext.isPeriodicSub = 1;
+    enemy->currentContext.time.current = found->second.callbackClock;
 
     // Its instructions belong to the callback's subroutine, not to the enemy's.
     g_callStacks[enemy].push_back(found->second.callbackSub);
@@ -770,18 +782,27 @@ bool RunCallback(Enemy *enemy)
     // What the callback left in its registers goes back to the place the interpreter keeps them, and
     // the script's own go back where they were. The clock is the script's: a callback does not move
     // it, so that the `at` the script is waiting on is still the one it was waiting on.
+    // The callback's clock, carried forward by the frame it just took.
+    found->second.callbackClock = enemy->currentContext.time.current + 1;
+
+    // The callback's registers go where the interpreter keeps them; the context, and with it the
+    // interpolators and the per-frame routine, stays the enemy's. The caller's clock is held at what
+    // it was when the callback began, less the increment this frame is about to add, so that it does
+    // not advance while the callback runs.
     enemy->savedEclContextArgs = enemy->currentContext.eclContextArgs;
     const i32 scriptClock = scriptContext.time.current;
     enemy->currentContext = scriptContext;
-    enemy->currentContext.time.current = scriptClock;
     enemy->currentContext.isPeriodicSub = 0;
 
     if (resumed != LUA_YIELD)
     {
+        enemy->currentContext.time.current = found->second.callerClock;
         luaL_unref(g_state, LUA_REGISTRYINDEX, found->second.callbackRef);
         found->second.callbackRef = 0;
         return false;
     }
+
+    enemy->currentContext.time.current = scriptClock - 1;
     return true;
 }
 

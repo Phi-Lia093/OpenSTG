@@ -120,6 +120,12 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
     case SDL_EVENT_WINDOW_FOCUS_LOST:
     case SDL_EVENT_WILL_ENTER_BACKGROUND:
     case SDL_EVENT_DID_ENTER_BACKGROUND:
+        if (Debug::NoPauseOnBlur())
+        {
+            // A trace that is meant to be collected unattended must not stop because the window went
+            // behind another one.
+            break;
+        }
         if (g_GameManager.notInMenu && !g_GameManager.isInPauseMenu)
         {
             g_GameManager.Pause();

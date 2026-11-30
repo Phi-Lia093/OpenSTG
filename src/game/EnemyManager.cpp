@@ -471,7 +471,18 @@ i32 Enemy::HandleTimerCallback()
             this->life = this->lifeCallbackThreshold[maxIdx];
             this->lifeCallbackThreshold[maxIdx] = -1;
         }
+        // The card's timer has expired, and everything after this follows from what is entered here.
+        // The original pauses a few seconds at this point; this build does not come back at all, on
+        // both paths, so the transition itself is what to look at.
+        BackendLog::Line("ecl", "timer-callback", "sub=%d next=%d threshold=%d timer=%d periodic=%d",
+                         (int)this->currentContext.subId, (int)this->timerCallbackSub,
+                         (int)this->timerCallbackThreshold, (int)this->timer.GetCurrent(),
+                         (int)this->periodicCallbackSub);
         g_EclManager.CallEclSub(&this->currentContext, (i16)this->timerCallbackSub);
+        BackendLog::Line("ecl", "timer-callback", "entered sub=%d curInstrTime=%d",
+                         (int)this->currentContext.subId,
+                         (int)(this->currentContext.curInstr ? this->currentContext.curInstr->time
+                                                             : -1));
         this->timerCallbackThreshold = -1;
         this->timerCallbackSub = this->deathCallbackSub;
         this->timer = 0;
@@ -694,7 +705,7 @@ u32 EnemyManager::OnUpdate(EnemyManager *arg)
         {
             enemy->isInBounds = 1;
         }
-        if (enemy->isInBounds == 1 &&
+        if (enemy->primaryVm.sprite && enemy->isInBounds == 1 &&
             ((enemy->trailFlags == 0 &&
               !g_GameManager.IsInBounds(enemy->pos.x, enemy->pos.y,
                                         enemy->primaryVm.sprite->widthPx,

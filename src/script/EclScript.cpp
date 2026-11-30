@@ -247,6 +247,9 @@ int At(lua_State *L)
     {
         return 0;
     }
+    Trace("yield sub=%d at=%d now=%d",
+          (int)(g_current ? g_current->currentContext.subId : -1), (int)requested,
+          (int)(g_current ? g_current->currentContext.time.current : -1));
     return lua_yieldk(L, 0, (lua_KContext)requested, AtContinue);
 }
 
@@ -793,6 +796,11 @@ bool RunCallback(Enemy *enemy)
     const i32 scriptClock = scriptContext.time.current;
     enemy->currentContext = scriptContext;
     enemy->currentContext.isPeriodicSub = 0;
+
+    // What this frame did with the callback, so that a script that stops being resumed can be told
+    // apart from one whose callback never ends.
+    Trace("callback sub=%d resumed=%d clock=%d", (int)found->second.callbackSub, resumed,
+          (int)found->second.callbackClock);
 
     if (resumed != LUA_YIELD)
     {

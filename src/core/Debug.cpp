@@ -12,6 +12,7 @@ bool g_god = false;
 i32 g_startStage = 0;
 i32 g_difficulty = -1;
 bool g_unlock = false;
+bool g_noPause = false;
 f32 g_speed = 0.0f;
 bool g_stopAfterStage = false;
 bool g_read = false;
@@ -43,6 +44,14 @@ void ReadEnvironment()
     // Offer Extra and Phantasm in the menu without the progress that would normally unlock them.
     // A trace of those stages should not need the game cleared first, and they cannot be reached by
     // naming a stage: their opening is not the opening a named stage gets.
+    // Ignore the window losing focus, so a long trace can be collected without keeping the window in
+    // front. The game would otherwise pause, and a paused run produces no trace.
+    const char *noPause = SDL_getenv("TH07_DEBUG_NO_PAUSE");
+    if (noPause && SDL_atoi(noPause) != 0)
+    {
+        g_noPause = true;
+    }
+
     const char *unlock = SDL_getenv("TH07_DEBUG_UNLOCK");
     if (unlock && SDL_atoi(unlock) != 0)
     {
@@ -91,6 +100,11 @@ i32 Difficulty()
 bool UnlockEverything()
 {
     return g_unlock;
+}
+
+bool NoPauseOnBlur()
+{
+    return g_noPause;
 }
 
 f32 SpeedMultiplier()

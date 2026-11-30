@@ -2351,8 +2351,16 @@ ZunResult EclManager::RunEcl(Enemy *enemy)
         if (EclScript::CallbackActive(enemy))
         {
             EclScript::RunCallback(enemy);
-            EclManager::UpdateFrame(enemy, nullptr);
-            return ZUN_SUCCESS;
+
+            // The frame belongs to the callback only while the callback is still running. One that
+            // returned inside it has given the frame back, and the script gets it -- otherwise a
+            // callback with a one-frame period, or one that returns at once, is restarted every frame
+            // and the script is never resumed at all. That is what froze Phantasm's last phase.
+            if (EclScript::CallbackActive(enemy))
+            {
+                EclManager::UpdateFrame(enemy, nullptr);
+                return ZUN_SUCCESS;
+            }
         }
 
         if (EclScript::Active(enemy) || EclScript::Start(enemy))
@@ -2413,6 +2421,12 @@ restart:
         if (enemy->periodicCounter.GetCurrent() >= enemy->periodicTimer.GetCurrent())
         {
             enemy->periodicCounter = 0;
+            // A periodic callback with a period of zero fires every frame, and each firing pushes
+            // another saved context. Recording the period and the depth says whether that is what
+            // happens at the end of the fight.
+            BackendLog::Line("ecl", "periodic", "sub=%d fires=%d period=%d depth=%d",
+                             (int)enemy->currentContext.subId, (int)enemy->periodicTimer.GetCurrent(),
+                             (int)enemy->stackDepth);
             enemy->savedContextStack[enemy->stackDepth] = enemy->currentContext;
             enemy->currentContext.eclContextArgs = enemy->savedEclContextArgs;
             g_EclManager.CallEclSub(&enemy->currentContext, (i16)enemy->periodicCallbackSub);
@@ -2474,6 +2488,13 @@ restart:
         else
         {
         exit:
+            // A long wait: is the clock closing on it, or has the enemy stopped being run? Printed
+            // only while the gap is wide, so an ordinary wait does not fill the log.
+            if (instr && instr->time - enemy->currentContext.time.current > 60)
+            {
+                BackendLog::Line("ecl", "long-wait", "sub=%d t=%d next=%d", (int)enemy->currentContext.subId,
+                                 (int)enemy->currentContext.time.current, (int)instr->time);
+            }
             EclManager::UpdateFrame(enemy, instr);
             return ZUN_SUCCESS;
         }

@@ -659,8 +659,29 @@ u32 EnemyManager::OnUpdate(EnemyManager *arg)
         enemy->UpdatePrev();
         enemy->prevRenderPos = enemy->pos;
         arg->enemyCountReal++;
+
+        // The subroutine that stops, frame by frame, with every flag that can stop it being run.
+        if (enemy->isBoss)
+        {
+            BackendLog::Line("ecl", "boss-frame",
+                             "sub=%d t=%d active=%d boss=%d inb=%d oob=%d sprite=%d freeze=%d "
+                             "bomb=%d state=%d timer=%d",
+                             (int)enemy->currentContext.subId,
+                             (int)enemy->currentContext.time.current, (int)enemy->active,
+                             (int)enemy->isBoss, (int)enemy->isInBounds,
+                             (int)enemy->disableOOBDespawn,
+                             (int)(enemy->primaryVm.sprite != nullptr),
+                             (int)enemy->freezeEclDuringBombs, (int)g_Player.bombInfo.isInUse,
+                             (int)g_Player.playerState, (int)enemy->timer.GetCurrent());
+        }
+        // A bomb, or a player who is not there to be fought -- but not merely an invulnerable one.
+        // `PLAYER_STATE_INVULNERABLE` is reached by bombing and, in a debug run, by the invulnerability
+        // timer being kept topped up. Treating that as a bomb froze Phantasm's last spell card for ever
+        // with the boss alive and on screen.
         if (enemy->freezeEclDuringBombs &&
-            (g_Player.bombInfo.isInUse || g_Player.playerState != PLAYER_STATE_ALIVE))
+            (g_Player.bombInfo.isInUse ||
+             (g_Player.playerState != PLAYER_STATE_ALIVE &&
+              g_Player.playerState != PLAYER_STATE_INVULNERABLE)))
         {
             enemy->timer--;
             goto LAB_00421da7;

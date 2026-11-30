@@ -11,6 +11,7 @@ namespace
 bool g_god = false;
 i32 g_startStage = 0;
 i32 g_difficulty = -1;
+bool g_unlock = false;
 f32 g_speed = 0.0f;
 bool g_stopAfterStage = false;
 bool g_read = false;
@@ -39,6 +40,15 @@ void ReadEnvironment()
 
     // The difficulty a run plays at. The menu normally chooses it, and a run that names its stage
     // skips the menu, so without this a forced-stage run plays at whatever the field started as.
+    // Offer Extra and Phantasm in the menu without the progress that would normally unlock them.
+    // A trace of those stages should not need the game cleared first, and they cannot be reached by
+    // naming a stage: their opening is not the opening a named stage gets.
+    const char *unlock = SDL_getenv("TH07_DEBUG_UNLOCK");
+    if (unlock && SDL_atoi(unlock) != 0)
+    {
+        g_unlock = true;
+    }
+
     const char *difficulty = SDL_getenv("TH07_DEBUG_DIFFICULTY");
     if (difficulty)
     {
@@ -76,6 +86,11 @@ i32 StartStage()
 i32 Difficulty()
 {
     return g_difficulty;
+}
+
+bool UnlockEverything()
+{
+    return g_unlock;
 }
 
 f32 SpeedMultiplier()

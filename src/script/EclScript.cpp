@@ -817,6 +817,9 @@ ZunResult Run(Enemy *enemy)
     {
         enemy->currentContext.waitTimer--;
         enemy->currentContext.time.current--;
+        BackendLog::Line("ecl", "wait", "sub=%d t=%d wait=%d", (int)enemy->currentContext.subId,
+                         (int)enemy->currentContext.time.current,
+                         (int)enemy->currentContext.waitTimer.GetCurrent());
         return ZUN_SUCCESS;
     }
 

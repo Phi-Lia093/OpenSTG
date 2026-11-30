@@ -10,6 +10,7 @@ namespace
 {
 bool g_god = false;
 i32 g_startStage = 0;
+i32 g_difficulty = -1;
 f32 g_speed = 0.0f;
 bool g_stopAfterStage = false;
 bool g_read = false;
@@ -36,6 +37,18 @@ void ReadEnvironment()
         }
     }
 
+    // The difficulty a run plays at. The menu normally chooses it, and a run that names its stage
+    // skips the menu, so without this a forced-stage run plays at whatever the field started as.
+    const char *difficulty = SDL_getenv("TH07_DEBUG_DIFFICULTY");
+    if (difficulty)
+    {
+        const i32 asked = (i32)SDL_atoi(difficulty);
+        if (asked >= 0 && asked <= 3)
+        {
+            g_difficulty = asked;
+        }
+    }
+
     const char *speed = SDL_getenv("TH07_DEBUG_SPEED");
     if (speed)
     {
@@ -58,6 +71,11 @@ bool GodMode()
 i32 StartStage()
 {
     return g_startStage;
+}
+
+i32 Difficulty()
+{
+    return g_difficulty;
 }
 
 f32 SpeedMultiplier()

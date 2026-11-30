@@ -24,6 +24,7 @@ bool GodMode();
 
 // The stage to start at, or 0 for the one the menu chose.
 i32 StartStage();
+i32 Difficulty();
 
 // How many times faster than normal to run, or 0 for normal speed.
 f32 SpeedMultiplier();

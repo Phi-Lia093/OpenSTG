@@ -2311,13 +2311,15 @@ ZunResult EclManager::RunEcl(Enemy *enemy)
             if (enemy->periodicCounter.GetCurrent() >= enemy->periodicTimer.GetCurrent())
             {
                 enemy->periodicCounter = 0;
-                if (!EclScript::CallbackActive(enemy) && EclScript::Active(enemy) &&
-                    EclScript::StartCallback(enemy, enemy->periodicCallbackSub))
+                // Whether the engine's own way is needed depends on whether there is a script, not on
+                // whether a callback happens to be running: one that outlives its period must be left
+                // alone, not handed to `CallEclSub`, which would move the enemy's `subId` to the
+                // callback's and make the script's own check discard the caller.
+                if (EclScript::Active(enemy) && !EclScript::CallbackActive(enemy))
                 {
-                    // Started. The script is suspended until it returns -- see below, where only one
-                    // of the two is resumed per frame.
+                    EclScript::StartCallback(enemy, enemy->periodicCallbackSub);
                 }
-                else
+                else if (!EclScript::Active(enemy))
                 {
                     // No Lua form for the callback, or no script to run it beside. The interpreter's
                     // own way still works, and running it is the same thing it always did.

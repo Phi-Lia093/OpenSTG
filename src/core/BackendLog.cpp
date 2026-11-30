@@ -131,6 +131,12 @@ void Instruction(Enemy *enemy, i32 subId, EclRawInstr *instr, i32 argCount, cons
         used += snprintf(whole + used, sizeof(whole) - used, "%s%08x", index ? "," : "",
                          (unsigned)instr->args[index].u);
     }
+
+    // Where the enemy was. An instruction's arguments are what the file says; its position is what the
+    // enemy has become, and a branch on a position decides differently when the two runs disagree
+    // about it. Written in thousandths so that a line stays stable to compare and small to read.
+    used += snprintf(whole + used, sizeof(whole) - used, " at=%d,%d",
+                     (int)(enemy->pos.x * 1000.0f), (int)(enemy->pos.y * 1000.0f));
     Put(whole);
 }
 

@@ -494,6 +494,11 @@ ZunResult GameManager::AddedCallback(GameManager *arg)
 
     g_GameWindow.ResetAccumulator();
     g_Supervisor.checkTiming = FALSE;
+    // A debug run can name the difficulty, because it also skips the menu that would have chosen it.
+    if (Debug::Difficulty() >= 0)
+    {
+        arg->difficulty = (u8)Debug::Difficulty();
+    }
     arg->difficultyMask = 1 << arg->difficulty;
     arg->shotTypeAndCharacter = arg->character * 2 + arg->shotType;
     g_Supervisor.currentTime = SDL_GetTicks();

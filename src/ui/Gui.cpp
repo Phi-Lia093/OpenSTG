@@ -2,6 +2,7 @@
 
 #include <cstdio>
 
+#include "core/BackendLog.hpp"
 #include "script/AnmIdx.hpp"
 #include "script/AnmManager.hpp"
 #include "ui/AsciiManager.hpp"
@@ -946,6 +947,12 @@ ZunResult GuiImpl::RunMsg()
             g_Supervisor.renderSkipFrames = 0x192;
             break;
         case MSG_NEXT_LEVEL:
+            // The stage is over and something has to decide what follows. Every branch below turns on
+            // these four values, and Phantasm finishing has to reach the results screen rather than a
+            // ninth stage that does not exist.
+            BackendLog::Line("game", "next-level", "stage=%d difficulty=%d replay=%d practice=%d",
+                             (int)g_GameManager.currentStage, (int)g_GameManager.difficulty,
+                             (int)(g_GameManager.replay != 0), (int)g_GameManager.practice);
             g_Supervisor.checkTiming = FALSE;
             g_GameManager.globals->guiScore = g_GameManager.globals->score;
             if (g_GameManager.practice)

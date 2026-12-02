@@ -9,6 +9,8 @@
 #include "audio/AudioBackend.hpp"
 #include "audio/BgmStream.hpp"
 #include "audio/EmbeddedSoundfont.hpp"
+#include "audio/MidiSynth.hpp"
+#include "data/AssetStore.hpp"
 #include "audio/Mixer.hpp"
 #include "core/Log.hpp"
 
@@ -18,6 +20,8 @@ AudioService g_AudioService;
 static AudioBackend *g_backend = nullptr;
 static SoundMixer g_mixer;
 static BgmStream g_bgm;
+static MidiSynth g_midi;
+static MidiFile g_midiFiles[16];
 
 AudioService &AudioService::Get()
 {
@@ -75,6 +79,13 @@ ZunResult AudioService::InitDevice()
     g_bgm.SetGain(this->bgmVolume);
     g_mixer.SetBgm(&g_bgm);
 
+    // The MIDI music is synthesised from the soundfont embedded in the executable.
+    if (!g_midi.Load(SoundfontBytes(), SoundfontSize()))
+    {
+        Log::Info("audio: no soundfont; MIDI music will be silent\n");
+    }
+    g_mixer.SetMidi(&g_midi);
+
     if (!g_mixer.Load("audio/se.toml", "audio/se.pcm"))
     {
         Log::Info("audio: the effects are missing; music only\n");
@@ -121,6 +132,36 @@ void AudioService::PreloadBgm(i32 slot, const char *name)
     // Nothing is loaded -- the track is streamed when it is played -- but which track a slot holds is
     // exactly what the game's numbers mean.
     snprintf(this->slotNames[slot], sizeof(this->slotNames[slot]), "%s", name);
+    this->midiLoaded[slot] = false;
+}
+
+void AudioService::LoadMidiSlot(i32 slot)
+{
+    if (this->midiLoaded[slot] || this->slotNames[slot][0] == 0)
+    {
+        return;
+    }
+    // The slot holds the name of the PCM form; the MIDI form is the same name, other extension.
+    char name[256];
+    snprintf(name, sizeof(name), "%s", this->slotNames[slot]);
+    char *extension = strrchr(name, '.');
+    if (extension)
+    {
+        snprintf(extension, 8, ".mid");
+    }
+    const char *slash = strrchr(name, '/');
+    const char *bare = slash ? slash + 1 : name;
+
+    u32 size = 0;
+    u8 *bytes = AssetStore::Read(bare, &size);
+    if (!bytes)
+    {
+        Log::Info("audio: %s is missing\n", bare);
+        return;
+    }
+    g_midiFiles[slot] = MidiFile();
+    this->midiLoaded[slot] = g_midiFiles[slot].Load(bytes, size);
+    free(bytes);
 }
 
 void AudioService::PlayLoadedBgm(i32 slot)
@@ -129,6 +170,17 @@ void AudioService::PlayLoadedBgm(i32 slot)
     {
         return;
     }
+    if (this->musicMode == MUSIC_MIDI)
+    {
+        this->LoadMidiSlot(slot);
+        if (!g_midiFiles[slot].tracks.empty())
+        {
+            g_bgm.Stop();
+            g_midi.Play(&g_midiFiles[slot]);
+            return;
+        }
+    }
+    g_midi.Stop();
     g_bgm.Play(g_bgm.Find(this->slotNames[slot]));
 }
 
@@ -138,12 +190,20 @@ void AudioService::PlayBgmByName(const char *name)
     {
         return;
     }
+    if (this->musicMode == MUSIC_MIDI)
+    {
+        this->PreloadBgm(15, name);
+        this->PlayLoadedBgm(15);
+        return;
+    }
+    g_midi.Stop();
     g_bgm.Play(g_bgm.Find(name));
 }
 
 void AudioService::StopBgm()
 {
     g_bgm.Stop();
+    g_midi.Stop();
 }
 
 void AudioService::FadeOutBgm(f32 seconds)

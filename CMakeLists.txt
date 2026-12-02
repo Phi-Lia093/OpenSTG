@@ -21,6 +21,7 @@ set(SOURCES
     src/audio/AudioService.cpp
     src/audio/Mixer.cpp
     src/audio/BgmStream.cpp
+    src/audio/MidiSynth.cpp
     src/audio/backend/WasapiBackend.cpp
     src/core/Chain.cpp
     src/core/Controller.cpp
@@ -111,7 +112,7 @@ if(NOT EXISTS "${SDL_STATIC_ROOT}/lib/SDL3-static.lib")
         "Run: python tools/build_sdl_static.py")
 endif()
 
-target_include_directories(th07 PRIVATE src "${SDL_STATIC_ROOT}/include")
+target_include_directories(th07 PRIVATE src "${SDL_STATIC_ROOT}/include" "${CMAKE_SOURCE_DIR}/.tools")
 
 # SDL3_STATIC selects the static declarations in SDL's headers.
 target_compile_definitions(th07 PRIVATE SDL_STATIC)

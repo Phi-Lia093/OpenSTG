@@ -2,6 +2,7 @@
 
 #include "core/Log.hpp"
 #include "audio/BgmStream.hpp"
+#include "audio/MidiSynth.hpp"
 #include "data/AssetStore.hpp"
 
 #include <math.h>
@@ -308,6 +309,10 @@ void SoundMixer::Render(f32 *out, u32 frames, u32 deviceRate)
     if (this->bgm)
     {
         this->bgm->Mix(this->scratch.data(), sourceFrames);
+    }
+    if (this->midi)
+    {
+        this->midi->Mix(this->scratch.data(), sourceFrames, this->masterGain);
     }
 
     if (sourceFrames == frames || deviceRate == 0)

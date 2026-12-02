@@ -983,10 +983,7 @@ i32 Supervisor::LoadAudio(i32 idx, const char *path)
 
     if (g_Supervisor.cfg.musicMode == MUSIC_MIDI)
     {
-        if (g_Supervisor.midiOutput)
-        {
-            g_Supervisor.midiOutput->ReadFileData(idx, path);
-        }
+        g_AudioService.PreloadBgm(idx, path);
         return 0;
     }
     else
@@ -1014,10 +1011,7 @@ ZunResult Supervisor::PlayLoadedAudio(i32 idx)
 {
     if (g_Supervisor.cfg.musicMode == MUSIC_MIDI)
     {
-        if (g_Supervisor.midiOutput)
-        {
-            g_Supervisor.midiOutput->PlayLoaded(idx);
-        }
+        g_AudioService.PlayLoadedBgm(idx);
         return ZUN_SUCCESS;
     }
     if (g_Supervisor.cfg.musicMode == MUSIC_WAV)
@@ -1038,10 +1032,7 @@ ZunResult Supervisor::PlayAudio(const char *path)
 
     if (g_Supervisor.cfg.musicMode == MUSIC_MIDI)
     {
-        if (g_Supervisor.midiOutput)
-        {
-            g_Supervisor.midiOutput->Play(path);
-        }
+        g_AudioService.PlayBgmByName(path);
     }
     else
     {

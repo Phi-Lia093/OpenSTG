@@ -27,6 +27,12 @@ struct AudioService
     // The game's indirection: a slot holds a track name, and a slot number is what it passes around.
     void PreloadBgm(i32 slot, const char *name);
     void PlayLoadedBgm(i32 slot);
+
+private:
+    void LoadMidiSlot(i32 slot);
+    bool midiLoaded[16] = {};
+
+public:
     void PlayBgmByName(const char *name);
     void StopBgm();
     void FadeOutBgm(f32 seconds);

@@ -104,6 +104,26 @@ void AudioService::PlayBgm(i32 bgmId)
     g_bgm.Play(bgmId);
 }
 
+void AudioService::PreloadBgm(i32 slot, const char *name)
+{
+    if (slot < 0 || slot >= 16 || !name)
+    {
+        return;
+    }
+    // Nothing is loaded -- the track is streamed when it is played -- but which track a slot holds is
+    // exactly what the game's numbers mean.
+    snprintf(this->slotNames[slot], sizeof(this->slotNames[slot]), "%s", name);
+}
+
+void AudioService::PlayLoadedBgm(i32 slot)
+{
+    if (slot < 0 || slot >= 16 || this->slotNames[slot][0] == 0)
+    {
+        return;
+    }
+    g_bgm.Play(g_bgm.Find(this->slotNames[slot]));
+}
+
 void AudioService::PlayBgmByName(const char *name)
 {
     if (this->musicMode == MUSIC_OFF)

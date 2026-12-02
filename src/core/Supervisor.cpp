@@ -1004,7 +1004,7 @@ i32 Supervisor::LoadAudio(i32 idx, const char *path)
             pathext[1] = 'w';
             pathext[2] = 'a';
             pathext[3] = 'v';
-            // Streamed: there is nothing to load ahead of the moment it is played.
+            g_AudioService.PreloadBgm(idx, pathbuf);
         }
         return 1;
     }
@@ -1026,7 +1026,7 @@ ZunResult Supervisor::PlayLoadedAudio(i32 idx)
         {
             g_SoundPlayer.PushCommand(AUDIO_SHUTDOWN, 0, "dummy");
         }
-        g_AudioService.PlayBgm(idx);
+        g_AudioService.PlayLoadedBgm(idx);
     }
     return ZUN_SUCCESS;
 }

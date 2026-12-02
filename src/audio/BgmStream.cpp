@@ -118,8 +118,13 @@ i32 BgmStream::Find(const char *name) const
     {
         return -1;
     }
-    // The game names tracks by file, so the extension is not part of the comparison.
+    // The game names tracks by file, sometimes with a directory, so neither is part of the match.
     std::string wanted(name);
+    const size_t slash = wanted.find_last_of("/\\");
+    if (slash != std::string::npos)
+    {
+        wanted = wanted.substr(slash + 1);
+    }
     const size_t dot = wanted.find('.');
     if (dot != std::string::npos)
     {

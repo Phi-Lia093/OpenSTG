@@ -45,7 +45,8 @@ struct SoundMixer
 
     // Called from the game thread.
     void Trigger(i32 soundIndex);
-    void SetGain(f32 gain) { this->masterGain = gain; }
+    void SetSfxGain(f32 gain) { this->sfxGain = gain; }
+    void SetMusicGain(f32 gain) { this->musicGain = gain; }
     void SetBgm(BgmStream *stream) { this->bgm = stream; }
     void SetMidi(MidiSynth *synth) { this->midi = synth; }
 
@@ -61,7 +62,8 @@ private:
     std::vector<Region> regions;
     std::vector<Sound> sounds;
     Voice voices[kVoices];
-    f32 masterGain = 1.0f;
+    f32 sfxGain = 1.0f;
+    f32 musicGain = 1.0f;
     BgmStream *bgm = nullptr;
     MidiSynth *midi = nullptr;
 

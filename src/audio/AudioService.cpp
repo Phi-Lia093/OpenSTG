@@ -152,8 +152,11 @@ void AudioService::LoadMidiSlot(i32 slot)
     const char *slash = strrchr(name, '/');
     const char *bare = slash ? slash + 1 : name;
 
+    char assetPath[288];
+    snprintf(assetPath, sizeof(assetPath), "audio/midi/%s", bare);
+
     u32 size = 0;
-    u8 *bytes = AssetStore::Read(bare, &size);
+    u8 *bytes = AssetStore::Read(assetPath, &size);
     if (!bytes)
     {
         Log::Info("audio: %s is missing\n", bare);
@@ -217,5 +220,7 @@ void AudioService::SetVolumes(f32 bgm, f32 se)
 {
     this->bgmVolume = bgm;
     this->seVolume = se;
-    g_mixer.SetGain(se);
+    g_mixer.SetSfxGain(se);
+    g_mixer.SetMusicGain(bgm);
+    g_bgm.SetGain(bgm);
 }

@@ -57,7 +57,7 @@ Each resource type has one manager, and they are global singletons:
 | `Stage` | Stage background geometry and camera |
 | `Player`, `EnemyManager`, `BulletManager`, `ItemManager`, `EffectManager` | Gameplay entities |
 | `Gui`, `AsciiManager` | HUD and text |
-| `SoundPlayer`, `MidiOutput` | Audio |
+| `AudioService` | Audio: effects, streamed music, synthesised music, the device |
 | `FileSystem` | Every file read |
 
 ### Graphics
@@ -118,7 +118,7 @@ This replaced the original PBG4 archive. `AssetStore` keeps a container switch s
 be read later without callers changing.
 
 `thbgm.dat` is not part of this. It is a single PCM stream addressed by offset, with a
-separate `.fmt` describing the track table, and `SoundPlayer` reads it directly.
+separate `.fmt` describing the track table, and `BgmStream` streams it directly. See [AUDIO.md](AUDIO.md).
 
 ### The 31 JPEGs must stay JPEG
 
@@ -214,7 +214,7 @@ planned replacements tractable:
   This has already been exercised: the original archive was replaced by a directory
   without any caller changing.
 - Graphics is behind `ZunGraphics`, so resolution handling changes in one implementation.
-- Audio is behind `SoundPlayer` and `MidiOutput`.
+- Audio is behind `AudioService`, including which of the two music forms is playing.
 - The scripting VM is behind `EclManager`, and its instruction set is already enumerated
   in one file.
 

@@ -11,6 +11,11 @@ assets/**/*.rpy
 assets/**/*.jpg
 assets/**/*.wav
 assets/**/*.mid
+
+# The MIDI music is kept: it is the music in its composed form, the game reads it as an
+# asset, and the project has decided to carry it. Every other original file stays
+# out by the rules above.
+!assets/audio/midi/*.mid
 assets/**/*.sht
 assets/**/*.std
 assets/**/*.end

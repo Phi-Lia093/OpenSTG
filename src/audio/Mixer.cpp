@@ -295,8 +295,8 @@ void SoundMixer::Render(f32 *out, u32 frames, u32 deviceRate)
         {
             const f32 left = (f32)region.frames[voice.position * 2] / 32768.0f;
             const f32 right = (f32)region.frames[voice.position * 2 + 1] / 32768.0f;
-            this->scratch[frame * 2] += left * voice.gain * this->masterGain;
-            this->scratch[frame * 2 + 1] += right * voice.gain * this->masterGain;
+            this->scratch[frame * 2] += left * voice.gain * this->sfxGain;
+            this->scratch[frame * 2 + 1] += right * voice.gain * this->sfxGain;
             voice.position++;
         }
         if (voice.position >= region.count)
@@ -312,7 +312,7 @@ void SoundMixer::Render(f32 *out, u32 frames, u32 deviceRate)
     }
     if (this->midi)
     {
-        this->midi->Mix(this->scratch.data(), sourceFrames, this->masterGain);
+        this->midi->Mix(this->scratch.data(), sourceFrames, this->musicGain);
     }
 
     if (sourceFrames == frames || deviceRate == 0)

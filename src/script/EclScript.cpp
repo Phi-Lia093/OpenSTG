@@ -114,11 +114,14 @@ void Trace(const char *format, ...)
 
 void ReadEnvironment()
 {
+    // The scripts are the only way an enemy runs, so this no longer decides whether there are any.
+    // The variable still names one stage's scripts, which is what a run that wants to watch a single
+    // stage sets; without it every stage's scripts are used.
     const char *selector = SDL_getenv("TH07_ECL_LUA");
-    g_selector = selector ? (i32)atoi(selector) : 0;
+    g_selector = selector ? (i32)atoi(selector) : 1;
     if (g_selector == 0)
     {
-        return;
+        g_selector = 1;
     }
 
     const char *skip = SDL_getenv("TH07_ECL_LUA_SKIP");
@@ -596,7 +599,6 @@ bool Available()
     {
         g_attempted = true;
         ReadEnvironment();
-        if (g_selector != 0)
         {
             g_state = luaL_newstate();
             if (g_state)
@@ -615,8 +617,16 @@ bool Available()
                 BuildOpcodeNames();
                 g_hostRef = LoadAsset("ecl/host.lua");
                 g_available = g_hostRef != 0;
-                Log::Info("ecl: scripts from assets, selector %d, host %s", (int)g_selector,
-                          g_available ? "loaded" : "MISSING");
+                if (g_available)
+                {
+                    Log::Info("ecl: scripts from assets/ecl, selector %d\n", (int)g_selector);
+                }
+                else
+                {
+                    // There is no interpreter to fall back to: without this engine no enemy runs at
+                    // all, and the stage reaches its closing dialogue with nothing having happened.
+                    Log::Fatal("ecl: assets/ecl/host.lua could not be loaded -- no enemy can run\n");
+                }
             }
         }
     }

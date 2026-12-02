@@ -1,0 +1,39 @@
+#pragma once
+
+#include "core/ZunResult.hpp"
+#include "core/inttypes.hpp"
+#include "core/Supervisor.hpp"
+
+// What the game asks of the sound card.
+//
+// One place to call, so that nothing else in the game knows whether the music is a streamed PCM archive
+// or a soundfont played from a MIDI file, and nothing else knows what a backend is.
+struct AudioService
+{
+    static AudioService &Get();
+
+    ZunResult Init();
+    void Shutdown();
+
+    // Called once per frame by the window's loop: advances the music stream and hands the mixer any
+    // sound that was triggered since the last frame.
+    void Update();
+
+    void PlaySfx(i32 idx);
+
+    void PlayBgm(i32 bgmId);
+    void StopBgm();
+    void FadeOutBgm(f32 seconds);
+
+    void SetMusicMode(MusicMode mode) { this->musicMode = mode; }
+    MusicMode GetMusicMode() const { return this->musicMode; }
+
+    void SetVolumes(f32 bgm, f32 se);
+
+private:
+    MusicMode musicMode = MUSIC_WAV;
+    f32 bgmVolume = 1.0f;
+    f32 seVolume = 1.0f;
+};
+
+extern AudioService g_AudioService;

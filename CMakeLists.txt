@@ -18,6 +18,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(SOURCES
     src/audio/MidiOutput.cpp
     src/audio/SoundPlayer.cpp
+    src/audio/AudioService.cpp
+    src/audio/backend/WasapiBackend.cpp
     src/core/Chain.cpp
     src/core/Controller.cpp
     src/core/GameErrorContext.cpp

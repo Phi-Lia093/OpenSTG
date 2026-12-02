@@ -22,6 +22,7 @@
 #include "game/GameManager.hpp"
 #include "ui/ScreenEffect.hpp"
 #include "audio/SoundPlayer.hpp"
+#include "audio/AudioService.hpp"
 #include "game/Stage.hpp"
 #include "core/Supervisor.hpp"
 
@@ -130,6 +131,7 @@ RenderResult GameWindow::Render()
     {
         chainRes = g_Chain.RunCalcChain();
         g_SoundPlayer.ProcessQueues();
+    g_AudioService.Update();
 
         if (chainRes == 0)
         {

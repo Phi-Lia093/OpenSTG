@@ -24,6 +24,7 @@
 #include "ui/ResultScreen.hpp"
 #include "core/Rng.hpp"
 #include "audio/SoundPlayer.hpp"
+#include "audio/AudioService.hpp"
 #include "ui/TextHelper.hpp"
 #include "core/ZunResult.hpp"
 #include "core/memory.hpp"
@@ -519,6 +520,7 @@ ZunResult Supervisor::AddedCallback(Supervisor *arg)
         arg->midiOutput->ReadFileData(30, "bgm/init.mid");
     }
     g_SoundPlayer.InitSoundBuffers();
+    g_AudioService.Init();
     if (g_AnmManager->LoadAnms(ANM_FILE_TEXT, "data/text.anm", ANM_OFFSET_TEXT) != ZUN_SUCCESS)
     {
         return ZUN_ERROR;

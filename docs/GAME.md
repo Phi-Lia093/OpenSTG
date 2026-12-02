@@ -249,9 +249,11 @@ each in normal and focused form, plus drawing and shared helpers.
    Either ECL's data belongs in `script/`, or `game/` owns the scripting model and `script/` is only the
    runner.
 
-4. **Duplicate-looking definitions to confirm**: `BulletManager::SpawnBulletPattern` (twice),
-   `ItemManager::SpawnItem` (twice), `EffectManager::SpawnEffect` (twice). These are probably overloads,
-   but the inventory cannot tell and the refactor must.
+4. **A headless build variant still in the sources.**
+   `BulletManager::SpawnBulletPattern`, `ItemManager::SpawnItem` and `EffectManager::SpawnEffect` each
+   appear twice because each is guarded by `#if defined(TH07_HEADLESS)` with a stub for the other branch.
+   Three stubs, one build flag, and no headless target in the build any more: dead conditional code that
+   reads as duplicate definitions to every tool that looks at the file.
 
 5. **The update loop knows every system.** `EnemyManager::OnUpdate` calls into ECL, animation,
    effects, bullets, the player, the stage and the GUI. It is the natural place to introduce an

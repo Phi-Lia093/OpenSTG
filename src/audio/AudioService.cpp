@@ -208,7 +208,9 @@ void AudioService::StopBgm()
 
 void AudioService::FadeOutBgm(f32 seconds)
 {
+    // Both forms fade: which one is playing is the mode's business, not the caller's.
     g_bgm.FadeOut(seconds);
+    g_midi.FadeOut(seconds);
 }
 
 void AudioService::SetVolumes(f32 bgm, f32 se)

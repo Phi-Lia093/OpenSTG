@@ -211,6 +211,12 @@ void MidiSynth::Stop()
     this->playing = false;
 }
 
+void MidiSynth::FadeOut(f32 seconds)
+{
+    this->fadeTotal = seconds * (f32)kMixerRate;
+    this->fadeRemaining = this->fadeTotal;
+}
+
 void MidiSynth::Mix(f32 *out, u32 frames, f32 gain)
 {
     if (!this->playing || !this->soundfont)
@@ -297,8 +303,14 @@ void MidiSynth::Mix(f32 *out, u32 frames, f32 gain)
         tsf_render_short(synth, blockBuffer.data(), (int)count, 0);
         for (u32 frame = 0; frame < count; frame++)
         {
-            out[(done + frame) * 2] += (f32)blockBuffer[frame * 2] / 32768.0f * gain;
-            out[(done + frame) * 2 + 1] += (f32)blockBuffer[frame * 2 + 1] / 32768.0f * gain;
+            f32 scale = gain;
+            if (this->fadeRemaining > 0.0f)
+            {
+                scale *= this->fadeRemaining / this->fadeTotal;
+                this->fadeRemaining -= 1.0f;
+            }
+            out[(done + frame) * 2] += (f32)blockBuffer[frame * 2] / 32768.0f * scale;
+            out[(done + frame) * 2 + 1] += (f32)blockBuffer[frame * 2 + 1] / 32768.0f * scale;
         }
         done += count;
         this->sampleClock += count;

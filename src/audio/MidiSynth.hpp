@@ -36,6 +36,7 @@ struct MidiSynth
 
     bool Play(const MidiFile *file);
     void Stop();
+    void FadeOut(f32 seconds);
 
     // Audio thread: synthesises `frames` at the mixer's rate into `out`, with `gain` applied.
     void Mix(f32 *out, u32 frames, f32 gain);
@@ -51,4 +52,8 @@ private:
     u32 tempoIndex = 0;
     std::vector<size_t> nextEvent;
     bool playing = false;
+
+    // A fade in progress, counted in frames on the audio thread.
+    f32 fadeRemaining = 0.0f;
+    f32 fadeTotal = 0.0f;
 };

@@ -110,7 +110,7 @@ if(NOT EXISTS "${SDL_STATIC_ROOT}/lib/SDL3-static.lib")
         "Run: python tools/build_sdl_static.py")
 endif()
 
-target_include_directories(th07 PRIVATE src "${SDL_STATIC_ROOT}/include" "${CMAKE_SOURCE_DIR}/.tools")
+target_include_directories(th07 PRIVATE src "${SDL_STATIC_ROOT}/include")
 
 # SDL3_STATIC selects the static declarations in SDL's headers.
 target_compile_definitions(th07 PRIVATE SDL_STATIC)

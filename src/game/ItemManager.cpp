@@ -11,7 +11,6 @@
 #include "ui/Gui.hpp"
 #include "game/Player.hpp"
 #include "core/Rng.hpp"
-#include "audio/SoundPlayer.hpp"
 #include "audio/AudioService.hpp"
 
 i32 g_FullPowerScoreBonus[31] = {

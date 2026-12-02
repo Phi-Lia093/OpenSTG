@@ -19,11 +19,9 @@
 #include "game/GameManager.hpp"
 #include "core/GameWindow.hpp"
 #include "ui/MainMenu.hpp"
-#include "audio/MidiOutput.hpp"
 #include "ui/MusicRoom.hpp"
 #include "ui/ResultScreen.hpp"
 #include "core/Rng.hpp"
-#include "audio/SoundPlayer.hpp"
 #include "audio/AudioService.hpp"
 #include "ui/TextHelper.hpp"
 #include "core/ZunResult.hpp"
@@ -515,11 +513,6 @@ ZunResult Supervisor::AddedCallback(Supervisor *arg)
     // clock makes that impossible: a script that branches on a random number follows a different
     // branch each time, and the two traces differ for a reason that is not a fault. TH07_DEBUG_RNG
     // fixes it, so that the same stage can be run twice and compared instruction for instruction.
-    if (arg->midiOutput)
-    {
-        arg->midiOutput->ReadFileData(30, "bgm/init.mid");
-    }
-    g_SoundPlayer.InitSoundBuffers();
     g_AudioService.Init();
     if (g_AnmManager->LoadAnms(ANM_FILE_TEXT, "data/text.anm", ANM_OFFSET_TEXT) != ZUN_SUCCESS)
     {
@@ -537,29 +530,6 @@ ZunResult Supervisor::AddedCallback(Supervisor *arg)
     {
         return ZUN_ERROR;
     }
-    if (g_SoundPlayer.LoadFmt("bgm/thbgm.fmt"))
-    {
-        g_GameErrorContext.Log("error : BGM の初期化に失敗しました\n");
-        return ZUN_ERROR;
-    }
-
-    if (g_SoundPlayer.bgmSeekOffset == 0)
-    {
-        if (!g_Supervisor.cfg.preloadBgm)
-        {
-            g_SoundPlayer.StartBGM("thbgm.dat");
-        }
-        else
-        {
-            SDL_strlcpy(g_SoundPlayer.bgmArchivePath, FileSystem::GetBasePath("thbgm.dat").c_str(),
-                        sizeof(g_SoundPlayer.bgmArchivePath));
-        }
-    }
-    else
-    {
-        SDL_strlcpy(g_SoundPlayer.bgmArchivePath, FileSystem::GetBasePath("th07.dat").c_str(),
-                    sizeof(g_SoundPlayer.bgmArchivePath));
-    }
     scoreDat = ResultScreen::OpenScore(FileSystem::GetPrefPath("score.dat").c_str());
     memset(&g_GameManager.plst, 0, sizeof(g_GameManager.plst));
     g_GameManager.plst.base.th7kLen2 = g_GameManager.plst.base.th7kLen = sizeof(Plst);
@@ -567,11 +537,6 @@ ZunResult Supervisor::AddedCallback(Supervisor *arg)
     g_GameManager.plst.base.version = 1;
     ResultScreen::ParsePlst(scoreDat, &g_GameManager.plst);
     ResultScreen::ReleaseScoreDat(scoreDat);
-    g_Supervisor.midiTimer = new DummyMidiTimer;
-    if (g_Supervisor.midiTimer)
-    {
-        g_Supervisor.midiTimer->StartTimerDefault();
-    }
     return ZUN_SUCCESS;
 }
 
@@ -581,23 +546,11 @@ ZunResult Supervisor::DeletedCallback(Supervisor *arg)
     g_AnmManager->ReleaseVertexBuffer();
     g_AnmManager->ReleaseAnm(ANM_FILE_TEXT);
     AsciiManager::CutChain();
-    g_SoundPlayer.PushCommand(AUDIO_SHUTDOWN, 0, "dummy");
-    if (arg->midiOutput)
-    {
-        arg->midiOutput->StopPlayback();
-        delete arg->midiOutput;
-        arg->midiOutput = NULL;
-    }
     ReplayManager::SaveReplay(NULL, NULL);
     TextHelper::ReleaseTextBuffer();
     SAFE_DELETE(g_GameManager.globals);
     SAFE_DELETE(g_GameManager.defaultCfg);
     AssetStore::Close();
-    if (g_Supervisor.midiTimer)    {
-        StopMidiTimer(g_Supervisor.midiTimer);
-        delete g_Supervisor.midiTimer;
-        g_Supervisor.midiTimer = NULL;
-    }
     return ZUN_SUCCESS;
 }
 
@@ -1018,7 +971,6 @@ ZunResult Supervisor::PlayLoadedAudio(i32 idx)
     {
         if (g_Supervisor.cfg.preloadBgm)
         {
-            g_SoundPlayer.PushCommand(AUDIO_SHUTDOWN, 0, "dummy");
         }
         g_AudioService.PlayLoadedBgm(idx);
     }
@@ -1060,20 +1012,11 @@ ZunResult Supervisor::PlayAudio(const char *path)
 
 ZunResult Supervisor::StopAudio()
 {
-    if (g_Supervisor.cfg.musicMode == MUSIC_MIDI)
-    {
-        if (g_Supervisor.midiOutput)
-        {
-            g_Supervisor.midiOutput->StopPlayback();
-        }
-    }
-    else
     {
         if (g_Supervisor.cfg.musicMode == MUSIC_WAV)
         {
             if (g_Supervisor.cfg.preloadBgm)
             {
-                g_SoundPlayer.PushCommand(AUDIO_SHUTDOWN, 0, "dummy");
             }
             else
             {
@@ -1094,10 +1037,6 @@ i32 Supervisor::FadeOutMusic(f32 musicFadeFrames)
 
     if (g_Supervisor.cfg.musicMode == MUSIC_MIDI)
     {
-        if (g_Supervisor.midiOutput)
-        {
-            g_Supervisor.midiOutput->SetFadeOut(1000.0f * musicFadeFrames);
-        }
     }
     else
     {

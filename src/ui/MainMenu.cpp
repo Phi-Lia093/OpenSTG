@@ -16,7 +16,6 @@
 #include "game/GameManager.hpp"
 #include "data/ReplayManager.hpp"
 #include "ui/ScreenEffect.hpp"
-#include "audio/SoundPlayer.hpp"
 #include "audio/AudioService.hpp"
 #include "core/Supervisor.hpp"
 #include "core/ZunResult.hpp"
@@ -270,7 +269,6 @@ u32 MainMenu::OnUpdatePreInput()
         if (WAS_PRESSED_RAW(TH_BUTTON_SELECTMENU))
         {
             g_AudioService.PlaySfx(SOUND_SELECT);
-            g_SoundPlayer.ProcessQueues();
             switch (this->cursor)
             {
             case MENU_CURSOR_PREINPUT_START:
@@ -353,10 +351,6 @@ u32 MainMenu::OnUpdatePreInput()
                 this->menuSubState = MENU_SUBSTATE_PREINPUT_EXIT;
                 this->inputDelayTimer = 0;
                 g_AnmManager->SetInterruptActiveVms(this->vms, this->vmCount, 1);
-                if (g_Supervisor.cfg.musicMode == 2)
-                {
-                    g_Supervisor.midiOutput->PlayLoaded(30);
-                }
                 break;
             }
         }
@@ -368,7 +362,6 @@ u32 MainMenu::OnUpdatePreInput()
             g_AnmManager->SetActiveSprite(&this->vms[this->cursor + 1],
                                           (i32)this->vms[this->cursor + 1].baseSpriteIdx);
             g_AudioService.PlaySfx(SOUND_BACK);
-            g_SoundPlayer.ProcessQueues();
         }
         break;
     }
@@ -539,10 +532,6 @@ u32 MainMenu::OnUpdateOptionsMenu()
             break;
         case MENU_CURSOR_OPTIONS_MUSIC_MODE:
             g_Supervisor.StopAudio();
-            if (g_Supervisor.cfg.musicMode == MUSIC_MIDI)
-            {
-                g_Supervisor.midiOutput->PlayLoaded(30);
-            }
             if (g_Supervisor.cfg.musicMode == MUSIC_OFF)
             {
                 g_Supervisor.cfg.musicMode = MUSIC_MIDI;
@@ -553,7 +542,6 @@ u32 MainMenu::OnUpdateOptionsMenu()
             }
             if (!g_Supervisor.cfg.preloadBgm && g_Supervisor.cfg.musicMode == MUSIC_MIDI)
             {
-                g_SoundPlayer.StartBGM("thbgm.dat");
             }
             g_Supervisor.LoadAudio(8, "bgm/th07_01.mid");
             g_Supervisor.PlayLoadedAudio(8);
@@ -592,7 +580,6 @@ u32 MainMenu::OnUpdateOptionsMenu()
             goto skip_left_sound;
         }
         g_AudioService.PlaySfx(SOUND_MOVE_MENU);
-        g_SoundPlayer.ProcessQueues();
     }
 
 skip_left_sound:
@@ -667,7 +654,6 @@ skip_left_sound:
             goto skip_right_sound;
         }
         g_AudioService.PlaySfx(SOUND_MOVE_MENU);
-        g_SoundPlayer.ProcessQueues();
     }
 
 skip_right_sound:
@@ -692,14 +678,12 @@ skip_right_sound:
             g_Supervisor.cfg.playSounds = 1;
             g_Supervisor.cfg.slowMode = 0;
             g_AudioService.PlaySfx(SOUND_SELECT);
-            g_SoundPlayer.ProcessQueues();
             break;
         case MENU_CURSOR_OPTIONS_EXIT:
         RETURN_TO_PREINPUT:
             this->cursor = MENU_CURSOR_PREINPUT_OPTIONS;
             SetMenuState(MENU_STATE_PRE_INPUT);
             g_AudioService.PlaySfx(SOUND_BACK);
-            g_SoundPlayer.ProcessQueues();
             if (this->cfg.colorMode16bit != g_Supervisor.cfg.colorMode16bit ||
                 this->cfg.windowed != g_Supervisor.cfg.windowed)
             {
@@ -725,7 +709,6 @@ skip_right_sound:
             g_AnmManager->SetActiveSprite(now, (i32)now->baseSpriteIdx);
         }
         g_AudioService.PlaySfx(SOUND_BACK);
-        g_SoundPlayer.ProcessQueues();
     }
 
 LAB_00456e08:
@@ -850,7 +833,6 @@ u32 MainMenu::OnUpdateSelectDifficulty()
                 g_Supervisor.cfg.defaultDifficulty = this->cursor + 4;
             }
             g_AudioService.PlaySfx(SOUND_SELECT);
-            g_SoundPlayer.ProcessQueues();
             if (this->menuState != MENU_STATE_EXTRA_SELECT_DIFFICULTY)
             {
                 if (!g_GameManager.practice)
@@ -881,7 +863,6 @@ u32 MainMenu::OnUpdateSelectDifficulty()
                 g_Supervisor.cfg.defaultDifficulty = this->cursor + 4;
             }
             g_AudioService.PlaySfx(SOUND_BACK);
-            g_SoundPlayer.ProcessQueues();
             this->menuSubState = 3;
             this->inputDelayTimer = 0;
             g_AnmManager->SetInterruptActiveVms(this->vms, this->vmCount, 6);
@@ -1155,7 +1136,6 @@ u32 MainMenu::OnUpdateSelectCharacter()
         {
             g_GameManager.character = this->cursor;
             g_AudioService.PlaySfx(SOUND_SELECT);
-            g_SoundPlayer.ProcessQueues();
             if (this->menuState != MENU_STATE_EXTRA_SELECT_CHARACTER)
             {
                 if (!g_GameManager.practice)
@@ -1177,7 +1157,6 @@ u32 MainMenu::OnUpdateSelectCharacter()
         if (WAS_PRESSED_RAW(TH_BUTTON_RETURNMENU))
         {
             g_AudioService.PlaySfx(SOUND_BACK);
-            g_SoundPlayer.ProcessQueues();
             g_GameManager.character = this->cursor;
             if (this->menuState != MENU_STATE_EXTRA_SELECT_CHARACTER)
             {
@@ -1366,7 +1345,6 @@ u32 MainMenu::OnUpdateSelectShotType()
         {
             g_GameManager.shotType = this->cursor;
             g_AudioService.PlaySfx(SOUND_SELECT);
-            g_SoundPlayer.ProcessQueues();
             if (!g_GameManager.practice)
             {
                 g_GameManager.difficulty = g_Supervisor.cfg.defaultDifficulty;
@@ -1381,8 +1359,6 @@ u32 MainMenu::OnUpdateSelectShotType()
                 g_Supervisor.curState = SUPERVISOR_STATE_GAMEMANAGER;
                 g_GameManager.SetIsReplay(FALSE);
                 g_Supervisor.StopAudio();
-                while (g_SoundPlayer.ProcessQueues())
-                    ;
                 return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
             }
             this->cursor = 0;
@@ -1511,8 +1487,6 @@ u32 MainMenu::OnUpdateSelectPracticeStage()
             i32 idk = 0;
             g_GameManager.replay = idk;
             g_Supervisor.StopAudio();
-            while (g_SoundPlayer.ProcessQueues())
-                ;
             return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
         }
         if (WAS_PRESSED_RAW(TH_BUTTON_RETURNMENU))
@@ -1782,8 +1756,6 @@ u32 MainMenu::OnUpdateSelectReplay()
             g_Supervisor.curState = SUPERVISOR_STATE_GAMEMANAGER;
             g_GameManager.replayStage = (u8)this->cursor;
             g_Supervisor.StopAudio();
-            while (g_SoundPlayer.ProcessQueues())
-                ;
             return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
         }
         if (WAS_PRESSED_RAW(TH_BUTTON_RETURNMENU))
@@ -2168,7 +2140,6 @@ ZunResult MainMenu::ActualAddedCallback()
                 g_AudioService.PlaySfx(SOUND_SELECT);
             }
             frameCount++;
-            g_SoundPlayer.ProcessQueues();
         }
         g_AnmManager->ReleaseSurface(0);
     }

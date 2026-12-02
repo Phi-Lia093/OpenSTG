@@ -9,7 +9,6 @@
 #include "game/ItemManager.hpp"
 #include "game/Player.hpp"
 #include "core/Rng.hpp"
-#include "audio/SoundPlayer.hpp"
 #include "audio/AudioService.hpp"
 #include "core/Supervisor.hpp"
 #include "core/ZunMath.hpp"

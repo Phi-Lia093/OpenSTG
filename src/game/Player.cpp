@@ -13,7 +13,6 @@
 #include "core/GameWindow.hpp"
 #include "ui/Gui.hpp"
 #include "core/Rng.hpp"
-#include "audio/SoundPlayer.hpp"
 #include "audio/AudioService.hpp"
 #include "game/Stage.hpp"
 #include "core/ZunMath.hpp"

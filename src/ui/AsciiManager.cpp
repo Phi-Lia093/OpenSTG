@@ -12,7 +12,6 @@
 #include "core/GameWindow.hpp"
 #include "ui/Gui.hpp"
 #include "game/Player.hpp"
-#include "audio/SoundPlayer.hpp"
 #include "audio/AudioService.hpp"
 #include "core/Supervisor.hpp"
 #include "core/ZunResult.hpp"
@@ -700,7 +699,6 @@ i32 PauseMenu::OnUpdate()
             }
             if (g_GameManager.currentStage != STAGE6 || g_Gui.frameCounter >= 300)
             {
-                g_SoundPlayer.PushCommand(AUDIO_UNPAUSE, 0, (char *)"UnPause");
             }
             g_Supervisor.currentTime = SDL_GetTicks();
             g_GameWindow.ResetAccumulator();
@@ -888,7 +886,6 @@ i32 RetryMenu::OnUpdate()
     case RETRY_MENU_STATE_INIT:
         if (this->numFrames == 0)
         {
-            g_SoundPlayer.PushCommand(AUDIO_PAUSE, 0, "Pause");
             for (i = 0; i < RETRY_MENU_SPRITES - 1; i++)
             {
                 g_AnmManager->SetAnmIdxAndExecuteScript(&this->menuSprites[i],
@@ -1043,7 +1040,6 @@ i32 RetryMenu::OnUpdate()
                 &g_GameManager.plst.playDataByDifficulty[g_GameManager.difficulty].continueCount,
                 999999);
             IncrementCapped(&g_GameManager.plst.playDataByDifficulty[6].continueCount, 999999);
-            g_SoundPlayer.PushCommand(AUDIO_UNPAUSE, 0, "UnPause");
             g_Supervisor.currentTime = SDL_GetTicks();
             g_GameWindow.ResetAccumulator();
             return 0;

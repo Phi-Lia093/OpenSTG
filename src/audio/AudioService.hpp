@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/ZunResult.hpp"
+#include "audio/SoundIdx.hpp"
 #include "core/inttypes.hpp"
 #include "core/Supervisor.hpp"
 

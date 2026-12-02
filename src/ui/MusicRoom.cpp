@@ -6,7 +6,6 @@
 #include "core/Chain.hpp"
 #include "core/Controller.hpp"
 #include "data/FileSystem.hpp"
-#include "audio/SoundPlayer.hpp"
 #include "core/Supervisor.hpp"
 
 ZunResult MusicRoom::CheckInputEnable()
@@ -103,7 +102,6 @@ i32 MusicRoom::ProcessInput()
         this->selectedIdx = this->cursor;
         if (g_Supervisor.cfg.preloadBgm)
         {
-            g_SoundPlayer.StartBGM("thbgm.dat");
         }
         g_Supervisor.PlayAudio(this->trackDescriptors[this->selectedIdx].path);
         for (i = 0; i < ARRAY_SIZE_SIGNED(this->descriptionSprites); i++)

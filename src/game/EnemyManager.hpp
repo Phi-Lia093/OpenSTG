@@ -1,10 +1,10 @@
 #pragma once
 
+#include "audio/SoundIdx.hpp"
 #include "script/AnmManager.hpp"
 #include "game/BulletManager.hpp"
 #include "script/EclManager.hpp"
 #include "game/EffectManager.hpp"
-#include "audio/SoundPlayer.hpp"
 #include "core/inttypes.hpp"
 
 extern u32 g_SpellcardScore[SPELLCARD_COUNT];

@@ -16,8 +16,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # version record and the text font are compiled into the executable as resources.
 
 set(SOURCES
-    src/audio/MidiOutput.cpp
-    src/audio/SoundPlayer.cpp
     src/audio/AudioService.cpp
     src/audio/Mixer.cpp
     src/audio/BgmStream.cpp

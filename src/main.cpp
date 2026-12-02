@@ -15,7 +15,6 @@
 #include "core/GameWindow.hpp"
 #include "core/Log.hpp"
 #include "ui/ResultScreen.hpp"
-#include "audio/SoundPlayer.hpp"
 #include "core/Supervisor.hpp"
 #include "core/ZunResult.hpp"
 #include "core/memory.hpp"
@@ -71,7 +70,6 @@ start:
         return SDL_APP_FAILURE;
     }
 
-    g_SoundPlayer.InitializeSound();
     Controller::ResetKeyboard();
     g_AnmManager = new AnmManager();
     if (!g_Supervisor.cfg.windowed)
@@ -119,8 +117,6 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
         {
             g_GameManager.Pause();
         }
-        while (g_SoundPlayer.ProcessQueues())
-            ;
         g_GameWindow.isAppActive = 0;
         SDL_ShowCursor();
         break;
@@ -142,9 +138,6 @@ void SDL_AppQuit(void *appstate, SDL_AppResult result)
         ResultScreen::RegisterChain(2);
     }
     g_Chain.Release();
-    while (g_SoundPlayer.ProcessQueues())
-        ;
-    g_SoundPlayer.Release();
 
     SAFE_DELETE(g_AnmManager);
     SAFE_DELETE(g_Supervisor.gfxDevice);

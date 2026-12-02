@@ -14,7 +14,6 @@
 #include "ui/Gui.hpp"
 #include "game/Player.hpp"
 #include "core/Rng.hpp"
-#include "audio/SoundPlayer.hpp"
 #include "audio/AudioService.hpp"
 #include "game/Stage.hpp"
 #include "core/Supervisor.hpp"
@@ -163,7 +162,6 @@ void GameManager::Pause()
     g_Stage.prevPos = g_Stage.pos;
     if (g_GameManager.currentStage != STAGE6 || g_Gui.frameCounter >= 300)
     {
-        g_SoundPlayer.PushCommand(AUDIO_PAUSE, 0, "Pause");
     }
     g_AudioService.PlaySfx(SOUND_PAUSED);
     g_Supervisor.UpdateTime();
@@ -778,8 +776,6 @@ if (g_Supervisor.curState != SUPERVISOR_STATE_NEXT_STAGE)
         g_Supervisor.StopAudio();
         g_Supervisor.LoadAudio(2, "bgm/th07_13b.mid");
     }
-    while (g_SoundPlayer.ProcessQueues())
-        ;
     arg->isInRetryMenu = 0;
     arg->notInMenu = 1;
     if (g_Supervisor.curState != SUPERVISOR_STATE_NEXT_STAGE)
@@ -800,12 +796,6 @@ if (g_Supervisor.curState != SUPERVISOR_STATE_NEXT_STAGE)
 ZunResult GameManager::DeletedCallback(GameManager *arg)
 {
     g_Supervisor.StopAudio();
-    if (g_Supervisor.cfg.musicMode == MUSIC_MIDI && g_Supervisor.midiOutput)
-    {
-        g_Supervisor.midiOutput->PlayLoaded(30);
-    }
-    while (g_SoundPlayer.ProcessQueues())
-        ;
     Stage::CutChain();
     BulletManager::CutChain();
     Player::CutChain();

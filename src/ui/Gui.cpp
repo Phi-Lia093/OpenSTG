@@ -15,7 +15,6 @@
 #include "core/GameWindow.hpp"
 #include "game/ItemManager.hpp"
 #include "game/Player.hpp"
-#include "audio/SoundPlayer.hpp"
 #include "audio/AudioService.hpp"
 #include "game/Stage.hpp"
 #include "core/Supervisor.hpp"

@@ -1,7 +1,7 @@
 #pragma once
 
-#include "audio/MidiOutput.hpp"
 #include "core/ZunBool.hpp"
+#include "core/ZunResult.hpp"
 #include "core/ZunMath.hpp"
 #include "render/ZunGraphics.hpp"
 #include "core/inttypes.hpp"
@@ -169,7 +169,6 @@ struct Supervisor
     static i32 CheckVSync();
     static void DrawFpsCounter(i32 param_1);
     i32 FadeOutMusic(f32 musicFadeFrames);
-    static void StopMidiTimer(MidiTimer *timer);
     i32 DisableFog();
     i32 EnableFog();
     i32 LoadAudio(i32 idx, const char *path);
@@ -205,7 +204,6 @@ struct Supervisor
     ZunMatrix projectionMatrix;
     ZunMatrix viewProjectionMatrix;
     ZunViewport viewport;
-    DummyMidiTimer *midiTimer;
     GameConfiguration cfg;
     i32 calcCount;
     i32 wantedState;
@@ -218,7 +216,6 @@ struct Supervisor
     ZunBool lockableBackBuffer;
     u32 lastFrameTime;
     f32 effectiveFramerateMultiplier;
-    MidiOutput *midiOutput;
     f32 framerateMultiplier;
     f32 fpsAccumulator;
     i16 curFps;

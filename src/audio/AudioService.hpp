@@ -37,14 +37,14 @@ public:
     void StopBgm();
     void FadeOutBgm(f32 seconds);
 
-    void SetMusicMode(MusicMode mode) { this->musicMode = mode; }
-    MusicMode GetMusicMode() const { return this->musicMode; }
+    // The mode is the supervisor's setting; the service reads it rather than keeping a copy, because
+    // a copy is how the options menu came to have no effect.
+    MusicMode GetMusicMode() const { return (MusicMode)g_Supervisor.cfg.musicMode; }
 
     void SetVolumes(f32 bgm, f32 se);
 
 private:
     char slotNames[16][256] = {};
-    MusicMode musicMode = MUSIC_WAV;
     f32 bgmVolume = 1.0f;
     f32 seVolume = 1.0f;
 };

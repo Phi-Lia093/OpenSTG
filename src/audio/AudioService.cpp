@@ -116,7 +116,7 @@ void AudioService::PlaySfx(i32 idx)
 
 void AudioService::PlayBgm(i32 bgmId)
 {
-    if (this->musicMode == MUSIC_OFF)
+    if ((MusicMode)g_Supervisor.cfg.musicMode == MUSIC_OFF)
     {
         return;
     }
@@ -170,7 +170,7 @@ void AudioService::PlayLoadedBgm(i32 slot)
     {
         return;
     }
-    if (this->musicMode == MUSIC_MIDI)
+    if ((MusicMode)g_Supervisor.cfg.musicMode == MUSIC_MIDI)
     {
         this->LoadMidiSlot(slot);
         if (!g_midiFiles[slot].tracks.empty())
@@ -186,11 +186,11 @@ void AudioService::PlayLoadedBgm(i32 slot)
 
 void AudioService::PlayBgmByName(const char *name)
 {
-    if (this->musicMode == MUSIC_OFF)
+    if ((MusicMode)g_Supervisor.cfg.musicMode == MUSIC_OFF)
     {
         return;
     }
-    if (this->musicMode == MUSIC_MIDI)
+    if ((MusicMode)g_Supervisor.cfg.musicMode == MUSIC_MIDI)
     {
         this->PreloadBgm(15, name);
         this->PlayLoadedBgm(15);

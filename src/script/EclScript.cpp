@@ -45,9 +45,6 @@ bool g_attempted = false;
 bool g_available = false;
 
 i32 g_selector = 0;
-bool g_skipAll = false;
-std::unordered_set<i32> g_skippedAnywhere;
-std::unordered_set<i32> g_skippedInStage[9];
 
 // Opcodes by name, built once.
 std::unordered_map<std::string, i32> g_opcodes;
@@ -114,9 +111,8 @@ void Trace(const char *format, ...)
 
 void ReadEnvironment()
 {
-    // The scripts are the only way an enemy runs, so this no longer decides whether there are any.
-    // The variable still names one stage's scripts, which is what a run that wants to watch a single
-    // stage sets; without it every stage's scripts are used.
+    // Which stage's scripts to run. Not whether to run any: they are the only implementation now, and
+    // a run that leaves this unset gets every stage's.
     const char *selector = SDL_getenv("TH07_ECL_LUA");
     g_selector = selector ? (i32)atoi(selector) : 1;
     if (g_selector == 0)
@@ -124,48 +120,6 @@ void ReadEnvironment()
         g_selector = 1;
     }
 
-    const char *skip = SDL_getenv("TH07_ECL_LUA_SKIP");
-    if (!skip)
-    {
-        return;
-    }
-
-    const char *cursor = skip;
-    while (*cursor)
-    {
-        if (strncmp(cursor, "all", 3) == 0)
-        {
-            g_skipAll = true;
-            cursor += 3;
-        }
-        else
-        {
-            i32 first = 0;
-            i32 second = -1;
-            i32 consumed = 0;
-            if (sscanf(cursor, "%d:%d%n", &first, &second, &consumed) == 2)
-            {
-                if (first >= 1 && first <= 8 && second >= 0)
-                {
-                    g_skippedInStage[first].insert(second);
-                }
-                cursor += consumed;
-            }
-            else if (sscanf(cursor, "%d%n", &first, &consumed) == 1)
-            {
-                g_skippedAnywhere.insert(first);
-                cursor += consumed;
-            }
-            else
-            {
-                cursor++;
-            }
-        }
-        while (*cursor == ',' || *cursor == ' ')
-        {
-            cursor++;
-        }
-    }
 }
 
 void BuildOpcodeNames()
@@ -250,9 +204,6 @@ int At(lua_State *L)
     {
         return 0;
     }
-    Trace("yield sub=%d at=%d now=%d",
-          (int)(g_current ? g_current->currentContext.subId : -1), (int)requested,
-          (int)(g_current ? g_current->currentContext.time.current : -1));
     return lua_yieldk(L, 0, (lua_KContext)requested, AtContinue);
 }
 
@@ -633,29 +584,6 @@ bool Available()
     return g_available;
 }
 
-bool Wants(Enemy *enemy)
-{
-    if (!Available() || !enemy || g_selector == 0)
-    {
-        return false;
-    }
-    const i32 stage = g_GameManager.currentStage;
-    if (g_selector != 1 && g_selector != stage)
-    {
-        return false;
-    }
-    const i32 subId = enemy->currentContext.subId;
-    if (g_skipAll || g_skippedAnywhere.count(subId))
-    {
-        return false;
-    }
-    if (stage >= 1 && stage <= 8 && g_skippedInStage[stage].count(subId))
-    {
-        return false;
-    }
-    return true;
-}
-
 // A coroutine for a subroutine, referenced, or zero when there is no such subroutine in Lua.
 int MakeThread(i32 subId)
 {
@@ -671,8 +599,6 @@ int MakeThread(i32 subId)
     if (!lua_isfunction(g_state, -1))
     {
         lua_pop(g_state, 2);
-        Trace("start sub=%d: no such subroutine in stage %d", (int)subId,
-              (int)g_GameManager.currentStage);
         return 0;
     }
     lua_remove(g_state, -2);
@@ -710,7 +636,6 @@ bool Start(Enemy *enemy)
     }
     g_callStacks[enemy].clear();
     g_running[enemy] = Running{ threadRef, subId };
-    Trace("start sub=%d enemy=%p", (int)subId, (void *)enemy);
     return true;
 }
 bool StartCallback(Enemy *enemy, i32 subId)
@@ -809,8 +734,6 @@ bool RunCallback(Enemy *enemy)
 
     // What this frame did with the callback, so that a script that stops being resumed can be told
     // apart from one whose callback never ends.
-    Trace("callback sub=%d resumed=%d clock=%d", (int)found->second.callbackSub, resumed,
-          (int)found->second.callbackClock);
 
     if (resumed != LUA_YIELD)
     {

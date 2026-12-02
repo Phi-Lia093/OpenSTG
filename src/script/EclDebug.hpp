@@ -51,27 +51,5 @@ i32 ArgumentCount(const EclRawInstr *instr);
 // This is separate from the trace above. The trace is for reading a run that misbehaved, is written
 // to a file, and stops after a while; this is for comparing two runs, goes wherever the caller
 // sends it, and stops when the caller says.
-namespace EclSequence
-{
-// A sink for the sequence. Called once per instruction, in execution order.
-using Emit = void (*)(const char *line, void *context);
-
-// Starts reporting to `emit`. Passing null stops it.
-void Begin(Emit emit, void *context);
-void End();
-
-// Whether anything is listening. The interpreter checks this so that it costs nothing when not.
-bool Active();
-
-// One instruction, as the interpreter is about to execute it.
-void Instruction(Enemy *enemy, const EclRawInstr *instr);
-
-// The name of an instruction, as the enum spells it without its prefix.
-const char *NameOf(i32 opcode);
-
-// Formats one report line into `out`. Shared so that both sides can produce the same text from the
-// same inputs without duplicating the format.
-void Format(char *out, i32 size, i32 sub, i32 depth, i32 time, const char *name, const i32 *args,
-            i32 count);
-} // namespace EclSequence
+ // namespace EclSequence
 } // namespace EclDebug

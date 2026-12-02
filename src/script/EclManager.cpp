@@ -2251,34 +2251,6 @@ void EclManager::UpdateFrame(Enemy *enemy, EclRawInstr *instr)
 
 ZunResult EclManager::RunEcl(Enemy *enemy)
 {
-    // What this enemy is going to be run by, and why. A subroutine that is spawned and then executes
-    // nothing but its terminator is one whose script was never entered, and the answer is in these
-    // two numbers.
-    {
-        static int traced = 0;
-        if (traced < 200000 && enemy->currentContext.subId != 1 && enemy->currentContext.subId != 3)
-        {
-            traced++;
-            BackendLog::Line("ecl", "run-ecl", "sub=%d wants=%d active=%d", 
-                             (int)enemy->currentContext.subId,
-                             (int)EclScript::Wants(enemy), (int)EclScript::Active(enemy));
-        }
-    }
-
-    static int loggedEnter = 0;
-    if (loggedEnter < 60 && enemy->currentContext.subId != 1)
-    {
-        loggedEnter++;
-        FILE *file = fopen("ecl_debug.txt", "a");
-        if (file)
-        {
-            fprintf(file, "RunEcl sub=%d enemy=%p wants=%d\n",
-                    (int)enemy->currentContext.subId, (void *)enemy,
-                    (int)EclScript::Wants(enemy));
-            fclose(file);
-        }
-    }
-
     // A script from assets/ecl/, if there is one and it has been asked for.
     //
     // The whole of the loop below is skipped when it runs: the script owns the control flow the loop

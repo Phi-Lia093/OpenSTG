@@ -3,6 +3,8 @@
 #include "core/inttypes.hpp"
 
 #include <atomic>
+
+struct BgmStream;
 #include <vector>
 
 // The sound effects, mixed.
@@ -43,6 +45,7 @@ struct SoundMixer
     // Called from the game thread.
     void Trigger(i32 soundIndex);
     void SetGain(f32 gain) { this->masterGain = gain; }
+    void SetBgm(BgmStream *stream) { this->bgm = stream; }
 
     // Called on the audio thread. `rate` is the device's rate; the mixer's own is 44100.
     void Render(f32 *out, u32 frames, u32 deviceRate);
@@ -57,6 +60,7 @@ private:
     std::vector<Sound> sounds;
     Voice voices[kVoices];
     f32 masterGain = 1.0f;
+    BgmStream *bgm = nullptr;
 
     // A single producer and a single consumer: the game thread writes `head`, the audio thread writes
     // `tail`, and neither ever waits for the other.

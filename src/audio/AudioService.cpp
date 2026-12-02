@@ -7,6 +7,7 @@
 #include "audio/AudioService.hpp"
 
 #include "audio/AudioBackend.hpp"
+#include "audio/BgmStream.hpp"
 #include "audio/Mixer.hpp"
 #include "core/Log.hpp"
 
@@ -15,6 +16,7 @@
 AudioService g_AudioService;
 static AudioBackend *g_backend = nullptr;
 static SoundMixer g_mixer;
+static BgmStream g_bgm;
 
 AudioService &AudioService::Get()
 {
@@ -57,6 +59,14 @@ ZunResult AudioService::Init()
     g_backend->SetRender(RenderFrames, nullptr);
 
     // The effects are one packed buffer at one format, so this is a read and no decoding.
+    // The music is streamed from the archive, so loading it costs one file open and the index.
+    if (!g_bgm.Load())
+    {
+        Log::Info("audio: no music; effects only\n");
+    }
+    g_bgm.SetGain(this->bgmVolume);
+    g_mixer.SetBgm(&g_bgm);
+
     if (!g_mixer.Load("audio/se.toml", "audio/se.pcm"))
     {
         Log::Info("audio: the effects are missing; music only\n");
@@ -77,6 +87,7 @@ void AudioService::Shutdown()
 
 void AudioService::Update()
 {
+    g_bgm.Update();
 }
 
 void AudioService::PlaySfx(i32 idx)
@@ -86,16 +97,30 @@ void AudioService::PlaySfx(i32 idx)
 
 void AudioService::PlayBgm(i32 bgmId)
 {
-    (void)bgmId;
+    if (this->musicMode == MUSIC_OFF)
+    {
+        return;
+    }
+    g_bgm.Play(bgmId);
+}
+
+void AudioService::PlayBgmByName(const char *name)
+{
+    if (this->musicMode == MUSIC_OFF)
+    {
+        return;
+    }
+    g_bgm.Play(g_bgm.Find(name));
 }
 
 void AudioService::StopBgm()
 {
+    g_bgm.Stop();
 }
 
 void AudioService::FadeOutBgm(f32 seconds)
 {
-    (void)seconds;
+    g_bgm.FadeOut(seconds);
 }
 
 void AudioService::SetVolumes(f32 bgm, f32 se)

@@ -20,6 +20,7 @@ set(SOURCES
     src/audio/SoundPlayer.cpp
     src/audio/AudioService.cpp
     src/audio/Mixer.cpp
+    src/audio/BgmStream.cpp
     src/audio/backend/WasapiBackend.cpp
     src/core/Chain.cpp
     src/core/Controller.cpp

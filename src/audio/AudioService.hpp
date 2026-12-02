@@ -22,6 +22,7 @@ struct AudioService
     void PlaySfx(i32 idx);
 
     void PlayBgm(i32 bgmId);
+    void PlayBgmByName(const char *name);
     void StopBgm();
     void FadeOutBgm(f32 seconds);
 

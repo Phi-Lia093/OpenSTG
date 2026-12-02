@@ -555,10 +555,6 @@ ZunResult Supervisor::AddedCallback(Supervisor *arg)
                         sizeof(g_SoundPlayer.bgmArchivePath));
         }
     }
-    else if (!g_Supervisor.cfg.preloadBgm)
-    {
-        g_SoundPlayer.StartBGM("th07.dat");
-    }
     else
     {
         SDL_strlcpy(g_SoundPlayer.bgmArchivePath, FileSystem::GetBasePath("th07.dat").c_str(),
@@ -1008,7 +1004,7 @@ i32 Supervisor::LoadAudio(i32 idx, const char *path)
             pathext[1] = 'w';
             pathext[2] = 'a';
             pathext[3] = 'v';
-            g_SoundPlayer.PushCommand(AUDIO_PRELOAD, idx, pathbuf);
+            // Streamed: there is nothing to load ahead of the moment it is played.
         }
         return 1;
     }
@@ -1030,7 +1026,7 @@ ZunResult Supervisor::PlayLoadedAudio(i32 idx)
         {
             g_SoundPlayer.PushCommand(AUDIO_SHUTDOWN, 0, "dummy");
         }
-        g_SoundPlayer.PushCommand(AUDIO_START, idx, "dummy");
+        g_AudioService.PlayBgm(idx);
     }
     return ZUN_SUCCESS;
 }
@@ -1061,7 +1057,7 @@ ZunResult Supervisor::PlayAudio(const char *path)
             pathExt[1] = 'w';
             pathExt[2] = 'a';
             pathExt[3] = 'v';
-            g_SoundPlayer.PushCommand(AUDIO_START, -1, pathBuf);
+            g_AudioService.PlayBgmByName(pathBuf);
         }
         else
         {
@@ -1090,7 +1086,7 @@ ZunResult Supervisor::StopAudio()
             }
             else
             {
-                g_SoundPlayer.PushCommand(AUDIO_STOP, 0, "dummy");
+                g_AudioService.StopBgm();
             }
         }
         else
@@ -1128,7 +1124,7 @@ i32 Supervisor::FadeOutMusic(f32 musicFadeFrames)
             {
                 effectiveFadeFrames = musicFadeFrames / this->effectiveFramerateMultiplier;
             }
-            g_SoundPlayer.PushCommand(AUDIO_FADEOUT, effectiveFadeFrames, "");
+            g_AudioService.FadeOutBgm((f32)effectiveFadeFrames / 60.0f);
         }
         else
         {

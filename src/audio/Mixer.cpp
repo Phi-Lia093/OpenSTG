@@ -1,6 +1,7 @@
 #include "audio/Mixer.hpp"
 
 #include "core/Log.hpp"
+#include "audio/BgmStream.hpp"
 #include "data/AssetStore.hpp"
 
 #include <math.h>
@@ -301,6 +302,12 @@ void SoundMixer::Render(f32 *out, u32 frames, u32 deviceRate)
         {
             voice.active = false;
         }
+    }
+
+    // The music is mixed at the mixer's own rate, with the effects, before any resampling.
+    if (this->bgm)
+    {
+        this->bgm->Mix(this->scratch.data(), sourceFrames);
     }
 
     if (sourceFrames == frames || deviceRate == 0)

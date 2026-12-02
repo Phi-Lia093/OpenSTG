@@ -104,35 +104,89 @@ interface with `Mix`/`Stop`/`FadeOut` would remove the duplication.
 
 ---
 
-## Pending: game/, script/, ui/
+## game/ — the run itself
 
-Listed with their sizes so the next rounds can be planned. All three are the original's systems, lifted
-with their names intact.
+The original's gameplay systems, lifted with their names. Each owns one kind of thing and registers into
+the update and draw chains.
 
-| file | lines | one line |
-|---|---|---|
-| `game/Player.cpp` | 2332 | The player: movement, shots, bombs, death, border |
-| `game/BulletManager.cpp` | 1504 | Bullets, lasers, collision and drawing |
-| `game/BombData.cpp` | 1493 | The bomb scripts, one per character and type |
-| `game/EnemyManager.cpp` | 1444 | Enemies: spawn, update loop, callbacks, per-frame routines |
-| `game/Stage.cpp` | 1079 | Stage data, background, the stage's own script |
-| `game/GameManager.cpp` | 946 | The run: score, lives, stages, persistence |
-| `game/EffectManager.cpp` | 873 | Effects and particles |
-| `game/ItemManager.cpp` | 610 | Items and their movement |
-| `script/AnmManager.cpp` | 1870 | Animation loading and the per-frame animation step |
-| `script/AnmScript.cpp` | 650 | The animation opcodes |
-| `script/AnmOp.cpp` | 515 | The animation opcode table |
-| `script/EclManager.cpp` | 2285 | ECL instruction meaning, enemy update, interrupts |
-| `script/EnemyEclInstr.cpp` | 912 | The reverse-motion routines (`SET_EX_INS`) |
-| `script/EclScript.cpp` | 756 | The Lua host: instruction call, waits, calls, callbacks |
-| `ui/MainMenu.cpp` | 2186 | The menu, options, stage select |
-| `ui/ResultScreen.cpp` | 2441 | Results, score, spell card history |
-| `ui/Gui.cpp` | 1782 | The HUD and the dialogue system |
-| `ui/AsciiManager.cpp` | 1255 | Text rendering and layout |
-| `ui/Ending.cpp` | 477 | The ending |
-| `ui/MusicRoom.cpp` | 370 | The music room |
-| `ui/ScreenEffect.cpp` | 317 | Fades and screen effects |
-| `ui/TextHelper.cpp` | 340 | Text measurement |
+| file | role | interface | notes |
+|---|---|---|---|
+| `GameManager.hpp/.cpp` | The run: score, lives, bombs, stage number, difficulty, globals, persistence of clears. | `GameManager`, `ZunGlobals`, `Rank`, `g_GameManager`, `AddedCallback`, `RegisterChain` | Owns the state every other system reads. 946 lines. |
+| `Player.cpp/.hpp` | The player: movement, focus, shots, options, bombs, death, the border, collision with bullets. | `Player`, `g_Player`, `PlayerState`, `PlayerDirection`, `OptionState`, `BorderState`, `BombProjectile`, `BombClearBox` | The largest gameplay file (2332 + 438). Several jobs in one: the state machine, the shot patterns, the border, collision. |
+| `EnemyManager.cpp/.hpp` | Enemies: spawn, the per-enemy update loop, the ECL context, callbacks, trails, death. | `Enemy`, `EnemyManager`, `EnemyEclContext`, `EnemyMoveMode`, `EnemyDeathType`, `SpellcardInfo`, `g_EnemyManager` | Holds the update loop that calls `EclManager::RunEcl` and `UpdateFrame`; the boundary with `script/` runs through here. |
+| `BulletManager.cpp/.hpp` | Bullets and lasers: pools, patterns, motion, collision, drawing, the command system that bullet scripts use. | `BulletState`, `LaserState`, `BulletCommand`, `EnemyBulletShooter`, `EnemyLaserShooter` | 1504 + 277 lines; the pool and the pattern code are two ideas in one file. |
+| `BombData.cpp/.hpp` | The bombs, one script per character and type. | `BombData` (a table of function pointers) | 1493 lines that are almost all data expressed as code. |
+| `Stage.cpp/.hpp` | The stage: background, the `.std` object format and its opcodes, the stage's own script, spellcard flow. | `Stage`, `SpellcardState`, `StdOpcode`, `StdRaw*`, `StageAnms` | 1079 + 208; `.std` is a second byte-code format beside ECL and ANM, read only here. |
+| `EffectManager.cpp/.hpp` | Effects and particles. | `Effect`, `EffectTypeInfo`, `EffectManager` | 873 lines; several effects share a shape that is not factored out. |
+| `ItemManager.cpp/.hpp` | Items: falling, collection, the point item line. | `Item`, `ItemType`, `ItemState`, `ItemManager` | 610 lines; self-contained. |
 
-`script/AnmIdx.hpp`, `EclHost.hpp`, `EclScript.hpp` and the `AnmEntryFile` pair are the interfaces those
-files use; they will be documented with them.
+## script/ — the three script systems
+
+The game runs three byte-code formats, and this directory holds all three: ANM (animation), ECL (enemy
+behaviour), and the `.std` stage objects (in `game/Stage.cpp`). ANM and ECL are run from transcriptions;
+`.std` is still read directly.
+
+| file | role | interface | notes |
+|---|---|---|---|
+| `AnmManager.cpp/.hpp` | Animation: loads `.anm`, holds the sprite atlas, starts and steps animation VMs, draws them, owns the render vertices. | `AnmManager`, `g_AnmManager`, `LoadAnms`, `ExecuteScript`, `SetSprite`, `Vertex*` | 1870 + 449. Loading, stepping, and drawing are three jobs in one class; `ZunImageInfo` and the vertex types live here and are used by the renderer. |
+| `AnmVm.hpp/.cpp` | One animation instance: its state, its instruction pointer, its interpolation. | `AnmVm`, `AnmVmBase`, `AnmVmOpcode`, `AnmEaseMode`, `AnmVarId` | 269 lines of state; the 21-line `.cpp` is a constructor. Included by twelve files, which is why it is the widest interface in the tree. |
+| `AnmScript.cpp/.hpp` | The animation opcodes: what each one does to a VM. | `AnmScript::Start`, `Run` | 650 lines; the Lua path. |
+| `AnmOp.cpp/.hpp` | The opcode table and the instruction reader. | `AnmOp`, `AnmRawInstr` | Names, sizes and which arguments are registers. |
+| `AnmEntryFile.cpp/.hpp` | The converted `.anm` description: entries, sprites, scripts as data. | `Script`, `Sprite`, `Entry` | Read by `AnmManager`; the reader for `assets/anm/*.anm`. |
+| `AnmIdx.hpp` | The animation indices the game refers to by name. | `ANM_*`, `ANM_SPRITE_*` | 248 lines of enumerated names; generated once and stable. |
+| `EclManager.cpp/.hpp` | ECL: what an instruction means (`ExecuteInstruction`), the enemy's frame update (`UpdateFrame`), interrupts, the opcode and variable enums. | `EclManager`, `ExecuteInstruction`, `UpdateFrame`, `RunEcl`, `CallEclSub`, `RunInterrupt`, `EclVarId`, `EclOpcode`, `EclRawInstr` | 2285 + 388. Still the largest `script/` file after the interpreter was removed; three jobs: instruction meaning, frame update, and the engine's subroutine entries. |
+| `EclScript.cpp/.hpp` | The Lua host: the instruction call, waits, subroutine calls, callbacks, the clock. | `EclScript::Start`, `Run`, `Instruction`, `At`, `EnterSub`, `StartCallback`, `RunCallback` | 756 + 52; the only file that knows Lua. See [ECL.md](ECL.md). |
+| `EnemyEclInstr.cpp/.hpp` | The reverse-motion routines `SET_EX_INS` installs. | `g_EclExInstr[24]`, `ExIns*` | 912 lines; called once per frame per enemy while installed. |
+| `EclOpcodeNames.cpp/.hpp` | Instruction names by opcode, generated. | `EclOpcodeNames::Of` | Generated by `tools/gen_ecl_names.py`; used by the trace and by the script's naming. |
+| `EclHost.hpp` | An abandoned host interface (`Host`, `Call`). | — | **Dead: nothing includes it.** Remove. |
+
+## ui/ — the screens
+
+| file | role | interface | notes |
+|---|---|---|---|
+| `MainMenu.cpp/.hpp` | Title, the menu, options, stage select, the difficulty and character screens. | `MainMenu`, `MenuState`, `MenuSubState*`, `MenuCursor*` | 2186 + 176. Navigation, drawing and the option semantics are interleaved. |
+| `ResultScreen.cpp/.hpp` | Results, score entry, spell card history, replays listing. | `ResultScreen`, `ResultScreenState`, `Th7k`, `Catk`, `Character`, `ShotType`, `GameStage`, `SpellcardNumber` | 2441 + 430, the largest file in the tree. Several screens share one file and one table-drawing style. |
+| `Gui.cpp/.hpp` | The HUD (score, lives, boss bar, spell card name and timer) and the dialogue system, including its opcodes. | `Gui`, `GuiDisplayArg`, `MsgOpcode`, `MsgRawInstrArg*` | 1782 + 291. **Two jobs in one file**: the HUD and the message script. The dialogue opcodes also drive stage music. |
+| `AsciiManager.cpp/.hpp` | Text: the string pool, layout, drawing, and the pause and retry menus. | `AsciiManager`, `AsciiManagerString`, `AsciiManagerPopup`, `PauseMenu`, `RetryMenu` | 1255 + 168. **Three jobs**: text rendering, the pause menu, the retry menu. |
+| `TextHelper.cpp/.hpp` | Text measurement and the shared text buffer. | `TextHelper` | 340 + 25. Overlaps `AsciiManager`'s layout code; used by `AnmManager` and `Supervisor` as well. |
+| `Ending.cpp/.hpp` | The ending sequence. | `Ending`, `EndingFadeType` | 477 + 66. |
+| `MusicRoom.cpp/.hpp` | The music room. | `MusicRoom`, `TrackDescriptor` | 370 + 54; uses `AudioService` through the supervisor. |
+| `ScreenEffect.cpp/.hpp` | Fades and screen-wide effects. | `ScreenEffect`, `ScreenEffectsType`, `ZunRect` | 317 + 45; the only user of `SUPERVISOR_STATE_*` transitions from the UI side. |
+
+---
+
+## Abstraction candidates
+
+Recorded while reading, in the order they would be worth doing. Each names the files involved and what
+is duplicated.
+
+1. **Two logs.** `core/Log` and `core/GameErrorContext` both write a log file and are included nearly
+   everywhere. One should be the other.
+
+2. **TOML parsed three ways.** `data/Toml.cpp` exists (427 lines) and is used by `ConfigFile`; `Mixer`
+   and `BgmStream` each parse their own table by hand because they cannot reach it. The two should use
+   the reader, or the reader should be reduced to what all three need.
+
+3. **`Mixer` knows both music sources.** `BgmStream` and `MidiSynth` have the same shape — `Play`,
+   `Stop`, `FadeOut`, `Mix`, `SetGain` — and the mixer holds a pointer to each and applies a gain to
+   each. One interface with two implementations would remove the duplication.
+
+4. **`AsciiManager` has three jobs** — text rendering, the pause menu, the retry menu — and `TextHelper`
+   takes part of the first. The text layer should be one thing; the two menus should not be in the text
+   file.
+
+5. **`Gui` has two jobs** — the HUD and the dialogue script. The dialogue is a script system in its own
+   right (its own opcodes, its own program counter) and does not belong with the HUD.
+
+6. **`ResultScreen` is several screens in one file** (2441 lines) and repeats its table drawing.
+
+7. **`EclHost.hpp` is dead.** Nothing includes it.
+
+8. **`Player` has several jobs** — movement and state, shot patterns, the border, collision. The border
+   alone is a state machine with its own rules.
+
+9. **`AnmManager` loads, steps and draws.** The renderer's vertex types live in `AnmManager.hpp`, which is
+   why `render/` depends on `script/`.
+
+10. **`Stage.cpp` contains a third byte-code interpreter** (`.std` objects) that shares nothing with
+    the other two readers even though all three parse fixed-size instructions with register arguments.

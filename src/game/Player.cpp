@@ -14,6 +14,7 @@
 #include "ui/Gui.hpp"
 #include "core/Rng.hpp"
 #include "audio/SoundPlayer.hpp"
+#include "audio/AudioService.hpp"
 #include "game/Stage.hpp"
 #include "core/ZunMath.hpp"
 #include "core/memory.hpp"
@@ -87,7 +88,7 @@ void DefaultFireBulletCallback(Player *player, PlayerBullet *bullet, ShtEntry *s
     bullet->damage = shtEntry->damage;
     if (shtEntry->soundIdx >= 0)
     {
-        g_SoundPlayer.PlaySoundByIdx(shtEntry->soundIdx, 0);
+        g_AudioService.PlaySfx(shtEntry->soundIdx);
     }
     g_AnmManager->SetAnmIdxAndExecuteScript(&bullet->vm, shtEntry->anmFileIdx);
 }
@@ -1166,7 +1167,7 @@ void Player::ScoreGraze(ZunVec3 *param_1)
     }
     g_GameManager.IncreaseSubrank(6);
     g_Gui.grazeDisplayUpdateFrames = 2;
-    g_SoundPlayer.PlaySoundByIdx(SOUND_GRAZE, 0);
+    g_AudioService.PlaySfx(SOUND_GRAZE);
     g_EnemyManager.spellcardInfo.grazeBonusScore =
         g_EnemyManager.spellcardInfo.grazeBonusScore + 2500 +
         (g_GameManager.cherry - g_GameManager.globals->cherryStart) / 1500 * 20;
@@ -1193,7 +1194,7 @@ void Player::Die()
     g_EffectManager.SpawnEffect(6, &this->pos, 16, 0xffffffff);
     this->playerState = PLAYER_STATE_DEAD;
     this->invulnerabilityTimer = 0;
-    g_SoundPlayer.PlaySoundByIdx(SOUND_PICHUN, 0);
+    g_AudioService.PlaySfx(SOUND_PICHUN);
 
     // The ported game added a few frames of leniency here for touch-screen controls, where a
     // finger cannot rest on a key the way a keyboard player's can. There is no touch input
@@ -1967,7 +1968,7 @@ void Player::BreakBorderNaturally()
     g_GameManager.AddScore(cherryDiff);
     g_Gui.ShowStatusPopup(cherryDiff, 4);
     g_GameManager.cherryPlus = g_GameManager.globals->cherryStart;
-    g_SoundPlayer.PlaySoundByIdx(SOUND_BORDER_BREAK, 0);
+    g_AudioService.PlaySfx(SOUND_BORDER_BREAK);
     if (this->playerState == PLAYER_STATE_SPAWNING)
     {
         this->playerSprite.scale.x = 1.0f;
@@ -2087,8 +2088,8 @@ void Player::ActivateBorder()
         spawnedEffect->vm.angleVel.z *= -1.0f;
         this->borderEffect = spawnedEffect;
         g_Gui.ShowStatusPopup(0, 2);
-        g_SoundPlayer.PlaySoundByIdx(SOUND_BORDER_ACTIVATE, 0);
-        g_SoundPlayer.PlaySoundByIdx(SOUND_BORDER_ACTIVATE2, 0);
+        g_AudioService.PlaySfx(SOUND_BORDER_ACTIVATE);
+        g_AudioService.PlaySfx(SOUND_BORDER_ACTIVATE2);
         g_ReplayManager->replayEventFlags |= 8;
         break;
     }
@@ -2135,8 +2136,8 @@ void Player::BreakBorder()
         effect->direction.x = cosf(angle);
         effect->direction.y = sinf(angle);
     }
-    g_SoundPlayer.PlaySoundByIdx(SOUND_BOMB_MARISA_A_FOCUS, 0);
-    g_SoundPlayer.PlaySoundByIdx(SOUND_BORDER_BREAK, 0);
+    g_AudioService.PlaySfx(SOUND_BOMB_MARISA_A_FOCUS);
+    g_AudioService.PlaySfx(SOUND_BORDER_BREAK);
     g_ReplayManager->replayEventFlags = g_ReplayManager->replayEventFlags | 0x10;
 }
 

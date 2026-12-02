@@ -14,6 +14,7 @@
 #include "core/GameWindow.hpp"
 #include "core/Rng.hpp"
 #include "audio/SoundPlayer.hpp"
+#include "audio/AudioService.hpp"
 #include "core/ZunResult.hpp"
 #include "core/memory.hpp"
 #include "support/Lzss.hpp"
@@ -627,7 +628,7 @@ i32 ResultScreen::MoveCursor(ResultScreen *screen, i32 max)
         {
             screen->cursor = screen->cursor + max;
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
+        g_AudioService.PlaySfx(SOUND_MOVE_MENU);
         return -1;
     }
     if (WAS_PRESSED_RAW_AND_IS_EIGHTH(TH_BUTTON_DOWN))
@@ -637,7 +638,7 @@ i32 ResultScreen::MoveCursor(ResultScreen *screen, i32 max)
         {
             screen->cursor = screen->cursor - max;
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
+        g_AudioService.PlaySfx(SOUND_MOVE_MENU);
         return 1;
     }
     return 0;
@@ -652,7 +653,7 @@ i32 ResultScreen::MoveCursor2(ResultScreen *screen, i32 max)
         {
             screen->spellcardListPage = screen->spellcardListPage + max;
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
+        g_AudioService.PlaySfx(SOUND_MOVE_MENU);
         return -1;
     }
     if (WAS_PRESSED_RAW_AND_IS_EIGHTH(TH_BUTTON_DOWN))
@@ -662,7 +663,7 @@ i32 ResultScreen::MoveCursor2(ResultScreen *screen, i32 max)
         {
             screen->spellcardListPage = screen->spellcardListPage - max;
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
+        g_AudioService.PlaySfx(SOUND_MOVE_MENU);
         return 1;
     }
     return 0;
@@ -677,7 +678,7 @@ i32 ResultScreen::MoveCursorHorizontally(ResultScreen *screen, i32 max)
         {
             screen->cursor = screen->cursor + max;
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
+        g_AudioService.PlaySfx(SOUND_MOVE_MENU);
         return -1;
     }
     if (WAS_PRESSED_RAW_AND_IS_EIGHTH(TH_BUTTON_RIGHT))
@@ -687,7 +688,7 @@ i32 ResultScreen::MoveCursorHorizontally(ResultScreen *screen, i32 max)
         {
             screen->cursor = screen->cursor - max;
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
+        g_AudioService.PlaySfx(SOUND_MOVE_MENU);
         return 1;
     }
     return 0;
@@ -797,7 +798,7 @@ u32 ResultScreen::OnUpdate(ResultScreen *arg)
                 goto GO_BACK;
             }
             arg->cursor = 8;
-            g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
+            g_AudioService.PlaySfx(SOUND_BACK);
         }
         if (WAS_PRESSED_RAW(TH_BUTTON_SELECTMENU))
         {
@@ -853,7 +854,7 @@ u32 ResultScreen::OnUpdate(ResultScreen *arg)
                     vm->pendingInterrupt = 2;
                 }
                 arg->resultScreenState = RESULT_STATE_EXITING;
-                g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
+                g_AudioService.PlaySfx(SOUND_BACK);
                 arg->frameTimer = 0;
                 break;
             }
@@ -924,7 +925,7 @@ u32 ResultScreen::OnUpdate(ResultScreen *arg)
                     }
                 }
                 arg->cheatCodeStep = 0;
-                g_SoundPlayer.PlaySoundByIdx(SOUND_EXTEND, 0);
+                g_AudioService.PlaySfx(SOUND_EXTEND);
             }
         }
         else
@@ -958,7 +959,7 @@ u32 ResultScreen::OnUpdate(ResultScreen *arg)
         }
         if (WAS_PRESSED_RAW(TH_BUTTON_RETURNMENU))
         {
-            g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
+            g_AudioService.PlaySfx(SOUND_BACK);
             arg->resultScreenState = RESULT_STATE_INIT;
             arg->frameTimer = 0;
             vm = arg->vms;
@@ -1023,7 +1024,7 @@ u32 ResultScreen::OnUpdate(ResultScreen *arg)
         }
         if (WAS_PRESSED_RAW(TH_BUTTON_RETURNMENU))
         {
-            g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
+            g_AudioService.PlaySfx(SOUND_BACK);
             arg->resultScreenState = RESULT_STATE_INIT;
             arg->frameTimer = 0;
             vm = arg->vms;
@@ -1150,7 +1151,7 @@ ZunResult ResultScreen::HandleResultKeyboard()
         {
             goto WEIRD_ASS_LOOP_WITH_GOTO;
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
+        g_AudioService.PlaySfx(SOUND_MOVE_MENU);
     }
     if (WAS_PRESSED_RAW_AND_IS_EIGHTH(TH_BUTTON_DOWN))
     {
@@ -1164,7 +1165,7 @@ ZunResult ResultScreen::HandleResultKeyboard()
         {
             goto WEIRD_ASS_LOOP_WITH_GOTO_2;
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
+        g_AudioService.PlaySfx(SOUND_MOVE_MENU);
     }
     if (WAS_PRESSED_RAW_AND_IS_EIGHTH(TH_BUTTON_LEFT))
     {
@@ -1182,7 +1183,7 @@ ZunResult ResultScreen::HandleResultKeyboard()
         {
             goto WEIRD_ASS_LOOP_WITH_GOTO_3;
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
+        g_AudioService.PlaySfx(SOUND_MOVE_MENU);
     }
     if (WAS_PRESSED_RAW_AND_IS_EIGHTH(TH_BUTTON_RIGHT))
     {
@@ -1196,7 +1197,7 @@ ZunResult ResultScreen::HandleResultKeyboard()
         {
             goto WEIRD_ASS_LOOP_WITH_GOTO_4;
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
+        g_AudioService.PlaySfx(SOUND_MOVE_MENU);
     }
     if (WAS_PRESSED_RAW_AND_IS_EIGHTH(TH_BUTTON_SELECTMENU))
     {
@@ -1222,7 +1223,7 @@ ZunResult ResultScreen::HandleResultKeyboard()
                 this->selectedChar = 95;
             }
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
+        g_AudioService.PlaySfx(SOUND_SELECT);
     }
     if (WAS_PRESSED_RAW_AND_IS_EIGHTH(TH_BUTTON_RETURNMENU))
     {
@@ -1233,12 +1234,12 @@ ZunResult ResultScreen::HandleResultKeyboard()
             this->curScore.name[cursor2] = ' ';
             this->curScore.name[this->cursor] = ' ';
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
+        g_AudioService.PlaySfx(SOUND_BACK);
     }
     if (WAS_PRESSED_RAW(TH_BUTTON_MENU))
     {
     LAB_004470db:
-        g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
+        g_AudioService.PlaySfx(SOUND_BACK);
     LAB_004470e9:
         this->resultScreenState = RESULT_STATE_FINAL_STATS_SHOW;
         this->frameTimer = 0;
@@ -1325,7 +1326,7 @@ ZunResult ResultScreen::HandleReplaySaveKeyboard()
             if (this->cursor == 0)
             {
             LAB_004473e3:
-                g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
+                g_AudioService.PlaySfx(SOUND_SELECT);
                 this->resultScreenState = RESULT_STATE_REPLAY_SELECT_SAVE_SLOT;
                 vm = this->vms;
                 for (i = 0; i < ARRAY_SIZE_SIGNED(this->vms); i++, vm++)
@@ -1338,7 +1339,7 @@ ZunResult ResultScreen::HandleReplaySaveKeyboard()
 
         SOUND_BACK_AND_RETURN:
             this->frameTimer = 0;
-            g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
+            g_AudioService.PlaySfx(SOUND_BACK);
             this->resultScreenState = RESULT_STATE_EXITING;
             vm = this->vms;
             for (i = 0; i < ARRAY_SIZE_SIGNED(this->vms); i++, vm++)
@@ -1355,7 +1356,7 @@ ZunResult ResultScreen::HandleReplaySaveKeyboard()
         if (WAS_PRESSED_RAW(TH_BUTTON_SELECTMENU) || WAS_PRESSED_RAW(TH_BUTTON_RETURNMENU))
         {
             this->frameTimer = 0;
-            g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
+            g_AudioService.PlaySfx(SOUND_BACK);
             this->resultScreenState = RESULT_STATE_EXITING;
             vm = this->vms;
             for (i = 0; i < ARRAY_SIZE_SIGNED(this->vms); i++, vm++)
@@ -1401,7 +1402,7 @@ ZunResult ResultScreen::HandleReplaySaveKeyboard()
         this->chosenReplayIdx = this->cursor;
         if (WAS_PRESSED_RAW(TH_BUTTON_SELECTMENU))
         {
-            g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
+            g_AudioService.PlaySfx(SOUND_SELECT);
             this->chosenReplayIdx = this->cursor;
             this->frameTimer = 0;
             GetDate(this->defaultReplay.data.date);
@@ -1438,7 +1439,7 @@ ZunResult ResultScreen::HandleReplaySaveKeyboard()
         }
         if (WAS_PRESSED_RAW(TH_BUTTON_RETURNMENU))
         {
-            g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
+            g_AudioService.PlaySfx(SOUND_BACK);
             this->resultScreenState = RESULT_STATE_REPLAY_SAVE_PROMPT;
             vm = this->vms;
             for (i = 0; i < ARRAY_SIZE_SIGNED(this->vms); i++, vm++)
@@ -1465,7 +1466,7 @@ ZunResult ResultScreen::HandleReplaySaveKeyboard()
             {
                 goto WEIRD_ASS_LOOP_WITH_GOTO;
             }
-            g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
+            g_AudioService.PlaySfx(SOUND_MOVE_MENU);
         }
         if (WAS_PRESSED_RAW_AND_IS_EIGHTH(TH_BUTTON_DOWN))
         {
@@ -1479,7 +1480,7 @@ ZunResult ResultScreen::HandleReplaySaveKeyboard()
             {
                 goto WEIRD_ASS_LOOP_WITH_GOTO_2;
             }
-            g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
+            g_AudioService.PlaySfx(SOUND_MOVE_MENU);
         }
         if (WAS_PRESSED_RAW_AND_IS_EIGHTH(TH_BUTTON_LEFT))
         {
@@ -1497,7 +1498,7 @@ ZunResult ResultScreen::HandleReplaySaveKeyboard()
             {
                 goto WEIRD_ASS_LOOP_WITH_GOTO_3;
             }
-            g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
+            g_AudioService.PlaySfx(SOUND_MOVE_MENU);
         }
         if (WAS_PRESSED_RAW_AND_IS_EIGHTH(TH_BUTTON_RIGHT))
         {
@@ -1511,7 +1512,7 @@ ZunResult ResultScreen::HandleReplaySaveKeyboard()
             {
                 goto WEIRD_ASS_LOOP_WITH_GOTO_4;
             }
-            g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
+            g_AudioService.PlaySfx(SOUND_MOVE_MENU);
         }
         if (WAS_PRESSED_RAW_AND_IS_EIGHTH(TH_BUTTON_SELECTMENU))
         {
@@ -1550,7 +1551,7 @@ ZunResult ResultScreen::HandleReplaySaveKeyboard()
                     this->selectedChar = 95;
                 }
             }
-            g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
+            g_AudioService.PlaySfx(SOUND_SELECT);
         }
         if (WAS_PRESSED_RAW_AND_IS_EIGHTH(TH_BUTTON_RETURNMENU))
         {
@@ -1561,7 +1562,7 @@ ZunResult ResultScreen::HandleReplaySaveKeyboard()
                 this->replayName[cursor2] = ' ';
                 this->replayName[this->cursor] = ' ';
             }
-            g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
+            g_AudioService.PlaySfx(SOUND_BACK);
         }
         if (WAS_PRESSED_RAW(TH_BUTTON_MENU))
         {

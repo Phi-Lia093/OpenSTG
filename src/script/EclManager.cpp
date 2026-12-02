@@ -17,6 +17,7 @@
 #include "game/Player.hpp"
 #include "core/Rng.hpp"
 #include "audio/SoundPlayer.hpp"
+#include "audio/AudioService.hpp"
 #include "game/Stage.hpp"
 #include "core/Supervisor.hpp"
 #include "core/ZunMath.hpp"
@@ -854,7 +855,7 @@ void EclManager::EndSpellcard()
                 g_EnemyManager.bosses[j]->specialEffect = NULL;
             }
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_ENEMY_SPELLCARD_END, 0);
+        g_AudioService.PlaySfx(SOUND_ENEMY_SPELLCARD_END);
     }
     g_Stage.spellCardState = SPELLCARD_STATE_INACTIVE;
 }
@@ -1643,7 +1644,7 @@ ZunResult EclManager::ExecuteInstruction(Enemy *enemy, EclRawInstr *instr)
                 enemy->isHittable = instr->args[0].b[0];
                 break;
             case ECL_PLAY_SOUND:
-                g_SoundPlayer.PlaySoundByIdx(GET_INT_VALUE(enemy, 0), 0);
+                g_AudioService.PlaySfx(GET_INT_VALUE(enemy, 0));
                 break;
             case ECL_SET_DEATH_TYPE:
                 enemy->deathType = instr->args[0].b[0];

@@ -13,6 +13,7 @@
 #include "ui/Gui.hpp"
 #include "game/Player.hpp"
 #include "audio/SoundPlayer.hpp"
+#include "audio/AudioService.hpp"
 #include "core/Supervisor.hpp"
 #include "core/ZunResult.hpp"
 
@@ -483,7 +484,7 @@ i32 PauseMenu::OnUpdate()
 
     if (WAS_PRESSED_RAW(TH_BUTTON_MENU) && this->curState != PAUSE_MENU_STATE_UNPAUSING)
     {
-        g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
+        g_AudioService.PlaySfx(SOUND_SELECT);
         this->curState = PAUSE_MENU_STATE_UNPAUSING;
         for (i = 0; i < ARRAY_SIZE(this->menuSprites); i++)
         {
@@ -497,7 +498,7 @@ i32 PauseMenu::OnUpdate()
     }
     if (WAS_PRESSED_RAW(TH_BUTTON_Q) && this->curState != PAUSE_MENU_STATE_RETURN_TO_MENU)
     {
-        g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
+        g_AudioService.PlaySfx(SOUND_SELECT);
         this->curState = PAUSE_MENU_STATE_RETURN_TO_MENU;
         for (i = 0; i < ARRAY_SIZE(this->menuSprites); i++)
         {
@@ -511,7 +512,7 @@ i32 PauseMenu::OnUpdate()
     if (!g_GameManager.replay && WAS_PRESSED_RAW(TH_BUTTON_RESET) &&
         this->curState != PAUSE_MENU_STATE_RETURN_TO_MENU)
     {
-        g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
+        g_AudioService.PlaySfx(SOUND_SELECT);
         this->curState = PAUSE_MENU_STATE_RESTART_STAGE;
         for (i = 0; i < ARRAY_SIZE(this->menuSprites); i++)
         {
@@ -581,22 +582,22 @@ i32 PauseMenu::OnUpdate()
                 if (WAS_PRESSED_RAW(TH_BUTTON_UP))
                 {
                     this->curState = PAUSE_MENU_STATE_SELECTING_RESTART;
-                    g_SoundPlayer.PlaySoundByIdx(SOUND_SHOOTING, 0);
+                    g_AudioService.PlaySfx(SOUND_SHOOTING);
                 }
             }
             else if (WAS_PRESSED_RAW(TH_BUTTON_UP))
             {
                 this->curState = PAUSE_MENU_STATE_SELECTING_RETURN;
-                g_SoundPlayer.PlaySoundByIdx(SOUND_SHOOTING, 0);
+                g_AudioService.PlaySfx(SOUND_SHOOTING);
             }
             if (WAS_PRESSED_RAW(TH_BUTTON_DOWN))
             {
                 this->curState = PAUSE_MENU_STATE_SELECTING_RETURN;
-                g_SoundPlayer.PlaySoundByIdx(SOUND_SHOOTING, 0);
+                g_AudioService.PlaySfx(SOUND_SHOOTING);
             }
             if (WAS_PRESSED_RAW(TH_BUTTON_SELECTMENU))
             {
-                g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
+                g_AudioService.PlaySfx(SOUND_SELECT);
                 for (i = 0; i < 4; i++)
                 {
                     this->menuSprites[i].pendingInterrupt = 2;
@@ -619,14 +620,14 @@ i32 PauseMenu::OnUpdate()
             if (WAS_PRESSED_RAW(TH_BUTTON_UP))
             {
                 this->curState = PAUSE_MENU_STATE_SELECTING_UNPAUSE;
-                g_SoundPlayer.PlaySoundByIdx(SOUND_SHOOTING, 0);
+                g_AudioService.PlaySfx(SOUND_SHOOTING);
             }
             if (g_GameManager.replay)
             {
                 if (WAS_PRESSED_RAW(TH_BUTTON_DOWN))
                 {
                     this->curState = PAUSE_MENU_STATE_SELECTING_UNPAUSE;
-                    g_SoundPlayer.PlaySoundByIdx(SOUND_SHOOTING, 0);
+                    g_AudioService.PlaySfx(SOUND_SHOOTING);
                 }
             }
             else
@@ -634,12 +635,12 @@ i32 PauseMenu::OnUpdate()
                 if (WAS_PRESSED_RAW(TH_BUTTON_DOWN))
                 {
                     this->curState = PAUSE_MENU_STATE_SELECTING_RESTART;
-                    g_SoundPlayer.PlaySoundByIdx(SOUND_SHOOTING, 0);
+                    g_AudioService.PlaySfx(SOUND_SHOOTING);
                 }
             }
             if (WAS_PRESSED_RAW(TH_BUTTON_SELECTMENU))
             {
-                g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
+                g_AudioService.PlaySfx(SOUND_SELECT);
                 for (i = 0; i < 4; i++)
                 {
                     this->menuSprites[i].pendingInterrupt = 2;
@@ -665,16 +666,16 @@ i32 PauseMenu::OnUpdate()
             if (WAS_PRESSED_RAW(TH_BUTTON_UP))
             {
                 this->curState = PAUSE_MENU_STATE_SELECTING_RETURN;
-                g_SoundPlayer.PlaySoundByIdx(SOUND_SHOOTING, 0);
+                g_AudioService.PlaySfx(SOUND_SHOOTING);
             }
             if (WAS_PRESSED_RAW(TH_BUTTON_DOWN))
             {
                 this->curState = PAUSE_MENU_STATE_SELECTING_UNPAUSE;
-                g_SoundPlayer.PlaySoundByIdx(SOUND_SHOOTING, 0);
+                g_AudioService.PlaySfx(SOUND_SHOOTING);
             }
             if (WAS_PRESSED_RAW(TH_BUTTON_SELECTMENU))
             {
-                g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
+                g_AudioService.PlaySfx(SOUND_SELECT);
                 for (i = 0; i < 4; i++)
                 {
                     this->menuSprites[i].pendingInterrupt = 2;
@@ -723,11 +724,11 @@ i32 PauseMenu::OnUpdate()
                 {
                     this->curState = PAUSE_MENU_STATE_CONFIRM_RESTART_SELECTING_NO;
                 }
-                g_SoundPlayer.PlaySoundByIdx(SOUND_SHOOTING, 0);
+                g_AudioService.PlaySfx(SOUND_SHOOTING);
             }
             if (WAS_PRESSED_RAW(TH_BUTTON_SELECTMENU))
             {
-                g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
+                g_AudioService.PlaySfx(SOUND_SELECT);
                 for (i = 4; i < 7; i++)
                 {
                     this->menuSprites[i].pendingInterrupt = 2;
@@ -762,11 +763,11 @@ i32 PauseMenu::OnUpdate()
                 {
                     this->curState = PAUSE_MENU_STATE_CONFIRM_RESTART_SELECTING_YES;
                 }
-                g_SoundPlayer.PlaySoundByIdx(SOUND_SHOOTING, 0);
+                g_AudioService.PlaySfx(SOUND_SHOOTING);
             }
             if (WAS_PRESSED_RAW(TH_BUTTON_SELECTMENU))
             {
-                g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
+                g_AudioService.PlaySfx(SOUND_SELECT);
                 for (i = 0; i < 4; i++)
                 {
                     this->menuSprites[i].pendingInterrupt = 1;
@@ -937,11 +938,11 @@ i32 RetryMenu::OnUpdate()
             if (WAS_PRESSED_RAW(TH_BUTTON_UP) || WAS_PRESSED_RAW(TH_BUTTON_DOWN))
             {
                 this->curState = RETRY_MENU_STATE_SELECTING_RETURN;
-                g_SoundPlayer.PlaySoundByIdx(SOUND_SHOOTING, 0);
+                g_AudioService.PlaySfx(SOUND_SHOOTING);
             }
             if (WAS_PRESSED_RAW(TH_BUTTON_SELECTMENU))
             {
-                g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
+                g_AudioService.PlaySfx(SOUND_SELECT);
                 for (i = 0; i < RETRY_MENU_SPRITES; i++)
                 {
                     this->menuSprites[i].pendingInterrupt = 2;
@@ -962,11 +963,11 @@ i32 RetryMenu::OnUpdate()
             if (WAS_PRESSED_RAW(TH_BUTTON_UP) || WAS_PRESSED_RAW(TH_BUTTON_DOWN))
             {
                 this->curState = RETRY_MENU_STATE_SELECTING_CONTINUE;
-                g_SoundPlayer.PlaySoundByIdx(SOUND_SHOOTING, 0);
+                g_AudioService.PlaySfx(SOUND_SHOOTING);
             }
             if (WAS_PRESSED_RAW(TH_BUTTON_SELECTMENU))
             {
-                g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
+                g_AudioService.PlaySfx(SOUND_SELECT);
                 for (i = 0; i < RETRY_MENU_SPRITES; i++)
                 {
                     this->menuSprites[i].pendingInterrupt = 2;

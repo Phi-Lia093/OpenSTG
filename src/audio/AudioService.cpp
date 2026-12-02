@@ -7,12 +7,14 @@
 #include "audio/AudioService.hpp"
 
 #include "audio/AudioBackend.hpp"
+#include "audio/Mixer.hpp"
 #include "core/Log.hpp"
 
 #include <string.h>
 
 AudioService g_AudioService;
 static AudioBackend *g_backend = nullptr;
+static SoundMixer g_mixer;
 
 AudioService &AudioService::Get()
 {
@@ -27,7 +29,7 @@ static const u32 kChannels = 2;
 static void RenderFrames(f32 *out, u32 frames, void *user)
 {
     (void)user;
-    memset(out, 0, (size_t)frames * kChannels * sizeof(f32));
+    g_mixer.Render(out, frames, g_backend ? g_backend->DeviceRate() : kRate);
 }
 
 ZunResult AudioService::Init()
@@ -53,6 +55,12 @@ ZunResult AudioService::Init()
         return ZUN_SUCCESS;
     }
     g_backend->SetRender(RenderFrames, nullptr);
+
+    // The effects are one packed buffer at one format, so this is a read and no decoding.
+    if (!g_mixer.Load("audio/se.toml", "audio/se.pcm"))
+    {
+        Log::Info("audio: the effects are missing; music only\n");
+    }
     return ZUN_SUCCESS;
 }
 
@@ -73,7 +81,7 @@ void AudioService::Update()
 
 void AudioService::PlaySfx(i32 idx)
 {
-    (void)idx;
+    g_mixer.Trigger(idx);
 }
 
 void AudioService::PlayBgm(i32 bgmId)
@@ -94,4 +102,5 @@ void AudioService::SetVolumes(f32 bgm, f32 se)
 {
     this->bgmVolume = bgm;
     this->seVolume = se;
+    g_mixer.SetGain(se);
 }

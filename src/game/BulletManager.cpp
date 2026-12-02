@@ -10,6 +10,7 @@
 #include "game/Player.hpp"
 #include "core/Rng.hpp"
 #include "audio/SoundPlayer.hpp"
+#include "audio/AudioService.hpp"
 #include "core/Supervisor.hpp"
 #include "core/ZunMath.hpp"
 #include "core/utils.hpp"
@@ -345,7 +346,7 @@ void Bullet::RunCommands()
                 g_Supervisor.effectiveFramerateMultiplier * this->commandStates[1].speed);
             if (this->curCmdIdx != 0 && this->soundIdx >= 0)
             {
-                g_SoundPlayer.PlaySoundByIdx(this->soundIdx, 0);
+                g_AudioService.PlaySfx(this->soundIdx);
             }
             break;
         case 0x20:
@@ -356,7 +357,7 @@ void Bullet::RunCommands()
             this->commandStates[2].duration = cmd->duration;
             if (this->curCmdIdx != 0 && this->soundIdx >= 0)
             {
-                g_SoundPlayer.PlaySoundByIdx(this->soundIdx, 0);
+                g_AudioService.PlaySfx(this->soundIdx);
             }
             break;
         case 0x40:
@@ -599,7 +600,7 @@ i32 BulletManager::SpawnBulletPattern(EnemyBulletShooter *bulletProps)
 stop:
     if ((bulletProps->flags & 0x200) != 0)
     {
-        g_SoundPlayer.PlaySoundByIdx(bulletProps->soundIdx, 0);
+        g_AudioService.PlaySfx(bulletProps->soundIdx);
     }
     return 0;
 }
@@ -726,7 +727,7 @@ void Bullet::UpdateBulletDirChangeAndResume()
     {
         if (this->soundIdx >= 0)
         {
-            g_SoundPlayer.PlaySoundByIdx(this->soundIdx, 0);
+            g_AudioService.PlaySfx(this->soundIdx);
         }
         this->commandStates[3].minTimes++;
         if (this->commandStates[3].minTimes >= this->commandStates[3].maxTimes)
@@ -756,7 +757,7 @@ void Bullet::UpdateBulletDirChangeAbsoluteAndResume()
     {
         if (this->soundIdx >= 0)
         {
-            g_SoundPlayer.PlaySoundByIdx(this->soundIdx, 0);
+            g_AudioService.PlaySfx(this->soundIdx);
         }
         this->commandStates[3].minTimes++;
         if (this->commandStates[3].minTimes >= this->commandStates[3].maxTimes)
@@ -786,7 +787,7 @@ void Bullet::UpdateBulletDirChangeAimAtPlayer()
     {
         if (this->soundIdx >= 0)
         {
-            g_SoundPlayer.PlaySoundByIdx(this->soundIdx, 0);
+            g_AudioService.PlaySfx(this->soundIdx);
         }
         this->commandStates[3].minTimes++;
         if (this->commandStates[3].minTimes >= this->commandStates[3].maxTimes)
@@ -819,7 +820,7 @@ void Bullet::UpdateBulletBounce()
     {
         if (this->soundIdx >= 0)
         {
-            g_SoundPlayer.PlaySoundByIdx(this->soundIdx, 0);
+            g_AudioService.PlaySfx(this->soundIdx);
         }
         if (this->pos.x < 0.0f || this->pos.x >= 384.0f)
         {

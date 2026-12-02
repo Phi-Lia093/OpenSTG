@@ -15,6 +15,7 @@
 #include "game/Player.hpp"
 #include "core/Rng.hpp"
 #include "audio/SoundPlayer.hpp"
+#include "audio/AudioService.hpp"
 #include "game/Stage.hpp"
 #include "core/Supervisor.hpp"
 #include "core/ZunResult.hpp"
@@ -131,7 +132,7 @@ void GameManager::ExtendFromPoints()
     if ((i32)this->globals->livesRemaining < 8)
     {
         AddLivesRemaining(1);
-        g_SoundPlayer.PlaySoundByIdx(SOUND_EXTEND, 0);
+        g_AudioService.PlaySfx(SOUND_EXTEND);
         IncreaseSubrank(200);
         g_Gui.lifeDisplayUpdateFrames = 2;
     }
@@ -140,7 +141,7 @@ void GameManager::ExtendFromPoints()
         if ((i32)this->globals->bombsRemaining < 8)
         {
             AddBombsRemaining(1);
-            g_SoundPlayer.PlaySoundByIdx(SOUND_EXTEND, 0);
+            g_AudioService.PlaySfx(SOUND_EXTEND);
             IncreaseSubrank(200);
             g_Gui.bombDisplayUpdateFrames = 2;
         }
@@ -164,7 +165,7 @@ void GameManager::Pause()
     {
         g_SoundPlayer.PushCommand(AUDIO_PAUSE, 0, "Pause");
     }
-    g_SoundPlayer.PlaySoundByIdx(SOUND_PAUSED, 0);
+    g_AudioService.PlaySfx(SOUND_PAUSED);
     g_Supervisor.UpdateTime();
 }
 

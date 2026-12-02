@@ -9,6 +9,7 @@
 #include "game/Player.hpp"
 #include "core/Rng.hpp"
 #include "audio/SoundPlayer.hpp"
+#include "audio/AudioService.hpp"
 #include "game/Stage.hpp"
 #include "core/Supervisor.hpp"
 #include "core/ZunMath.hpp"
@@ -164,7 +165,7 @@ void BombData::BombReimuACalc(Player *player)
         {
             g_AnmManager->ExecuteAnmIdx(vm, j + ANM_SCRIPT_PLAYER_REIMU_A_BOMB_ARRAY);
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_BOMB_REIMU_A, 0);
+        g_AudioService.PlaySfx(SOUND_BOMB_REIMU_A);
     }
     player->playerState = PLAYER_STATE_INVULNERABLE;
     for (i = 0, subInfo = bombInfo->subInfo; i < 8; i++, subInfo++)
@@ -195,7 +196,7 @@ void BombData::BombReimuACalc(Player *player)
                 subInfo->velocity.x = 0.0f;
                 subInfo->velocity.y = 0.0f;
                 subInfo->velocity.z = 0.0f;
-                g_SoundPlayer.PlaySoundByIdx(SOUND_ENEMY_SPELLCARD_END, 0);
+                g_AudioService.PlaySfx(SOUND_ENEMY_SPELLCARD_END);
                 ScreenEffect::RegisterChain(SCREEN_EFFECT_SHAKE, 16, 8, 0, 0);
             }
             if (bombInfo->bombTimer.HasTicked())
@@ -334,7 +335,7 @@ void BombData::BombReimuACalcFocus(Player *player)
                 {
                     g_AnmManager->ExecuteAnmIdx(vm, j + ANM_SCRIPT_PLAYER_REIMU_A_BOMB_ARRAY);
                 }
-                g_SoundPlayer.PlaySoundByIdx(SOUND_BOMB_REIMU_A, 0);
+                g_AudioService.PlaySfx(SOUND_BOMB_REIMU_A);
             }
         }
     }
@@ -401,7 +402,7 @@ void BombData::BombReimuACalcFocus(Player *player)
                     player->SpawnGrowingBomb(&subInfo->pos, 32.0f, 6.6666665f, 15,
                                              ITEM_POINT_BULLET);
 
-                    g_SoundPlayer.PlaySoundByIdx(SOUND_ENEMY_SPELLCARD_END, 0);
+                    g_AudioService.PlaySfx(SOUND_ENEMY_SPELLCARD_END);
                     ScreenEffect::RegisterChain(SCREEN_EFFECT_SHAKE, 16, 8, 0, 0);
                 }
             }
@@ -486,7 +487,7 @@ void BombData::BombReimuBCalc(Player *player)
             vm = player->bombInfo.subInfo[i].vms;
             g_AnmManager->ExecuteAnmIdx(vm, i + ANM_SCRIPT_PLAYER_REIMU_B_BOMB_ARRAY);
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_BOMB_REIMARI, 0);
+        g_AudioService.PlaySfx(SOUND_BOMB_REIMARI);
         player->bombInfo.subInfo[0].pos.x = player->pos.x;
         player->bombInfo.subInfo[0].pos.y = 224.0f;
         player->bombInfo.subInfo[0].pos.z = 0.42f;
@@ -586,7 +587,7 @@ void BombData::BombReimuBCalcFocus(Player *player)
         {
             g_AnmManager->ExecuteAnmIdx(vm, i + ANM_SCRIPT_PLAYER_REIMU_B_FOCUS_BOMB_ARRAY);
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_BOMB_REIMARI, 0);
+        g_AudioService.PlaySfx(SOUND_BOMB_REIMARI);
         ScreenEffect::RegisterChain(SCREEN_EFFECT_SHAKE, 60, 2, 6, 0);
         player->bombStartPos = player->pos;
         ComputeBombCherryDrain(player, 3000, 0.17f);
@@ -662,7 +663,7 @@ void BombData::BombMarisaACalc(Player *player)
             player->bombInfo.subInfo[i].velocity.FromAngleMagnitude(angle, 2.0f);
             player->bombInfo.subInfo[i].velocity.z = 0.0f;
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_BOMB_REIMARI, 0);
+        g_AudioService.PlaySfx(SOUND_BOMB_REIMARI);
         ScreenEffect::RegisterChain(SCREEN_EFFECT_SHAKE, 120, 4, 1, 0);
         ComputeBombCherryDrain(player, 8000, 0.3f);
     }
@@ -785,7 +786,7 @@ void BombData::BombMarisaACalcFocus(Player *player)
             angle = g_Rng.GetRandomFloatInRange(ZUN_PI / 8.0f) - (ZUN_PI / 16.0f) - (ZUN_PI / 2.0f);
             player->bombInfo.subInfo[i].accel.FromAngleMagnitude(angle, 0.24f);
             player->bombInfo.subInfo[i].accel.z = 0.0f;
-            g_SoundPlayer.PlaySoundByIdx(SOUND_BOMB_MARISA_A_FOCUS, 0);
+            g_AudioService.PlaySfx(SOUND_BOMB_MARISA_A_FOCUS);
             ScreenEffect::RegisterChain(SCREEN_EFFECT_SHAKE, 120, 4, 1, 0);
             player->bombDamageBoxes[i].damage = 0;
         }
@@ -909,7 +910,7 @@ void BombData::BombMarisaBCalc(Player *player)
             subInfo->prevPos = subInfo->pos = player->pos;
             subInfo->prevCustom = subInfo->custom = (f32)i * ZUN_2PI / 3.0f + (-ZUN_PI / 2.0f);
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_BOMB_SAKUMARI, 0);
+        g_AudioService.PlaySfx(SOUND_BOMB_SAKUMARI);
         player->verticalMovementSpeedMultiplierDuringBomb = 0.4f;
         player->horizontalMovementSpeedMultiplierDuringBomb = 0.4f;
         ComputeBombCherryDrain(player, 8000, 0.35f);
@@ -1020,7 +1021,7 @@ void BombData::BombMarisaBCalcFocus(Player *player)
             g_AnmManager->ExecuteAnmIdx(vm, i + ANM_SCRIPT_PLAYER_MARISA_B_FOCUS_BOMB_ARRAY);
             player->bombInfo.subInfo[i].pos = player->pos;
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_BOMB_SAKUMARI, 0);
+        g_AudioService.PlaySfx(SOUND_BOMB_SAKUMARI);
         player->verticalMovementSpeedMultiplierDuringBomb = 0.2f;
         player->horizontalMovementSpeedMultiplierDuringBomb = 0.2f;
         ComputeBombCherryDrain(player, 10000, 0.41f);
@@ -1114,7 +1115,7 @@ void BombData::BombSakuyaACalc(Player *player)
         ComputeBombCherryDrain(player, 6000, 0.28f);
         player->bombInfo.subInfo[0].effect =
             g_EffectManager.SpawnEffect(21, &player->pos, 1, 0xffffffff);
-        g_SoundPlayer.PlaySoundByIdx(SOUND_BOMB_SAKUYA_A, 0);
+        g_AudioService.PlaySfx(SOUND_BOMB_SAKUYA_A);
     }
     if (player->bombInfo.bombTimer >= 60)
     {
@@ -1235,7 +1236,7 @@ void BombData::BombSakuyaACalcFocus(Player *player)
         player->horizontalMovementSpeedMultiplierDuringBomb = 0.3f;
         player->bombInfo.subInfo[0].effect =
             g_EffectManager.SpawnEffect(21, &player->pos, 1, 0xffffffff);
-        g_SoundPlayer.PlaySoundByIdx(SOUND_BOMB_SAKUYA_A, 0);
+        g_AudioService.PlaySfx(SOUND_BOMB_SAKUYA_A);
     }
     if (player->bombInfo.bombTimer >= 0 && player->bombInfo.bombTimer <= 60)
     {
@@ -1266,7 +1267,7 @@ void BombData::BombSakuyaACalcFocus(Player *player)
             subInfo->velocity.z = 0.0f;
             player->bombDamageBoxes[i].damage = 0;
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_BOMB_REIMARI, 0);
+        g_AudioService.PlaySfx(SOUND_BOMB_REIMARI);
         ScreenEffect::RegisterChain(SCREEN_EFFECT_SHAKE, 120, 4, 1, 0);
     }
     subInfo = player->bombInfo.subInfo;
@@ -1380,7 +1381,7 @@ void BombData::BombSakuyaBCalc(Player *player)
         {
             subInfo->state = 0;
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_BOMB_SAKUMARI, 0);
+        g_AudioService.PlaySfx(SOUND_BOMB_SAKUMARI);
         ComputeBombCherryDrain(player, 5500, 0.26f);
         player->verticalMovementSpeedMultiplierDuringBomb = 2.0f;
         player->horizontalMovementSpeedMultiplierDuringBomb = 2.0f;
@@ -1516,7 +1517,7 @@ void BombData::BombSakuyaBCalcFocus(Player *player)
         }
         player->verticalMovementSpeedMultiplierDuringBomb = 1.5f;
         player->horizontalMovementSpeedMultiplierDuringBomb = 1.5f;
-        g_SoundPlayer.PlaySoundByIdx(SOUND_BOMB_SAKUMARI, 0);
+        g_AudioService.PlaySfx(SOUND_BOMB_SAKUMARI);
         ComputeBombCherryDrain(player, 6000, 0.29f);
     }
     player->SpawnGrowingBomb(&player->bombInfo.subInfo[0].pos, 96.0f, 0.0f, 0, ITEM_POINT_BULLET);

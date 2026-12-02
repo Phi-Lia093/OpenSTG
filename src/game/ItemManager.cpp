@@ -12,6 +12,7 @@
 #include "game/Player.hpp"
 #include "core/Rng.hpp"
 #include "audio/SoundPlayer.hpp"
+#include "audio/AudioService.hpp"
 
 i32 g_FullPowerScoreBonus[31] = {
     10,  20,  30,   40,   50,   60,   70,   80,   90,   100,  200,  300,   400,   500,   600,  700,
@@ -273,7 +274,7 @@ void ItemManager::OnUpdate()
                     if (j != prevPowerIdx)
                     {
                         g_AsciiManager.CreatePopup1(&item->pos, -1, 0xffffc0a0);
-                        g_SoundPlayer.PlaySoundByIdx(SOUND_POWERUP, 0);
+                        g_AudioService.PlaySfx(SOUND_POWERUP);
                     }
                     else
                     {
@@ -400,7 +401,7 @@ void ItemManager::OnUpdate()
                     if (k != prevPowerLevel2)
                     {
                         g_AsciiManager.CreatePopup1(&item->pos, -1, 0xffffc0a0);
-                        g_SoundPlayer.PlaySoundByIdx(SOUND_POWERUP, 0);
+                        g_AudioService.PlaySfx(SOUND_POWERUP);
                     }
                     else
                     {
@@ -424,7 +425,7 @@ void ItemManager::OnUpdate()
                 {
                     g_BulletManager.RemoveAllBullets(ITEM_STATE_AUTOCOLLECT);
                     g_Gui.ShowStatusPopup(0, 1);
-                    g_SoundPlayer.PlaySoundByIdx(SOUND_POWERUP, 0);
+                    g_AudioService.PlaySfx(SOUND_POWERUP);
                     g_AsciiManager.CreatePopup1(&item->pos, -1, 0xffffc0a0);
                     this->DespawnAllItems(i);
                 }
@@ -523,7 +524,7 @@ void ItemManager::OnUpdate()
     }
     if (itemAcquired)
     {
-        g_SoundPlayer.PlaySoundByIdx(SOUND_ITEM_GET, 0);
+        g_AudioService.PlaySfx(SOUND_ITEM_GET);
     }
 }
 

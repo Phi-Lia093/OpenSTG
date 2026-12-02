@@ -16,6 +16,7 @@
 #include "game/ItemManager.hpp"
 #include "game/Player.hpp"
 #include "audio/SoundPlayer.hpp"
+#include "audio/AudioService.hpp"
 #include "game/Stage.hpp"
 #include "core/Supervisor.hpp"
 #include "core/ZunResult.hpp"
@@ -331,7 +332,7 @@ void Gui::ShowBombNamePortrait(i32 sprite, const char *name)
     AnmManager::DrawVmTextFmt(g_AnmManager, &this->impl->bombSpellcardName, 0xf0f0ff, 0, name);
     this->bombNameBarLength = (f32)(u32)(strlen(name) * 15) / 2.0f + 16.0f;
     this->impl->bombSpellcardNameBg.SetInterrupt(1);
-    g_SoundPlayer.PlaySoundByIdx(SOUND_BOMB, 0);
+    g_AudioService.PlaySfx(SOUND_BOMB);
     g_Supervisor.renderSkipFrames = 2;
 }
 
@@ -374,7 +375,7 @@ void Gui::ShowSpellcard(i32 spellcardSprite, const char *spellcardName)
     this->spellcardBarLength = (f32)(u32)(strlen(spellcardName) * 15) / 2.0f + 16.0f;
     this->impl->enemySpellcardNameBg.SetInterrupt(1);
     this->impl->spellcardBonusIndicator.SetInterrupt(1);
-    g_SoundPlayer.PlaySoundByIdx(SOUND_BOMB, 0);
+    g_AudioService.PlaySfx(SOUND_BOMB);
     g_Supervisor.renderSkipFrames = 2;
 }
 
@@ -1778,7 +1779,7 @@ void Gui::DrawStageElements()
         if (secondsRemaining < 10 &&
             this->lastSpellcardSecondsRemaining != this->spellcardSecondsRemaining)
         {
-            g_SoundPlayer.PlaySoundByIdx(SOUND_LOW_SPELL_TIME_WARNING, 0);
+            g_AudioService.PlaySfx(SOUND_LOW_SPELL_TIME_WARNING);
         }
         AsciiManager::AddFormatText(&g_AsciiManager, &timerPos, "%.2d", secondsRemaining);
         g_AsciiManager.color = 0xffffffff;

@@ -17,6 +17,7 @@
 #include "data/ReplayManager.hpp"
 #include "ui/ScreenEffect.hpp"
 #include "audio/SoundPlayer.hpp"
+#include "audio/AudioService.hpp"
 #include "core/Supervisor.hpp"
 #include "core/ZunResult.hpp"
 #include "core/memory.hpp"
@@ -268,7 +269,7 @@ u32 MainMenu::OnUpdatePreInput()
         }
         if (WAS_PRESSED_RAW(TH_BUTTON_SELECTMENU))
         {
-            g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
+            g_AudioService.PlaySfx(SOUND_SELECT);
             g_SoundPlayer.ProcessQueues();
             switch (this->cursor)
             {
@@ -366,7 +367,7 @@ u32 MainMenu::OnUpdatePreInput()
             this->cursor = 7;
             g_AnmManager->SetActiveSprite(&this->vms[this->cursor + 1],
                                           (i32)this->vms[this->cursor + 1].baseSpriteIdx);
-            g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
+            g_AudioService.PlaySfx(SOUND_BACK);
             g_SoundPlayer.ProcessQueues();
         }
         break;
@@ -590,7 +591,7 @@ u32 MainMenu::OnUpdateOptionsMenu()
         default:
             goto skip_left_sound;
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
+        g_AudioService.PlaySfx(SOUND_MOVE_MENU);
         g_SoundPlayer.ProcessQueues();
     }
 
@@ -665,7 +666,7 @@ skip_left_sound:
         default:
             goto skip_right_sound;
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
+        g_AudioService.PlaySfx(SOUND_MOVE_MENU);
         g_SoundPlayer.ProcessQueues();
     }
 
@@ -690,14 +691,14 @@ skip_right_sound:
             g_Supervisor.cfg.musicMode = MUSIC_WAV;
             g_Supervisor.cfg.playSounds = 1;
             g_Supervisor.cfg.slowMode = 0;
-            g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
+            g_AudioService.PlaySfx(SOUND_SELECT);
             g_SoundPlayer.ProcessQueues();
             break;
         case MENU_CURSOR_OPTIONS_EXIT:
         RETURN_TO_PREINPUT:
             this->cursor = MENU_CURSOR_PREINPUT_OPTIONS;
             SetMenuState(MENU_STATE_PRE_INPUT);
-            g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
+            g_AudioService.PlaySfx(SOUND_BACK);
             g_SoundPlayer.ProcessQueues();
             if (this->cfg.colorMode16bit != g_Supervisor.cfg.colorMode16bit ||
                 this->cfg.windowed != g_Supervisor.cfg.windowed)
@@ -723,7 +724,7 @@ skip_right_sound:
             AnmVm *now = &this->vms[kOptionRowVm[this->cursor]];
             g_AnmManager->SetActiveSprite(now, (i32)now->baseSpriteIdx);
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
+        g_AudioService.PlaySfx(SOUND_BACK);
         g_SoundPlayer.ProcessQueues();
     }
 
@@ -848,7 +849,7 @@ u32 MainMenu::OnUpdateSelectDifficulty()
             {
                 g_Supervisor.cfg.defaultDifficulty = this->cursor + 4;
             }
-            g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
+            g_AudioService.PlaySfx(SOUND_SELECT);
             g_SoundPlayer.ProcessQueues();
             if (this->menuState != MENU_STATE_EXTRA_SELECT_DIFFICULTY)
             {
@@ -879,7 +880,7 @@ u32 MainMenu::OnUpdateSelectDifficulty()
             {
                 g_Supervisor.cfg.defaultDifficulty = this->cursor + 4;
             }
-            g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
+            g_AudioService.PlaySfx(SOUND_BACK);
             g_SoundPlayer.ProcessQueues();
             this->menuSubState = 3;
             this->inputDelayTimer = 0;
@@ -1153,7 +1154,7 @@ u32 MainMenu::OnUpdateSelectCharacter()
         if (WAS_PRESSED_RAW(TH_BUTTON_SELECTMENU))
         {
             g_GameManager.character = this->cursor;
-            g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
+            g_AudioService.PlaySfx(SOUND_SELECT);
             g_SoundPlayer.ProcessQueues();
             if (this->menuState != MENU_STATE_EXTRA_SELECT_CHARACTER)
             {
@@ -1175,7 +1176,7 @@ u32 MainMenu::OnUpdateSelectCharacter()
         }
         if (WAS_PRESSED_RAW(TH_BUTTON_RETURNMENU))
         {
-            g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
+            g_AudioService.PlaySfx(SOUND_BACK);
             g_SoundPlayer.ProcessQueues();
             g_GameManager.character = this->cursor;
             if (this->menuState != MENU_STATE_EXTRA_SELECT_CHARACTER)
@@ -1364,7 +1365,7 @@ u32 MainMenu::OnUpdateSelectShotType()
         if (WAS_PRESSED_RAW(TH_BUTTON_SELECTMENU))
         {
             g_GameManager.shotType = this->cursor;
-            g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
+            g_AudioService.PlaySfx(SOUND_SELECT);
             g_SoundPlayer.ProcessQueues();
             if (!g_GameManager.practice)
             {
@@ -1390,7 +1391,7 @@ u32 MainMenu::OnUpdateSelectShotType()
         }
         if (WAS_PRESSED_RAW(TH_BUTTON_RETURNMENU))
         {
-            g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
+            g_AudioService.PlaySfx(SOUND_BACK);
             g_GameManager.shotType = this->cursor;
             if (this->menuState != MENU_STATE_EXTRA_SELECT_SHOTTYPE)
             {
@@ -1502,7 +1503,7 @@ u32 MainMenu::OnUpdateSelectPracticeStage()
         MoveCursorVertical(allowedStages);
         if (WAS_PRESSED_RAW(TH_BUTTON_SELECTMENU))
         {
-            g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
+            g_AudioService.PlaySfx(SOUND_SELECT);
             g_GameManager.difficulty = g_Supervisor.cfg.defaultDifficulty;
             g_GameManager.currentStage = this->cursor;
             g_Supervisor.curState = SUPERVISOR_STATE_GAMEMANAGER;
@@ -1516,7 +1517,7 @@ u32 MainMenu::OnUpdateSelectPracticeStage()
         }
         if (WAS_PRESSED_RAW(TH_BUTTON_RETURNMENU))
         {
-            g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
+            g_AudioService.PlaySfx(SOUND_BACK);
             this->cursor = g_GameManager.shotType;
             SetMenuState(MENU_STATE_NORMAL_SELECT_SHOTTYPE);
             this->vms[72].active = 1;
@@ -1655,7 +1656,7 @@ u32 MainMenu::OnUpdateSelectReplay()
                 {
                     this->cursor = this->cursor + this->replayFilesNum;
                 }
-                g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
+                g_AudioService.PlaySfx(SOUND_MOVE_MENU);
             }
             if (WAS_PRESSED_RAW_AND_IS_EIGHTH(TH_BUTTON_RIGHT))
             {
@@ -1664,7 +1665,7 @@ u32 MainMenu::OnUpdateSelectReplay()
                 {
                     this->cursor = this->cursor - this->replayFilesNum;
                 }
-                g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
+                g_AudioService.PlaySfx(SOUND_MOVE_MENU);
             }
         }
         this->chosenReplay = this->cursor;
@@ -1680,7 +1681,7 @@ u32 MainMenu::OnUpdateSelectReplay()
                 break;
             }
 
-            g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
+            g_AudioService.PlaySfx(SOUND_SELECT);
             this->menuSubState = 2;
             g_AnmManager->SetInterruptActiveVms(this->vms, this->vmCount, 15);
             this->vms[this->chosenReplay % 15 + 135].SetInterrupt(17);
@@ -1702,7 +1703,7 @@ u32 MainMenu::OnUpdateSelectReplay()
         }
         if (WAS_PRESSED_RAW(TH_BUTTON_RETURNMENU))
         {
-            g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
+            g_AudioService.PlaySfx(SOUND_BACK);
             this->menuSubState = 4;
             this->inputDelayTimer = 0;
             g_AnmManager->SetInterruptActiveVms(this->vms, this->vmCount, 16);
@@ -1969,7 +1970,7 @@ i32 MainMenu::MoveCursorVertical(i32 max)
     if (WAS_PRESSED_RAW_AND_IS_EIGHTH(TH_BUTTON_UP))
     {
         this->cursor--;
-        g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
+        g_AudioService.PlaySfx(SOUND_MOVE_MENU);
         if (this->cursor < 0)
         {
             this->cursor = max - 1;
@@ -1983,7 +1984,7 @@ i32 MainMenu::MoveCursorVertical(i32 max)
     if (WAS_PRESSED_RAW_AND_IS_EIGHTH(TH_BUTTON_DOWN))
     {
         this->cursor++;
-        g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
+        g_AudioService.PlaySfx(SOUND_MOVE_MENU);
         if (this->cursor < 0)
         {
             this->cursor = max - 1;
@@ -2010,7 +2011,7 @@ i32 MainMenu::MoveCursorHorizontal(i32 max)
         {
             this->cursor = this->cursor + max;
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
+        g_AudioService.PlaySfx(SOUND_MOVE_MENU);
         return -1;
     }
     if (WAS_PRESSED_RAW_AND_IS_EIGHTH(TH_BUTTON_RIGHT))
@@ -2020,7 +2021,7 @@ i32 MainMenu::MoveCursorHorizontal(i32 max)
         {
             this->cursor = this->cursor - max;
         }
-        g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
+        g_AudioService.PlaySfx(SOUND_MOVE_MENU);
         return 1;
     }
     return 0;
@@ -2164,7 +2165,7 @@ ZunResult MainMenu::ActualAddedCallback()
                 WAS_PRESSED_RAW(TH_BUTTON_SELECTMENU | TH_BUTTON_BOMB))
             {
                 frameCount = 840;
-                g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
+                g_AudioService.PlaySfx(SOUND_SELECT);
             }
             frameCount++;
             g_SoundPlayer.ProcessQueues();

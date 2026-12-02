@@ -11,6 +11,7 @@
 #include "game/Player.hpp"
 #include "core/Rng.hpp"
 #include "audio/SoundPlayer.hpp"
+#include "audio/AudioService.hpp"
 #include "core/ZunResult.hpp"
 #include "core/utils.hpp"
 
@@ -998,7 +999,7 @@ u32 EnemyManager::OnUpdate(EnemyManager *arg)
                 break;
             }
 
-            g_SoundPlayer.PlaySoundByIdx(i % 2 + 2, 0);
+            g_AudioService.PlaySfx(i % 2 + 2);
             if (enemy->deathAnm1 >= 0)
             {
                 g_EffectManager.SpawnEffect(enemy->deathAnm1, &enemy->pos, 1, 0xffffffff);
@@ -1034,7 +1035,7 @@ u32 EnemyManager::OnUpdate(EnemyManager *arg)
         }
         else if (playedDamageSound != 0)
         {
-            g_SoundPlayer.PlaySoundByIdx(SOUND_ENEMY_DAMAGED, 0);
+            g_AudioService.PlaySfx(SOUND_ENEMY_DAMAGED);
             enemy->primaryVm.color2.bytes.r = 255;
             enemy->primaryVm.color2.bytes.g = 128;
             enemy->primaryVm.color2.bytes.b = 192;

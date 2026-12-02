@@ -82,6 +82,20 @@ def main() -> int:
         shutil.rmtree(BUILD, ignore_errors=True)
     BUILD.mkdir(parents=True, exist_ok=True)
 
+    # The soundfont goes into the executable as data in a section, through an object file this writes.
+    # It is only regenerated when the source is newer, because it is twenty megabytes.
+    soundfont = ROOT / ".tools" / "Roland_SC-88.sf2"
+    embedded = BUILD / "soundfont.obj"
+    if soundfont.exists() and (not embedded.exists() or
+                               embedded.stat().st_mtime < soundfont.stat().st_mtime):
+        embed = [sys.executable, str(ROOT / "tools" / "embed_binary.py"), str(soundfont),
+                 str(embedded), "soundfont_data"]
+        result = subprocess.run(embed, capture_output=True, text=True, errors="replace")
+        print(result.stdout.strip())
+        if result.returncode != 0:
+            print(result.stderr[-2000:])
+            return 1
+
     generator = find_vs_generator(cmake)
     configure = [str(cmake), "-S", str(ROOT), "-B", str(BUILD),
                  "-G", generator, "-A", "Win32"]

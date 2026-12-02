@@ -99,7 +99,7 @@ string(REPLACE "\\" "\\\\" TH07_FONT_RC "${TH07_FONT_NATIVE}")
 configure_file("${CMAKE_SOURCE_DIR}/tools/th07.rc.in"
                "${CMAKE_BINARY_DIR}/th07.rc" @ONLY)
 
-add_executable(th07 ${SOURCES} "${CMAKE_BINARY_DIR}/th07.rc")
+add_executable(th07 ${SOURCES} "${CMAKE_BINARY_DIR}/th07.rc" "${CMAKE_BINARY_DIR}/soundfont.obj")
 
 # SDL is linked statically, so the executable needs no SDL DLLs beside it. The archives and
 # headers come from tools/build_sdl_static.py, which builds them from source; the prebuilt

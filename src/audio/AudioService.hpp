@@ -13,6 +13,7 @@ struct AudioService
     static AudioService &Get();
 
     ZunResult Init();
+    ZunResult InitDevice();
     void Shutdown();
 
     // Called once per frame by the window's loop: advances the music stream and hands the mixer any

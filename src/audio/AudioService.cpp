@@ -8,6 +8,7 @@
 
 #include "audio/AudioBackend.hpp"
 #include "audio/BgmStream.hpp"
+#include "audio/EmbeddedSoundfont.hpp"
 #include "audio/Mixer.hpp"
 #include "core/Log.hpp"
 
@@ -35,6 +36,13 @@ static void RenderFrames(f32 *out, u32 frames, void *user)
 }
 
 ZunResult AudioService::Init()
+{
+    // The soundfont is data in the executable, so this is a pointer and a length rather than a file.
+    Log::Info("audio: soundfont %u bytes embedded\n", (unsigned)SoundfontSize());
+    return InitDevice();
+}
+
+ZunResult AudioService::InitDevice()
 {
     // Called again whenever the chain is rebuilt. The device is opened once and kept.
     if (g_backend)

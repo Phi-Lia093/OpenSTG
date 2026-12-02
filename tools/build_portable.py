@@ -84,7 +84,7 @@ def main() -> int:
 
     # The soundfont goes into the executable as data in a section, through an object file this writes.
     # It is only regenerated when the source is newer, because it is twenty megabytes.
-    soundfont = ROOT / ".tools" / "Roland_SC-88.sf2"
+    soundfont = ROOT / "assets/audio/MicrosoftGSWavetableSynth.sf2"
     embedded = BUILD / "soundfont.obj"
     if soundfont.exists() and (not embedded.exists() or
                                embedded.stat().st_mtime < soundfont.stat().st_mtime):

@@ -20,7 +20,6 @@ extern "C"
 #include "data/AssetStore.hpp"
 #include "script/AnmOp.hpp"
 #include "script/AnmVm.hpp"
-#include "script/AnmVmDebug.hpp"
 
 namespace AnmScript
 {
@@ -419,7 +418,6 @@ int Lua_Instruction(lua_State *L)
     }
     if (result == OpResult::NotHandled)
     {
-        AnmVmDebug::Note("unhandled opcode %d (%s)", (int)opcode, name);
     }
     return 0;
 }
@@ -573,49 +571,8 @@ bool Exists(const char *anmName)
 
 bool ShouldUseLua(i32 slot)
 {
-    // Lua is the path the game takes. The switches go the other way, to the binary form or to a
-    // subset of slots, because the two can then be compared on the same machine:
-    //
-    //   TH07_ANM_LUA_OFF=1        every slot takes the binary path
-    //   TH07_ANM_LUA_SLOT=n       only slot n does
-    //   TH07_ANM_LUA_FIRST/_LAST  only that range does
-    //
-    // The binary form stays in the build because an animation that has not been converted still
-    // loads from it, and because a difference between the two is easier to find when both can be
-    // run. TH07_ANM_LUA_ALL is no longer needed and is ignored.
-    static const bool off = [] {
-        const char *value = SDL_getenv("TH07_ANM_LUA_OFF");
-        return value != nullptr && value[0] == '1';
-    }();
-
-    if (off)
-    {
-        return false;
-    }
-
-    static const i32 first = [] {
-        const char *value = SDL_getenv("TH07_ANM_LUA_FIRST");
-        if (!value)
-        {
-            value = SDL_getenv("TH07_ANM_LUA_SLOT");
-        }
-        return value ? (i32)atoi(value) : -1;
-    }();
-
-    static const i32 last = [] {
-        const char *value = SDL_getenv("TH07_ANM_LUA_LAST");
-        if (!value)
-        {
-            value = SDL_getenv("TH07_ANM_LUA_SLOT");
-        }
-        return value ? (i32)atoi(value) : -1;
-    }();
-
-    if (first >= 0)
-    {
-        return slot >= first && slot <= last;
-    }
-
+    // Every slot runs from the transcription; there is nothing left to choose between.
+    (void)slot;
     return true;
 }
 
@@ -624,7 +581,6 @@ bool Start(AnmVm *vm, const char *anmName, i32 entryIndex, i32 scriptIndex)
     State *state = OpenState(anmName);
     if (!state)
     {
-        AnmVmDebug::Note("start: cannot open %s", anmName);
         return false;
     }
 
@@ -636,8 +592,6 @@ bool Start(AnmVm *vm, const char *anmName, i32 entryIndex, i32 scriptIndex)
 
     if (!BuildCoroutine(vm, running.get(), 0))
     {
-        AnmVmDebug::Note("start: cannot build %s entry %d stream %d", anmName, (int)entryIndex,
-                         (int)scriptIndex);
         return false;
     }
 

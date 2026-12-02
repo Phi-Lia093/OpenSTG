@@ -1,5 +1,4 @@
 #include "game/Player.hpp"
-#include "core/Debug.hpp"
 
 #include "script/AnmIdx.hpp"
 #include "script/AnmManager.hpp"
@@ -2173,12 +2172,7 @@ u32 Player::OnUpdate(Player *arg)
     // A debug run keeps the invulnerability timer topped up, which is the state the game is
     // already in for a moment after a death or a bomb: collisions are tested and then ignored.
     // Nothing else about the run changes, so what the stage runs is what it would have run.
-    if (Debug::GodMode())
-    {
-        arg->invulnerabilityTimer = 30;
-    }
-
-    arg->prevPos = arg->pos;
+arg->prevPos = arg->pos;
     arg->prevOptionsPosition[0] = arg->optionsPosition[0];
     arg->prevOptionsPosition[1] = arg->optionsPosition[1];
     if (g_GameManager.isTimeStopped)

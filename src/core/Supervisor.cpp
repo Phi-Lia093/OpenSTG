@@ -1,5 +1,4 @@
 #include "core/Supervisor.hpp"
-#include "core/BackendLog.hpp"
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_log.h>
@@ -17,7 +16,6 @@
 #include "data/FileSystem.hpp"
 #include "core/GameErrorContext.hpp"
 #include "core/Log.hpp"
-#include "core/Debug.hpp"
 #include "game/GameManager.hpp"
 #include "core/GameWindow.hpp"
 #include "ui/MainMenu.hpp"
@@ -73,8 +71,6 @@ void Supervisor::CheckTiming()
 
     // The frame number every line of the backend log is stamped with. Advanced here because this is
     // the game's own per-frame entry, before anything that runs within a frame.
-    BackendLog::AdvanceFrame();
-
     if (!this->checkTiming)
     {
         return;
@@ -211,13 +207,7 @@ u32 Supervisor::OnUpdate(Supervisor *arg)
                 // means the trace never stops growing and the stage that finishes is recorded
                 // dozens of times over. Exiting at the point the stage is done makes a recorded
                 // run end by itself.
-                if (Debug::StopAfterStage())
-                {
-                    Log::Info("debug: stage finished, exiting\n");
-                    Log::Flush();
-                    return CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS;
-                }
-                if (ResultScreen::RegisterChain(0) != ZUN_SUCCESS)
+if (ResultScreen::RegisterChain(0) != ZUN_SUCCESS)
                 {
                     return CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS;
                 }
@@ -524,13 +514,6 @@ ZunResult Supervisor::AddedCallback(Supervisor *arg)
     // clock makes that impossible: a script that branches on a random number follows a different
     // branch each time, and the two traces differ for a reason that is not a fault. TH07_DEBUG_RNG
     // fixes it, so that the same stage can be run twice and compared instruction for instruction.
-    const char *fixedSeed = SDL_getenv("TH07_DEBUG_RNG");
-    g_Rng.SetSeed(fixedSeed && *fixedSeed ? (u16)strtoul(fixedSeed, nullptr, 10)
-                                         : arg->lastTotalPlayTimeUpdate);
-    if (!arg->midiOutput)
-    {
-        arg->midiOutput = new MidiOutput;
-    }
     if (arg->midiOutput)
     {
         arg->midiOutput->ReadFileData(30, "bgm/init.mid");

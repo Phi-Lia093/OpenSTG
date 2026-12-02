@@ -1,7 +1,5 @@
 #include "script/EclManager.hpp"
-#include "core/BackendLog.hpp"
 #include "script/EclOpcodeNames.hpp"
-#include "script/EclDebug.hpp"
 #include "script/EclScript.hpp"
 
 #include <cstdio>
@@ -107,9 +105,6 @@ ZunResult EclManager::CallEclSub(EnemyEclContext *ctx, i16 subId)
     // any of the three callbacks the engine runs on its own -- so this is the one place that can
     // say where a subroutine came from. The mid-stage boss is started by something and no
     // instruction names it; this finds out what.
-    BackendLog::Line("ecl", "enter", "sub=%d time=%d wait=%d", (int)subId,
-                     (int)ctx->time.current, (int)ctx->waitTimer.GetCurrent());
-
     ctx->curInstr = this->subTable[subId];
     ctx->time = 0;
     ctx->waitTimer = 0;
@@ -154,9 +149,6 @@ i32 EclManager::GetVarValue(Enemy *enemy, i32 eclVar)
             if (traced < 40)
             {
                 traced++;
-                BackendLog::Line("ecl", "difficulty", "value=%d mask=%u",
-                                 (int)g_GameManager.difficulty,
-                                 (unsigned)g_GameManager.difficultyMask);
             }
         }
         return g_GameManager.difficulty;
@@ -1214,8 +1206,6 @@ ZunResult EclManager::ExecuteInstruction(Enemy *enemy, EclRawInstr *instr)
                 // What the enemy is being told to look like. This is the instruction whose effect is
                 // the whole of what the screen shows for an enemy, so it is written down with the
                 // fields that identify the owner in a way two runs agree on.
-                BackendLog::Anm("SET_ANM", enemy->currentContext.subId, GET_INT_VALUE(enemy, 0),
-                                "primary");
                 g_AnmManager->SetAnmIdxAndExecuteScript(
                     &enemy->primaryVm, GET_INT_VALUE(enemy, 0) + ANM_SCRIPT_ENEMY_ARRAY);
                 break;

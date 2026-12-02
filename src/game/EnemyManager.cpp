@@ -1,5 +1,4 @@
 #include "game/EnemyManager.hpp"
-#include "core/BackendLog.hpp"
 
 #include "script/AnmIdx.hpp"
 #include "ui/AsciiManager.hpp"
@@ -74,8 +73,6 @@ Enemy *EnemyManager::SpawnEnemy(i32 eclSubId, ZunVec3 *pos, i32 life, i32 itemDr
 {
     // Which subroutine is asked for. The mid-stage boss appears in one interpreter and not the
     // other, and no instruction names it, so the request has to be watched at the door.
-    BackendLog::Line("spawn", "enemy", "sub=%d x=%.1f y=%.1f", (int)eclSubId,
-                     (double)pos->x, (double)pos->y);
     Enemy *enemy;
     i32 i;
 
@@ -120,8 +117,6 @@ Enemy *EnemyManager::SpawnEnemyEx(i32 eclSubId, ZunVec3 *pos, i32 life, i32 item
 {
     // Which subroutine is asked for. The mid-stage boss appears in one interpreter and not the
     // other, and no instruction names it, so the request has to be watched at the door.
-    BackendLog::Line("spawn", "enemy", "sub=%d x=%.1f y=%.1f", (int)eclSubId,
-                     (double)pos->x, (double)pos->y);
     Enemy *enemy;
     i32 i;
 
@@ -474,15 +469,7 @@ i32 Enemy::HandleTimerCallback()
         // The card's timer has expired, and everything after this follows from what is entered here.
         // The original pauses a few seconds at this point; this build does not come back at all, on
         // both paths, so the transition itself is what to look at.
-        BackendLog::Line("ecl", "timer-callback", "sub=%d next=%d threshold=%d timer=%d periodic=%d",
-                         (int)this->currentContext.subId, (int)this->timerCallbackSub,
-                         (int)this->timerCallbackThreshold, (int)this->timer.GetCurrent(),
-                         (int)this->periodicCallbackSub);
         g_EclManager.CallEclSub(&this->currentContext, (i16)this->timerCallbackSub);
-        BackendLog::Line("ecl", "timer-callback", "entered sub=%d curInstrTime=%d",
-                         (int)this->currentContext.subId,
-                         (int)(this->currentContext.curInstr ? this->currentContext.curInstr->time
-                                                             : -1));
         this->timerCallbackThreshold = -1;
         this->timerCallbackSub = this->deathCallbackSub;
         this->timer = 0;
@@ -663,16 +650,6 @@ u32 EnemyManager::OnUpdate(EnemyManager *arg)
         // The subroutine that stops, frame by frame, with every flag that can stop it being run.
         if (enemy->isBoss)
         {
-            BackendLog::Line("ecl", "boss-frame",
-                             "sub=%d t=%d active=%d boss=%d inb=%d oob=%d sprite=%d freeze=%d "
-                             "bomb=%d state=%d timer=%d",
-                             (int)enemy->currentContext.subId,
-                             (int)enemy->currentContext.time.current, (int)enemy->active,
-                             (int)enemy->isBoss, (int)enemy->isInBounds,
-                             (int)enemy->disableOOBDespawn,
-                             (int)(enemy->primaryVm.sprite != nullptr),
-                             (int)enemy->freezeEclDuringBombs, (int)g_Player.bombInfo.isInUse,
-                             (int)g_Player.playerState, (int)enemy->timer.GetCurrent());
         }
         // A bomb, or a player who is not there to be fought -- but not merely an invulnerable one.
         // `PLAYER_STATE_INVULNERABLE` is reached by bombing and, in a debug run, by the invulnerability

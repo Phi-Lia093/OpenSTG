@@ -8,7 +8,6 @@
 #include "script/AnmManager.hpp"
 #include "core/Chain.hpp"
 #include "core/Controller.hpp"
-#include "core/Debug.hpp"
 #include "data/ConfigFile.hpp"
 #include "data/FileSystem.hpp"
 #include "core/GameErrorContext.hpp"
@@ -45,11 +44,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv)
 
     // Read before anything asks. Nothing else reads the environment again, so a setting that is
     // absent stays absent for the whole run.
-    Debug::ReadEnvironment();
-    if (Debug::GodMode() || Debug::StartStage() > 0 || Debug::SpeedMultiplier() > 0.0f)
     {
-        Log::Info("debug: god=%d stage=%d speed=%.2f\n", (int)Debug::GodMode(),
-                  (int)Debug::StartStage(), (double)Debug::SpeedMultiplier());
     }
 
     if (g_Supervisor.LoadConfig("th07.toml") != ZUN_SUCCESS)
@@ -120,12 +115,6 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
     case SDL_EVENT_WINDOW_FOCUS_LOST:
     case SDL_EVENT_WILL_ENTER_BACKGROUND:
     case SDL_EVENT_DID_ENTER_BACKGROUND:
-        if (Debug::NoPauseOnBlur())
-        {
-            // A trace that is meant to be collected unattended must not stop because the window went
-            // behind another one.
-            break;
-        }
         if (g_GameManager.notInMenu && !g_GameManager.isInPauseMenu)
         {
             g_GameManager.Pause();

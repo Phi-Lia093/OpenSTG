@@ -1,5 +1,4 @@
 #include "game/GameManager.hpp"
-#include "core/Debug.hpp"
 
 #include <cstdio>
 
@@ -494,27 +493,12 @@ ZunResult GameManager::AddedCallback(GameManager *arg)
 
     g_GameWindow.ResetAccumulator();
     g_Supervisor.checkTiming = FALSE;
-    // A debug run can name the difficulty, because it also skips the menu that would have chosen it.
-    if (Debug::Difficulty() >= 0)
-    {
-        arg->difficulty = (u8)Debug::Difficulty();
-    }
-    arg->difficultyMask = 1 << arg->difficulty;
+arg->difficultyMask = 1 << arg->difficulty;
     arg->shotTypeAndCharacter = arg->character * 2 + arg->shotType;
     g_Supervisor.currentTime = SDL_GetTicks();
     g_Supervisor.effectiveFramerateMultiplier = 1.0f;
 
-    // A debug run can name the stage to begin at, so a trace of a later stage does not need the
-    // earlier ones played first.
-    //
-    // The number in the variable is not the stage's number: the menu begins a run at DUMMYSTAGE,
-    // which is zero, and the game treats it as the first stage. So the setting is one-based and the
-    // variable is zero-based, which is what the subtraction is for.
-    if (Debug::StartStage() > 0)
-    {
-        g_GameManager.currentStage = Debug::StartStage() - 1;
-    }
-    if (g_Supervisor.curState != SUPERVISOR_STATE_NEXT_STAGE)
+if (g_Supervisor.curState != SUPERVISOR_STATE_NEXT_STAGE)
     {
         DrawLoadingSprite();
         SAFE_DELETE(arg->defaultCfg);
@@ -961,11 +945,7 @@ void GameManager::IncreaseCherryMax(i32 amount)
 
 ZunBool GameManager::HasReachedMaxClearsAnyDifficulty(i32 shotType)
 {
-    if (Debug::UnlockEverything())
-    {
-        return 1;
-    }
-    return this->clrd[shotType].difficultyClearedWithRetries[DIFF_EASY] == 99 ||
+return this->clrd[shotType].difficultyClearedWithRetries[DIFF_EASY] == 99 ||
            this->clrd[shotType].difficultyClearedWithRetries[DIFF_NORMAL] == 99 ||
            this->clrd[shotType].difficultyClearedWithRetries[DIFF_HARD] == 99 ||
            this->clrd[shotType].difficultyClearedWithRetries[DIFF_LUNATIC] == 99;
@@ -973,11 +953,7 @@ ZunBool GameManager::HasReachedMaxClearsAnyDifficulty(i32 shotType)
 
 ZunBool GameManager::HasUnlockedPhantasm(i32 shotType)
 {
-    if (Debug::UnlockEverything())
-    {
-        return 1;
-    }
-    i32 numSuccesses = 0;
+i32 numSuccesses = 0;
     for (i32 i = 0; i < SPELLCARD_COUNT; i++)
     {
         if (this->catk[i].numSuccessesPerShot[SHOT_COUNT] > 0)
@@ -1004,11 +980,7 @@ ZunBool GameManager::HasReachedMaxClearsAnyShotType()
 
 ZunBool GameManager::HasUnlockedPhantasmAndMaxClears()
 {
-    if (Debug::UnlockEverything())
-    {
-        return 1;
-    }
-    i32 j;
+i32 j;
     i32 i;
     i32 spellCardsCaptured;
 

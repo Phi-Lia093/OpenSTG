@@ -1,4 +1,3 @@
-#include "core/BackendLog.hpp"
 #include "script/AnmManager.hpp"
 
 #include <SDL3_image/SDL_image.h>
@@ -21,7 +20,6 @@
 #include "script/AnmEntryFile.hpp"
 #include "script/AnmOp.hpp"
 #include "script/AnmScript.hpp"
-#include "script/AnmVmDebug.hpp"
 
 AnmManager *g_AnmManager;
 
@@ -526,8 +524,6 @@ void AnmManager::SetAndExecuteScript(AnmVm *vm, bool hasScript)
             {
                 if (!AnmScript::Start(vm, origin.anmName, origin.entryIndex, origin.streamIndex))
                 {
-                    AnmVmDebug::Note("cannot start %s entry %d stream %d", origin.anmName,
-                                     (int)origin.entryIndex, (int)origin.streamIndex);
                 }
             }
         }
@@ -1488,11 +1484,7 @@ i32 AnmManager::ExecuteScript(AnmVm *vm)
     {
         // Recorded before and after: a VM that enters here and never reaches the dump below is
         // stuck in the runtime rather than in the per-frame update.
-        AnmVmDebug::Note("slot %d takes the Lua path at t=%u", (int)vm->anmFileIdx,
-                         (unsigned)vm->currentTimeInScript.GetCurrent());
         const i32 ended = AnmScript::Run(vm, (i32)vm->currentTimeInScript.GetCurrent());
-        AnmVmDebug::Note("slot %d Lua returned %d at t=%u", (int)vm->anmFileIdx, (int)ended,
-                         (unsigned)vm->currentTimeInScript.GetCurrent());
         if (ended)
         {
             vm->currentInstruction = NULL;
@@ -1661,7 +1653,6 @@ stop:
     }
     vm->currentTimeInScript++;
     this->scriptTicksThisFrame++;
-    AnmVmDebug::Dump(vm);
     return 0;
 }
 

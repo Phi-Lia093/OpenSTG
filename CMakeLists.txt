@@ -45,13 +45,9 @@ set(SOURCES
     src/script/AnmManager.cpp
     src/script/AnmOp.cpp
     src/script/AnmScript.cpp
-    src/script/AnmVmDebug.cpp
-    src/core/Debug.cpp
-    src/script/EclDebug.cpp
     src/script/EclOpcodeNames.cpp
     src/script/AnmEntryFile.cpp
     src/script/AnmVm.cpp
-    src/core/BackendLog.cpp
     src/script/EclManager.cpp
     src/script/EclScript.cpp
     src/script/EnemyEclInstr.cpp

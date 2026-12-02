@@ -28,7 +28,6 @@ extern "C"
 #include <lua/lualib.h>
 }
 
-#include "core/BackendLog.hpp"
 #include "core/Log.hpp"
 #include "data/AssetStore.hpp"
 #include "game/EnemyManager.hpp"
@@ -44,7 +43,6 @@ lua_State *g_state = nullptr;
 bool g_attempted = false;
 bool g_available = false;
 
-i32 g_selector = 0;
 
 // Opcodes by name, built once.
 std::unordered_map<std::string, i32> g_opcodes;
@@ -109,18 +107,6 @@ void Trace(const char *format, ...)
     fclose(file);
 }
 
-void ReadEnvironment()
-{
-    // Which stage's scripts to run. Not whether to run any: they are the only implementation now, and
-    // a run that leaves this unset gets every stage's.
-    const char *selector = SDL_getenv("TH07_ECL_LUA");
-    g_selector = selector ? (i32)atoi(selector) : 1;
-    if (g_selector == 0)
-    {
-        g_selector = 1;
-    }
-
-}
 
 void BuildOpcodeNames()
 {
@@ -333,8 +319,6 @@ int Instruction(lua_State *L)
     // Named from the opcode, not from what the script called it: the interpreter names it from the
     // table, and an instruction that appears under two names reads as a difference where there is
     // none. Opcode zero has no name and both sides say `?`.
-    BackendLog::Instruction(g_current, runningSub, instr, kept, EclOpcodeNames::Of(opcode));
-
     // The interpreter writes its line before it tests the difficulty, and a skipped instruction still
     // appears in its trace with the effect withheld. The same order here keeps the two sequences
     // comparable: an instruction one side mentions and the other does not reads as a difference
@@ -433,7 +417,6 @@ int Note(lua_State *L)
 
     const std::vector<i32> &stack = g_callStacks[g_current];
     const i32 runningSub = stack.empty() ? (i32)g_current->currentContext.subId : stack.back();
-    BackendLog::Instruction(g_current, runningSub, instr, kept, name);
     return 0;
 }
 
@@ -549,7 +532,6 @@ bool Available()
     if (!g_attempted)
     {
         g_attempted = true;
-        ReadEnvironment();
         {
             g_state = luaL_newstate();
             if (g_state)
@@ -570,7 +552,6 @@ bool Available()
                 g_available = g_hostRef != 0;
                 if (g_available)
                 {
-                    Log::Info("ecl: scripts from assets/ecl, selector %d\n", (int)g_selector);
                 }
                 else
                 {
@@ -758,9 +739,6 @@ ZunResult Run(Enemy *enemy)
     {
         enemy->currentContext.waitTimer--;
         enemy->currentContext.time.current--;
-        BackendLog::Line("ecl", "wait", "sub=%d t=%d wait=%d", (int)enemy->currentContext.subId,
-                         (int)enemy->currentContext.time.current,
-                         (int)enemy->currentContext.waitTimer.GetCurrent());
         return ZUN_SUCCESS;
     }
 

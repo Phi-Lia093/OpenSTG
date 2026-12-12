@@ -15,29 +15,32 @@
 #include "core/GameWindow.hpp"
 #include "core/Supervisor.hpp"
 
-#ifdef _WIN32
-
+// Fills in the entry points the renderer calls beyond OpenGL 1.1.
+//
+// SDL_GL_GetProcAddress reaches the driver's own symbol table on every platform, so this is
+// also the only portable way to obtain a 3.3 function: on Windows the import library stops
+// at 1.1, and on Linux the names may be NULL in the client library even when the driver
+// supports them.
 bool ThGlLoadFunctions()
 {
     bool ok = true;
-#define TH_GL_FUNCTION(type, name)                                             \
-    name = (type)SDL_GL_GetProcAddress(#name);                                 \
-    if (!name)                                                                 \
-    {                                                                          \
-        SDL_Log("gl: missing entry point %s", #name);                          \
-        ok = false;                                                            \
+#define TH_GL_FUNCTION(type, name)                                                    \
+    th_##name = (type)SDL_GL_GetProcAddress("gl" #name);                              \
+    if (!th_##name)                                                                   \
+    {                                                                                 \
+        SDL_Log("gl: missing entry point gl%s", #name);                               \
+        ok = false;                                                                   \
     }
     TH_GL_ENTRY_POINTS(TH_GL_FUNCTION)
 #undef TH_GL_FUNCTION
-    th_glActiveTexture = (TH_PFNGLACTIVETEXTURE)SDL_GL_GetProcAddress("glActiveTexture");
-    if (!th_glActiveTexture)
+    th_ActiveTexture = (PFNGLACTIVETEXTUREPROC)SDL_GL_GetProcAddress("glActiveTexture");
+    if (!th_ActiveTexture)
     {
         SDL_Log("gl: missing entry point glActiveTexture");
         ok = false;
     }
     return ok;
 }
-#endif
 
 // Desktop OpenGL 3.3 core: no ES precision qualifiers to declare.
 #define GLSL_VERSION "#version 330 core\n"
@@ -184,16 +187,38 @@ ZunGraphics *GLGraphics::Init()
 {
     GLGraphics *gfx = new GLGraphics;
 
+    // The context is created here, once, and made current before anything else touches GL.
+    // Ownering it in the renderer keeps the whole GL lifetime in one class, and it means the
+    // entry points below are resolved against the context that will actually be used.
     SDL_GLContext ctx = SDL_GL_CreateContext(g_GameWindow.window);
     if (!ctx)
     {
         delete gfx;
-        Supervisor::DebugPrint("gles renderer create failed: %s\n", SDL_GetError());
+        Supervisor::DebugPrint("gl context create failed: %s\n", SDL_GetError());
         return nullptr;
     }
     gfx->ctx = ctx;
 
-    SDL_GL_MakeCurrent(g_GameWindow.window, ctx);
+    if (!SDL_GL_MakeCurrent(g_GameWindow.window, ctx))
+    {
+        Supervisor::DebugPrint("SDL_GL_MakeCurrent failed: %s\n", SDL_GetError());
+        SDL_GL_DestroyContext(ctx);
+        delete gfx;
+        return nullptr;
+    }
+
+    // Every entry point above OpenGL 1.1 is behind a function pointer, so the calls below
+    // would go through null pointers without this. It has to follow MakeCurrent, because the
+    // pointers are looked up on whichever context is current.
+    if (!ThGlLoadFunctions())
+    {
+        Supervisor::DebugPrint("opengl 3.3 entry points unavailable\n");
+        SDL_GL_DestroyContext(ctx);
+        delete gfx;
+        return nullptr;
+    }
+
+    g_GameWindow.glContext = ctx;
 
     // The buffer is the size of the window's content: the game draws 640x480 worth of coordinates
     // into it, and the window was made as large as this, so the two match pixel for pixel. Using

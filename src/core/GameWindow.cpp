@@ -9,11 +9,6 @@
 #include <cstdlib>
 #include <filesystem>
 
-
-#ifdef _WIN32
-#include "render/GL.hpp"
-#endif
-
 #include "script/AnmManager.hpp"
 #include "core/Chain.hpp"
 #include "core/Controller.hpp"
@@ -259,27 +254,9 @@ ZunResult GameWindow::CreateGameWindow()
     SDL_ShowWindow(g_GameWindow.window);
     SDL_SyncWindow(g_GameWindow.window);
 
-#ifdef _WIN32
-    // SDL_PROP_WINDOW_CREATE_OPENGL_BOOLEAN only marks the window as GL-capable in SDL3;
-    // the context still has to be created and made current explicitly. Do that here so the
-    // 3.3 entry points can be resolved.
-    g_GameWindow.glContext = SDL_GL_CreateContext(g_GameWindow.window);
-    if (!g_GameWindow.glContext)
-    {
-        Supervisor::DebugPrint("SDL_GL_CreateContext failed: %s\n", SDL_GetError());
-        return ZUN_ERROR;
-    }
-    if (!SDL_GL_MakeCurrent(g_GameWindow.window, g_GameWindow.glContext))
-    {
-        Supervisor::DebugPrint("SDL_GL_MakeCurrent failed: %s\n", SDL_GetError());
-        return ZUN_ERROR;
-    }
-    if (!ThGlLoadFunctions())
-    {
-        Supervisor::DebugPrint("opengl 3.3 entry points unavailable\n");
-        return ZUN_ERROR;
-    }
-#endif
+    // The GL context itself is created by GLGraphics::Init, which is the only place that
+    // knows what to do with one. SDL_PROP_WINDOW_CREATE_OPENGL_BOOLEAN above only marks the
+    // window as GL-capable; the renderer attaches the context.
 
     SDL_RaiseWindow(g_GameWindow.window);
     return ZUN_SUCCESS;

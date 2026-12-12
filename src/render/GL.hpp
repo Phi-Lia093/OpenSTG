@@ -1,144 +1,290 @@
 #pragma once
 
-// The renderer: desktop OpenGL 3.3 on Windows.
+// The renderer: desktop OpenGL 3.3 core, on every platform.
 //
 // The upstream port used OpenGL ES so it could also reach Android, iOS and the web. Those
-// targets are gone; this build is Windows only and uses desktop OpenGL, so the shaders are
-// GLSL 3.30 core with no precision qualifiers.
+// targets are gone; this build uses desktop OpenGL, so the shaders are GLSL 3.30 core with
+// no precision qualifiers.
 //
-// Windows ships opengl32.dll, whose header stops at OpenGL 1.1. Everything the renderer calls
-// beyond that is resolved at runtime through SDL_GL_GetProcAddress: the declarations and the
-// tokens the 1.1 header lacks are below, GL.cpp defines the pointers and fills them in once
-// the context exists.
+// **No platform header is included here.** That is deliberate and worth keeping: the
+// program includes no OS API, which is what lets one source tree build against any
+// toolchain. On Windows, opengl32.dll exports only OpenGL 1.1, so every entry point beyond
+// that is resolved at runtime through SDL_GL_GetProcAddress; on Linux the same code works
+// because the pointers are filled the same way. The declarations and the tokens the 1.1
+// header lacks are below, GL.cpp defines the pointers and fills them in once the context
+// exists.
 //
-// glDrawArrays is 1.1 and exported directly, so it is not listed. glActiveTexture is 1.3,
-// which the import library does not carry, so it is resolved under its own name.
+// SDL's own <SDL3/SDL_opengl.h> pulls in <windows.h> on Windows unless APIENTRY is already
+// defined (see that header's `#if defined(_WIN32) && !defined(APIENTRY)` guard). Defining
+// it here keeps the Windows headers out of this program entirely.
+//
+// It must be spelled `__stdcall`, not left empty. APIENTRY is the calling convention every
+// GL entry point uses, and the driver's functions are `__stdcall` on 32-bit Windows; with
+// APIENTRY empty, APIENTRYP becomes a plain cdecl pointer and each call corrupts the stack.
+// The symptom is a crash inside the driver (observed on the 32-bit Intel ICD) rather than a
+// link error, which is why the distinction is worth this comment.
+#if defined(_WIN32) && !defined(__x86_64__)
+#if !defined(APIENTRY)
+#define APIENTRY __stdcall
+#endif
+#else
+#if !defined(APIENTRY)
+#define APIENTRY
+#endif
+#endif
 
+#include <SDL3/SDL_log.h>
 #include <SDL3/SDL_opengl.h>
 #include <SDL3/SDL_video.h>
+#include <cstring>
 
 #include "core/inttypes.hpp"
 #include "render/ZunGraphics.hpp"
 #include "script/AnmManager.hpp"
 
-// Tokens the 1.1 header is missing. Values are from the OpenGL registry.
+// Tokens the 1.1 header is missing. Values are from the OpenGL registry. Every one is
+// guarded: SDL's glext header, which is dragged in by SDL_opengl.h, already defines many of
+// them, and redefining a macro with a different value is an error while redefining it with
+// the same value is at best noise.
+#ifndef GL_ARRAY_BUFFER
 #define GL_ARRAY_BUFFER 0x8892
+#endif
+#ifndef GL_ELEMENT_ARRAY_BUFFER
 #define GL_ELEMENT_ARRAY_BUFFER 0x8893
+#endif
+#ifndef GL_STREAM_DRAW
 #define GL_STREAM_DRAW 0x88E0
+#endif
+#ifndef GL_STATIC_DRAW
 #define GL_STATIC_DRAW 0x88E4
+#endif
+#ifndef GL_DYNAMIC_DRAW
 #define GL_DYNAMIC_DRAW 0x88E8
+#endif
+#ifndef GL_FRAGMENT_SHADER
 #define GL_FRAGMENT_SHADER 0x8B30
+#endif
+#ifndef GL_VERTEX_SHADER
 #define GL_VERTEX_SHADER 0x8B31
+#endif
+#ifndef GL_COMPILE_STATUS
 #define GL_COMPILE_STATUS 0x8B81
+#endif
+#ifndef GL_LINK_STATUS
 #define GL_LINK_STATUS 0x8B82
+#endif
+#ifndef GL_INFO_LOG_LENGTH
 #define GL_INFO_LOG_LENGTH 0x8B84
+#endif
+#ifndef GL_TEXTURE0
 #define GL_TEXTURE0 0x84C0
+#endif
+#ifndef GL_TEXTURE1
 #define GL_TEXTURE1 0x84C1
+#endif
+#ifndef GL_CLAMP_TO_EDGE
 #define GL_CLAMP_TO_EDGE 0x812F
+#endif
+#ifndef GL_RGBA8
 #define GL_RGBA8 0x8058
+#endif
+#ifndef GL_BGRA
 #define GL_BGRA 0x80E1
+#endif
+#ifndef GL_UNSIGNED_SHORT_5_5_5_1
 #define GL_UNSIGNED_SHORT_5_5_5_1 0x8034
+#endif
+#ifndef GL_UNSIGNED_SHORT_5_6_5
 #define GL_UNSIGNED_SHORT_5_6_5 0x8363
+#endif
+#ifndef GL_UNSIGNED_SHORT_4_4_4_4
 #define GL_UNSIGNED_SHORT_4_4_4_4 0x8033
+#endif
+#ifndef GL_FRAMEBUFFER
 #define GL_FRAMEBUFFER 0x8D40
+#endif
+#ifndef GL_RENDERBUFFER
 #define GL_RENDERBUFFER 0x8D41
+#endif
+#ifndef GL_COLOR_ATTACHMENT0
 #define GL_COLOR_ATTACHMENT0 0x8CE0
+#endif
+#ifndef GL_DEPTH_ATTACHMENT
 #define GL_DEPTH_ATTACHMENT 0x8D00
+#endif
+#ifndef GL_DEPTH_STENCIL_ATTACHMENT
 #define GL_DEPTH_STENCIL_ATTACHMENT 0x821A
+#endif
+#ifndef GL_FRAMEBUFFER_COMPLETE
 #define GL_FRAMEBUFFER_COMPLETE 0x8CD5
+#endif
+#ifndef GL_DEPTH24_STENCIL8
 #define GL_DEPTH24_STENCIL8 0x88F0
+#endif
+#ifndef GL_FUNC_ADD
 #define GL_FUNC_ADD 0x8006
+#endif
+#ifndef GL_MAX
 #define GL_MAX 0x8008
+#endif
+#ifndef GL_MIN
 #define GL_MIN 0x8007
+#endif
+#ifndef GL_LEQUAL
 #define GL_LEQUAL 0x0203
+#endif
+#ifndef GL_GREATER
 #define GL_GREATER 0x0204
+#endif
+#ifndef GL_ALWAYS
 #define GL_ALWAYS 0x0207
+#endif
+#ifndef GL_TEXTURE_MAX_LEVEL
 #define GL_TEXTURE_MAX_LEVEL 0x813D
+#endif
+#ifndef GL_MIRRORED_REPEAT
 #define GL_MIRRORED_REPEAT 0x8370
+#endif
+#ifndef GL_REPEAT
 #define GL_REPEAT 0x2901
+#endif
+#ifndef GL_GENERATE_MIPMAP
 #define GL_GENERATE_MIPMAP 0x8191
+#endif
 
 // Every entry point beyond GL 1.1 that the renderer calls.
-#define TH_GL_ENTRY_POINTS(X)                                                  \
-    X(PFNGLGENBUFFERSPROC, glGenBuffers)                                        \
-    X(PFNGLDELETEBUFFERSPROC, glDeleteBuffers)                                  \
-    X(PFNGLBINDBUFFERPROC, glBindBuffer)                                        \
-    X(PFNGLBUFFERDATAPROC, glBufferData)                                        \
-    X(PFNGLBUFFERSUBDATAPROC, glBufferSubData)                                  \
-    X(PFNGLGENVERTEXARRAYSPROC, glGenVertexArrays)                              \
-    X(PFNGLDELETEVERTEXARRAYSPROC, glDeleteVertexArrays)                        \
-    X(PFNGLBINDVERTEXARRAYPROC, glBindVertexArray)                              \
-    X(PFNGLENABLEVERTEXATTRIBARRAYPROC, glEnableVertexAttribArray)              \
-    X(PFNGLDISABLEVERTEXATTRIBARRAYPROC, glDisableVertexAttribArray)            \
-    X(PFNGLVERTEXATTRIBPOINTERPROC, glVertexAttribPointer)                      \
-    X(PFNGLVERTEXATTRIB4FPROC, glVertexAttrib4f)                                \
-    X(PFNGLCREATESHADERPROC, glCreateShader)                                    \
-    X(PFNGLDELETESHADERPROC, glDeleteShader)                                    \
-    X(PFNGLSHADERSOURCEPROC, glShaderSource)                                    \
-    X(PFNGLCOMPILESHADERPROC, glCompileShader)                                  \
-    X(PFNGLGETSHADERIVPROC, glGetShaderiv)                                      \
-    X(PFNGLGETSHADERINFOLOGPROC, glGetShaderInfoLog)                            \
-    X(PFNGLCREATEPROGRAMPROC, glCreateProgram)                                  \
-    X(PFNGLDELETEPROGRAMPROC, glDeleteProgram)                                  \
-    X(PFNGLATTACHSHADERPROC, glAttachShader)                                    \
-    X(PFNGLLINKPROGRAMPROC, glLinkProgram)                                      \
-    X(PFNGLGETPROGRAMIVPROC, glGetProgramiv)                                    \
-    X(PFNGLGETPROGRAMINFOLOGPROC, glGetProgramInfoLog)                          \
-    X(PFNGLUSEPROGRAMPROC, glUseProgram)                                        \
-    X(PFNGLGETUNIFORMLOCATIONPROC, glGetUniformLocation)                        \
-    X(PFNGLUNIFORM1IPROC, glUniform1i)                                          \
-    X(PFNGLUNIFORM1FPROC, glUniform1f)                                          \
-    X(PFNGLUNIFORM2FPROC, glUniform2f)                                          \
-    X(PFNGLUNIFORM3FPROC, glUniform3f)                                          \
-    X(PFNGLUNIFORM4FPROC, glUniform4f)                                          \
-    X(PFNGLUNIFORMMATRIX4FVPROC, glUniformMatrix4fv)                            \
-    X(PFNGLGENERATEMIPMAPPROC, glGenerateMipmap)                                \
-    X(PFNGLBLENDFUNCSEPARATEPROC, glBlendFuncSeparate)                          \
-    X(PFNGLGENFRAMEBUFFERSPROC, glGenFramebuffers)                              \
-    X(PFNGLDELETEFRAMEBUFFERSPROC, glDeleteFramebuffers)                        \
-    X(PFNGLBINDFRAMEBUFFERPROC, glBindFramebuffer)                              \
-    X(PFNGLFRAMEBUFFERTEXTURE2DPROC, glFramebufferTexture2D)                    \
-    X(PFNGLCHECKFRAMEBUFFERSTATUSPROC, glCheckFramebufferStatus)                \
-    X(PFNGLGENRENDERBUFFERSPROC, glGenRenderbuffers)                            \
-    X(PFNGLDELETERENDERBUFFERSPROC, glDeleteRenderbuffers)                      \
-    X(PFNGLBINDRENDERBUFFERPROC, glBindRenderbuffer)                            \
-    X(PFNGLRENDERBUFFERSTORAGEPROC, glRenderbufferStorage)                      \
-    X(PFNGLFRAMEBUFFERRENDERBUFFERPROC, glFramebufferRenderbuffer)
+//
+// The pointers are named `th_`-prefixed rather than taking the name of the function they
+// stand for. On Windows the program links against an import library that exports the 1.1
+// functions, so a global variable called `glGenBuffers` shadows nothing that matters; on
+// Linux the OpenGL client library exports the real 3.3 symbols, and a data object of the
+// same name in the executable would either conflict with them or be interposed over them.
+// One spelling that works everywhere is worth the six characters.
+#define TH_GL_ENTRY_POINTS(X)                                                       \
+    X(PFNGLGENBUFFERSPROC, GenBuffers)                                              \
+    X(PFNGLDELETEBUFFERSPROC, DeleteBuffers)                                        \
+    X(PFNGLBINDBUFFERPROC, BindBuffer)                                              \
+    X(PFNGLBUFFERDATAPROC, BufferData)                                              \
+    X(PFNGLBUFFERSUBDATAPROC, BufferSubData)                                        \
+    X(PFNGLGENVERTEXARRAYSPROC, GenVertexArrays)                                    \
+    X(PFNGLDELETEVERTEXARRAYSPROC, DeleteVertexArrays)                              \
+    X(PFNGLBINDVERTEXARRAYPROC, BindVertexArray)                                    \
+    X(PFNGLENABLEVERTEXATTRIBARRAYPROC, EnableVertexAttribArray)                    \
+    X(PFNGLDISABLEVERTEXATTRIBARRAYPROC, DisableVertexAttribArray)                  \
+    X(PFNGLVERTEXATTRIBPOINTERPROC, VertexAttribPointer)                            \
+    X(PFNGLVERTEXATTRIB4FPROC, VertexAttrib4f)                                      \
+    X(PFNGLCREATESHADERPROC, CreateShader)                                          \
+    X(PFNGLDELETESHADERPROC, DeleteShader)                                          \
+    X(PFNGLSHADERSOURCEPROC, ShaderSource)                                          \
+    X(PFNGLCOMPILESHADERPROC, CompileShader)                                        \
+    X(PFNGLGETSHADERIVPROC, GetShaderiv)                                            \
+    X(PFNGLGETSHADERINFOLOGPROC, GetShaderInfoLog)                                  \
+    X(PFNGLCREATEPROGRAMPROC, CreateProgram)                                        \
+    X(PFNGLDELETEPROGRAMPROC, DeleteProgram)                                        \
+    X(PFNGLATTACHSHADERPROC, AttachShader)                                          \
+    X(PFNGLLINKPROGRAMPROC, LinkProgram)                                            \
+    X(PFNGLGETPROGRAMIVPROC, GetProgramiv)                                          \
+    X(PFNGLGETPROGRAMINFOLOGPROC, GetProgramInfoLog)                                \
+    X(PFNGLUSEPROGRAMPROC, UseProgram)                                              \
+    X(PFNGLGETUNIFORMLOCATIONPROC, GetUniformLocation)                              \
+    X(PFNGLUNIFORM1IPROC, Uniform1i)                                                \
+    X(PFNGLUNIFORM1FPROC, Uniform1f)                                                \
+    X(PFNGLUNIFORM2FPROC, Uniform2f)                                                \
+    X(PFNGLUNIFORM3FPROC, Uniform3f)                                                \
+    X(PFNGLUNIFORM4FPROC, Uniform4f)                                                \
+    X(PFNGLUNIFORMMATRIX4FVPROC, UniformMatrix4fv)                                  \
+    X(PFNGLGENERATEMIPMAPPROC, GenerateMipmap)                                      \
+    X(PFNGLBLENDFUNCSEPARATEPROC, BlendFuncSeparate)                                \
+    X(PFNGLGENFRAMEBUFFERSPROC, GenFramebuffers)                                    \
+    X(PFNGLDELETEFRAMEBUFFERSPROC, DeleteFramebuffers)                              \
+    X(PFNGLBINDFRAMEBUFFERPROC, BindFramebuffer)                                    \
+    X(PFNGLFRAMEBUFFERTEXTURE2DPROC, FramebufferTexture2D)                          \
+    X(PFNGLCHECKFRAMEBUFFERSTATUSPROC, CheckFramebufferStatus)                      \
+    X(PFNGLGENRENDERBUFFERSPROC, GenRenderbuffers)                                  \
+    X(PFNGLDELETERENDERBUFFERSPROC, DeleteRenderbuffers)                            \
+    X(PFNGLBINDRENDERBUFFERPROC, BindRenderbuffer)                                  \
+    X(PFNGLRENDERBUFFERSTORAGEPROC, RenderbufferStorage)                            \
+    X(PFNGLFRAMEBUFFERRENDERBUFFERPROC, FramebufferRenderbuffer)
 
 #ifdef TH_GL_DECLARE_IMPLEMENTATION
-#define TH_GL_FUNCTION(type, name) type name;
+#define TH_GL_FUNCTION(type, name) type th_##name = nullptr;
 #else
-#define TH_GL_FUNCTION(type, name) extern type name;
+#define TH_GL_FUNCTION(type, name) extern type th_##name;
 #endif
 
 TH_GL_ENTRY_POINTS(TH_GL_FUNCTION)
 
 #undef TH_GL_FUNCTION
 
+// The names GL.cpp's drawing code uses stay `glXyz`; they are macros onto the loaded
+// pointers. Defining them here means every call site reads exactly as it did against the
+// 1.1 header, while what it resolves to is the pointer.
+#define glGenBuffers th_GenBuffers
+#define glDeleteBuffers th_DeleteBuffers
+#define glBindBuffer th_BindBuffer
+#define glBufferData th_BufferData
+#define glBufferSubData th_BufferSubData
+#define glGenVertexArrays th_GenVertexArrays
+#define glDeleteVertexArrays th_DeleteVertexArrays
+#define glBindVertexArray th_BindVertexArray
+#define glEnableVertexAttribArray th_EnableVertexAttribArray
+#define glDisableVertexAttribArray th_DisableVertexAttribArray
+#define glVertexAttribPointer th_VertexAttribPointer
+#define glVertexAttrib4f th_VertexAttrib4f
+#define glCreateShader th_CreateShader
+#define glDeleteShader th_DeleteShader
+#define glShaderSource th_ShaderSource
+#define glCompileShader th_CompileShader
+#define glGetShaderiv th_GetShaderiv
+#define glGetShaderInfoLog th_GetShaderInfoLog
+#define glCreateProgram th_CreateProgram
+#define glDeleteProgram th_DeleteProgram
+#define glAttachShader th_AttachShader
+#define glLinkProgram th_LinkProgram
+#define glGetProgramiv th_GetProgramiv
+#define glGetProgramInfoLog th_GetProgramInfoLog
+#define glUseProgram th_UseProgram
+#define glGetUniformLocation th_GetUniformLocation
+#define glUniform1i th_Uniform1i
+#define glUniform1f th_Uniform1f
+#define glUniform2f th_Uniform2f
+#define glUniform3f th_Uniform3f
+#define glUniform4f th_Uniform4f
+#define glUniformMatrix4fv th_UniformMatrix4fv
+#define glGenerateMipmap th_GenerateMipmap
+#define glBlendFuncSeparate th_BlendFuncSeparate
+#define glGenFramebuffers th_GenFramebuffers
+#define glDeleteFramebuffers th_DeleteFramebuffers
+#define glBindFramebuffer th_BindFramebuffer
+#define glFramebufferTexture2D th_FramebufferTexture2D
+#define glCheckFramebufferStatus th_CheckFramebufferStatus
+#define glGenRenderbuffers th_GenRenderbuffers
+#define glDeleteRenderbuffers th_DeleteRenderbuffers
+#define glBindRenderbuffer th_BindRenderbuffer
+#define glRenderbufferStorage th_RenderbufferStorage
+#define glFramebufferRenderbuffer th_FramebufferRenderbuffer
+#define glActiveTexture th_ActiveTexture
+
 // Resolves every pointer above through SDL. Returns false if the context lacks one,
 // which means the driver did not give a 3.3 core context.
 bool ThGlLoadFunctions();
 
-// glActiveTexture is GL 1.3: the SDK header declares it but the import library does not
-// export it, so it cannot be redeclared as a pointer under that name either. It gets its
-// own pointer under a distinct name, and call sites go through ThGlActiveTexture.
-typedef void(__stdcall *TH_PFNGLACTIVETEXTURE)(GLenum);
-
+// glActiveTexture is GL 1.3 and has its own pointer, since it is the one entry point the
+// renderer calls that the 1.1 header also declares -- calling it through a macro keeps one
+// spelling at the call sites.
 #ifdef TH_GL_DECLARE_IMPLEMENTATION
-TH_PFNGLACTIVETEXTURE th_glActiveTexture = nullptr;
+PFNGLACTIVETEXTUREPROC th_ActiveTexture = nullptr;
 #else
-extern TH_PFNGLACTIVETEXTURE th_glActiveTexture;
+extern PFNGLACTIVETEXTUREPROC th_ActiveTexture;
 #endif
 
 inline void ThGlActiveTexture(GLenum unit)
 {
-    if (th_glActiveTexture)
+    if (th_ActiveTexture)
     {
-        th_glActiveTexture(unit);
+        th_ActiveTexture(unit);
     }
 }
-
-
 
 struct CachedState
 {
@@ -302,7 +448,8 @@ class GLGraphics : public ZunGraphics
     static GLuint CompileShader(GLenum type, const char *source)
     {
         u32 shader = glCreateShader(type);
-        glShaderSource(shader, 1, &source, nullptr);
+        const GLchar *sources[1] = {source};
+        glShaderSource(shader, 1, sources, nullptr);
         glCompileShader(shader);
 
         GLint isCompiled = 0;

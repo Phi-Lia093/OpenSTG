@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string>
+
 #include "core/Supervisor.hpp"
 
 // Reading and writing th07.toml.

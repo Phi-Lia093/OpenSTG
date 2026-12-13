@@ -18,8 +18,8 @@
  GameManager  MainMenu/…      Stage/Player/    Gui/Ascii   ScreenEffect
  （一局游戏） （各界面）        Enemy/Bullet/…   （HUD/文本） （全屏效果）
                        │
-                  AnmManager ── AnmScript/AnmOp（动画 VM）
-                  EclManager ── EclScript（敌机脚本 VM）
+                  AnmManager ── AnmModern（声明式 JSON 动画）
+                  EclManager ── EclScript（Lua 敌机脚本）
                        │
                   ZunGraphics（D3D8 风格接口）
                        │
@@ -42,7 +42,7 @@
 | 2 `EXECUTE_AGAIN` | 同一元素本帧再执行一次 | 重入该回调 |
 | 3 `BREAK` | 停止本链 | 结束遍历，返回 1 |
 | 4 `EXIT_GAME_SUCCESS` | 游戏正常退出 | 结束，返回 0 |
-| 5 `EXIT_GAME_ERROR` | 需要重启/错误退出 | 结束，返回 -1 |
+| 5 `EXIT_GAME_ERROR` | 重启请求/错误退出 | 结束，返回 -1；`SDL_AppQuit` 保存配置并启动新进程 |
 | 6 `RESTART_FROM_FIRST_JOB` | 从头再来（仅 calc） | 回到链头 |
 
 注意 `GameWindow::Render` 直接比较链返回的**裸整数**（0 = 成功退出，-1 = 错误退出），而不是枚举名。
@@ -187,7 +187,7 @@ GAMEMANAGER（回放结束）──► REPLAY_END ──────────
 | `AnmManager → ZunGraphics` | 纹理创建/上传、渲染状态、`DrawPrimitiveUP` |
 | `TextHelper → EmbeddedAssets` | 从嵌入字体字节建 `SDL_IOStream`，SDL_ttf 渲染进 ANM 纹理 |
 | `Gameplay/UI → AudioService` | `PlaySfx`/音乐槽位/淡出；不感知后端 |
-| `所有读文件者 → FileSystem → AssetStore` | 先 `assets/` 后 `th07.data/` |
+| `所有读文件者 → FileSystem → AssetStore` | 只读 `assets/` |
 | `Stage → AnmManager`（相机回调） | `AnmManager` 绘制舞台对象时反向调用 Stage 的相机函数（循环依赖通过全局对象解决） |
 
 ## 6. 代码风格与"反编译遗产"

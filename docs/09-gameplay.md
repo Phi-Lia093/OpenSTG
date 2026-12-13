@@ -75,7 +75,7 @@ ResultScreen(14) / ScreenEffect(15) / Replay(16,17)
 ### 3.3 EnemyManager
 
 - 每个敌人带 3 个 ANM VM、16 层可保存的 ECL 上下文栈、32 个中断槽、32 个激光、24 个特效、96 个历史采样与拖尾顶点。
-- 每帧顺序：Bomb 冻结判断 → `RunEcl`（Lua 协程 + `EclManager::UpdateFrame`）→ 移动/夹取/特效跟随 → 拖尾 → 越界/碰撞 → 生命/计时回调 → 三个 VM 的动画 → 接触/子弹碰撞与伤害 → 死亡/掉落 → 染色/血条/特效/计时器。
+- 每帧顺序：Bomb 冻结判断 → `RunEcl`（Lua 子程序 + `EclManager::UpdateFrame`）→ 移动/夹取/特效跟随 → 拖尾 → 越界/碰撞 → 生命/计时回调 → 三个 VM 的动画 → 接触/子弹碰撞与伤害 → 死亡/掉落 → 染色/血条/特效/计时器。
 - **死亡**：Boss 转 DESPAWN 并清 `bossPresent`；杂兵掉落按 `itemDrop` 或 `g_ItemDropTable` 随机；Boss 无符卡时清屏并给奖励。`HandleLifeCallback`/`HandleTimerCallback` 是 Boss 换阶段的机制（计时回调还会清弹幕并扣 25% Cherry）。
 - **时间轴**（`RunEclTimeline`）：遍历由 `assets/ecl/ecldataN.lua` 解码出的指令数组，负责刷怪（含镜像/随机坐标）、对话、等待、设置 Boss 中断、改玩家 Power、等 Boss 退场；不再读 `.ecl` 二进制。
 - **Boss/符卡**：`SET_BOSS` 填 `bosses[8]`；`SpellcardInfo` 是 ECL、玩家（Bomb/死亡/擦弹）、敌人伤害、Gui 共享的符卡状态；捕获分数在 `UpdateFrame` 里随时间衰减。
@@ -128,8 +128,8 @@ ResultScreen(14) / ScreenEffect(15) / Replay(16,17)
 | `isTimeStopped` | 永远 0，相关分支不可达 |
 | `Stage::DrawColoredQuad` | 声明但未定义/未使用 |
 | `MainMenu::UpdateMenuDigits` | 声明未定义 |
-| 注释里的环境变量 | `TH07_ECL_LUA`/`TH07_ECL_TRACE`/`TH07_DEBUG_RNG`/`TH07_ANM_LUA_*` 已不存在，别按旧文档设置 |
+| 运行时开关 | 没有调试环境变量；语言/分辨率/音频/键位都在 `th07.toml` |
 | `EnemyManager::HasActiveBoss` | 疑似未使用 |
 | 边界检查 | `bulletTypeTemplates[sprite]`、时间轴 `bosses[]` 解引用没做越界/空检查；用出厂数据安全，但改数据要小心 |
 
-**能不能通关？** 从代码看没有阻断性问题：所需系统全部实现，8 关 ECL 子程序全部 Lua 化。风险在环境（数据/工具链）与"没有自动化回归"——删掉二进制解释器后，ECL 的等价性只剩旧文档里的比对记录，验证工具在当前树里跑不起来。
+**能不能通关？** 可以：所需系统全部实现，8 关 ECL 子程序与 timeline 全部在 Lua 资产中，用户已实际跑通全流程。数据层的主要验证见 [03](03-build.md) 与 [10](10-status.md)。

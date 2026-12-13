@@ -81,7 +81,7 @@ GLGraphics    （唯一实现，src/render/GL.cpp，OpenGL 3.3 core）
 - `SetViewport` 把逻辑视口（640×480 或游戏区 384×448）按倍数映射成 `glViewport`，带 y 翻转；
 - `SwapBuffers` 按窗口宽高比计算 4:3 的 letterbox/pillarbox 矩形（横屏时左右加黑边），绘制 FBO 纹理。
 
-另有两处纹理精度修正（旧 `RESOLUTION.md` 有完整复盘）：UV 每边内缩半个 texel（避免线性过滤采到相邻/回绕行），世界空间 billboard 走矩阵。
+另有两处纹理精度修正：UV 每边内缩半个 texel（避免线性过滤采到相邻/回绕行），世界空间 billboard 走矩阵。
 
 ## 6. 纹理
 
@@ -93,7 +93,7 @@ GLGraphics    （唯一实现，src/render/GL.cpp，OpenGL 3.3 core）
 ## 7. 文本的两条路径
 
 1. **点阵字体**（`AsciiManager`）：字形来自 `assets/anm/ascii` 的精灵表（8×8/16×16 网格），每个字符一次 `DrawNoRotation`；数字/菜单/表格/HUD 全部走它。256 条字符串槽，绘制时按 GUI/非 GUI 分组切换视口，最后统一 flush。
-2. **TrueType 烘焙**（`TextHelper`）：对话、菜单标题/说明、符卡名、ED 文本等 ANM VM 的纹理区域是空白矩形，运行时用 SDL_ttf 把文字画成一张 surface，再 `SetTextureSubImage` 写进该 VM 的纹理。细节：字号 = `fontHeight*2-2`（2 倍超采样）、`TTF_RenderText_Blended`、黑/白描边由 4 次偏移 blit 合成、`InvertAlpha` 做渐变、最后 `SDL_StretchSurface` 缩到目标尺寸。`TextHelper` 会把不是合法 UTF-8 的串按 Shift-JIS 转换（`support/sj2utf8`）。
+2. **TrueType 烘焙**（`TextHelper`）：对话、菜单标题/说明、符卡名、ED 文本等 ANM VM 的纹理区域是空白矩形，运行时用 SDL_ttf 把文字画成一张 surface，再 `SetTextureSubImage` 写进该 VM 的纹理。细节：字号 = `fontHeight*2-2`（2 倍超采样）、`TTF_RenderText_Blended`、黑/白描边由 4 次偏移 blit 合成、`InvertAlpha` 做渐变、最后 `SDL_StretchSurface` 缩到目标尺寸。输入文本统一为 UTF-8。
 
 字体来自嵌入 exe 的 `msgothic.ttc`（`EmbeddedAssets::OpenFontStream`），构建时没有嵌入才回退到 exe 旁文件。
 

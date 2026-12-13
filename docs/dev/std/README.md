@@ -16,7 +16,7 @@ assets/std/
 ```
 
 游戏里的逻辑路径是 `std/stage1.json`（`g_StageFiles`），加载器 `src/game/StdModern.cpp` 负责读它。
-归档里的 `data/stage1.std` 只作为转换输入，不再进入 `build/run/th07.data/`。
+归档里的 `data/stage1.std` 只作为转换输入，不进入运行目录。
 
 ## 2. JSON 结构
 
@@ -180,6 +180,5 @@ python tools/convert_std.py
 
 当前 8 关全部一致（objects/quads/instances/script 以及 `bgmPaths`）。运行目录里：
 
-- `build/run/th07.data/` 不再有 `*.std`；
 - `build/run/assets/std/` 有 8 个 `stageN.json`；
 - exe 不再有 `stageN.std` 路径（只有 `std/stageN.json`）。

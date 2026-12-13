@@ -1,123 +1,77 @@
 # assets
 
-Content the project owns, committed to the repository and read in preference to the game's
-original data.
+Runtime game data. `AssetStore` opens this directory and reads every game asset from here; there is
+no `th07.data/` or archive fallback.
 
-The asset store tries `assets/` before `th07.data/` for every name, and falls back when it is not
-there. A file moves from "taken from the archive" to "committed here" by appearing here, and
-`tools/assemble_run.sh` prunes the original formats that have been replaced from `th07.data/`, so
-the archive dependency shrinks as the modernisation progresses.
+External files next to the executable (not part of this directory): `th07.toml`, `score.toml`,
+`replay/`, `snapshot/`, `log.txt`, and the streaming-music pack `thbgm.dat`.
 
-## What belongs here
+## Layout
 
-| Path | What it is |
+| Path | Contents |
 | --- | --- |
-| `anm/` | Animations: every entry uses the declarative `animation.json`; `animation.lua` is kept only as the converter's source, textures as PNG |
-| `ecl/` | Enemy scripts and stage timelines: one file per stage, `host.lua` for the runtime API |
-| `sht/` | Player shot data: one TOML file per shot type and focus state |
-| `demo/` | The three attract-mode replays, in the text replay format (TOML content, `.rpy` name) |
-| `image/` | The 31 full-screen images, as lossless RGB PNG |
-| `audio/` | Sound-effect pack and table, BGM track table, MIDI music, the soundfont |
-| `musiccmt.txt` | The music-room comments, copied byte-for-byte (still Shift-JIS, see below) |
+| `anm/<name>/animation.json` | Declarative animation (63 animations) |
+| `anm/<name>/texture_N.png` | Animation textures |
+| `std/stageN.json` | Stage objects, instances, cameras, backgrounds |
+| `ecl/ecldataN.lua` | Enemy subroutines and timeline |
+| `ecl/host.lua` | ECL Lua API |
+| `sht/ply*.toml` | Player shot data |
+| `demo/demorpyN.rpy` | Attract demos, TOML replay text |
+| `image/*.png` | 31 full-screen images (RGB) |
+| `audio/se.pcm`, `audio/se.toml` | Sound effects |
+| `audio/bgm.toml` | Streaming BGM index |
+| `audio/midi/*.mid` | MIDI music |
+| `audio/MicrosoftGSWavetableSynth.sf2` | Embedded at build time |
+| `lang/jp_JP/`, `lang/en_US/` | UI, MSG, END, Music Room, spell-card names |
 
-## What does not
+`lang/<locale>/`:
 
-Content still taken from the original game data, which stays in `th07.data/`:
-
-| Asset | Reason |
+| File | Contents |
 | --- | --- |
-| `*.std` | Not yet converted (the stage object bytecode) |
-| `*.dat` | Message scripts |
-| `*.end` | Original ending scripts (they still name `data/end/*.jpg`; `LoadSurface` maps those to `image/*.png`) |
+| `ui.txt` | `key<TAB>value` UI strings |
+| `msg/msgN.json` | Stage dialogue |
+| `end/*.json` | ED/staff |
+| `musiccmt.txt` | Music Room titles/comments |
+| `spellcards.txt` | 141 spell-card names, `index<TAB>name` |
 
-Animations, enemy scripts/timelines, player shot data, the attract demos, the full-screen images,
-sound effects and the BGM track table have been converted, so the corresponding `.anm`,
-`ecldata*.ecl`, `*.sht`, `demorpy*.rpy`, `*.jpg`, `se_*.wav`, `*.mid` and `thbgm.fmt` files are not
-copied into the run directory. `th07_0100b.ver` was never read for anything and has been removed
-as well.
+All text is UTF-8. The language is selected by `game.language` in `th07.toml`; default is `jp_JP`.
 
-## anm/
+## Formats
 
-63 animations, 101 entries, 984 streams, 98 textures.
+| Original | Current |
+| --- | --- |
+| `.anm` | `anm/*/animation.json` |
+| `.std` | `std/stageN.json` |
+| `.ecl` | `ecl/ecldataN.lua` |
+| `.sht` | `sht/*.toml` |
+| `msg*.dat` | `lang/<locale>/msg/*.json` |
+| `.end` | `lang/<locale>/end/*.json` |
+| `.jpg` | `image/*.png` |
+| `demorpy*.rpy` | `demo/*.rpy` (TOML) |
 
-Each animation is a directory:
+The game does not read any original binary format at runtime.
 
-    anm/<name>/
-        animation.json    declarative entries, sprites and clips
-        texture_0.png     the texture for entry 0
-        texture_1.png     the texture for entry 1
-        ...
+## Regeneration
 
-`animation.json` is the source the game reads: entries, sprite rectangles, and named clips made
-of timeline events. It was generated from the old opcode-per-instruction Lua by
-`tools/convert_anm.py`; the original Lua files are archived outside the repository in
-`.tools/anm_lua_source/` for regeneration only. See
-[docs/12-anm-modern-plan.md](../docs/12-anm-modern-plan.md).
+Conversion scripts in `tools/` are one-off tools, not part of the build:
 
-## std/
+```bash
+python tools/convert_anm.py
+python tools/convert_std.py
+python tools/transcribe_stages.py
+python tools/convert_sht.py
+python tools/convert_msg.py
+python tools/convert_end.py
+python tools/convert_demos.py
+```
 
-Eight stage JSON files generated from the original `stageN.std`: object geometry, instances,
-and the camera/fog/background script. The runtime reads `std/stageN.json`; the binary `.std`
-files are conversion inputs only and are not copied into the run directory. Format and
-workflow: [docs/dev/std/README.md](../docs/dev/std/README.md).
+English MSG/END/musiccmt were generated from `.tools/th07e.archive`.
 
-## msg/ and end/
+## Related docs
 
-`msg/msgN.json` holds the stage dialogue for stages 1-8; `end/*.json` holds the ED and staff
-script command/text streams. Both are JSON sources; `MsgModern`/`EndModern` rebuild the legacy
-in-memory layouts, and the original `.dat`/`.end` files are no longer copied into the run
-directory. See [docs/dev/msg-end/README.md](../docs/dev/msg-end/README.md).
-
-## ecl/
-
-Enemy scripts, one file per stage. Each `ecldataN.lua` returns a stage table with two parts:
-
-* `[subId] = function(e)` -- every subroutine of the stage (58/77/60/153/78/74/126/136 for
-  stages 1-8).
-* `timelines` -- the stage schedule: one array per timeline, each record
-  `{ time, arg0, opcode, args... }` with the raw 32-bit argument words. This used to be the
-  second data structure in the binary `.ecl` file; it now travels with the scripts.
-
-    [1] = function(e)
-      e:at(0)                     -- wait for the clock to reach 0
-      e:SET_ANM(0)
-      ...
-    end
-
-The transcription writes the binary out as it stands: one call per instruction, Lua's own `goto`
-for a jump, `at(t)` for a wait, `if e:took_jump()` for the branch a conditional guards, and
-`e:op(mask, 'NAME', ...)` when only some difficulties reach the instruction. Nothing is folded,
-merged or reordered. It is generated by `tools/transcribe_stages.py`; what it means is documented
-in [docs/05-scripting.md](../docs/05-scripting.md).
-
-## sht/
-
-Player shot data, one TOML file per shot type and focus state (`ply00a` … `ply02bs`). Each file has
-the shared movement/collision values at the top, one `[[level]]` per power threshold, and one
-`[[entry]]` per bullet that level fires. Callback fields are indices into the function tables in
-`src/game/Player.cpp`. Generated by `tools/convert_sht.py`.
-
-## musiccmt.txt
-
-The music-room titles and comments, copied byte-for-byte from the archive. The game's parser copies
-each line into a fixed 66-byte field, and the longest comment is about 64 bytes in Shift-JIS but
-about 96 in UTF-8, so converting it needs a parser/buffer change. It stays Shift-JIS until the i18n
-work rewrites the text layer.
-
-## demo/
-
-`demorpy0/1/2.rpy`, converted from the archive by `tools/convert_demos.py`. Despite the extension
-these are TOML text; the game's replay reader only writes and reads this form now. `replay/*.rpy`
-next to the executable uses the same format, and `score.toml` (also next to the executable) is a
-plain TOML score file. See [docs/11-replay-score-design.md](../docs/11-replay-score-design.md).
-
-## image/
-
-The 31 title/select/ending/result/music-room backgrounds. They are **not** ANM sprites: each one is
-a standalone full-screen surface loaded through `AnmManager::LoadSurface`, so they live in their own
-directory instead of an `anm/` entry. `LoadSurface` rewrites any `*.jpg` logical path (including the
-ones embedded in `.end` scripts) to `image/<basename>.png`.
-
-The PNGs are lossless: they were decoded with SDL_image's stb JPEG decoder and written as RGB PNG
-with alpha removed, so the pixels are exactly what the game used to decode at runtime. The images
-are still the original artwork; they are carried here for the same reason as the MIDI files.
+- [Assets and pipeline](../docs/04-assets.md)
+- [Script/data systems](../docs/05-scripting.md)
+- [ANM manual](../docs/dev/anm/README.md)
+- [STD manual](../docs/dev/std/README.md)
+- [MSG/END manual](../docs/dev/msg-end/README.md)
+- [i18n](../docs/dev/i18n/README.md)

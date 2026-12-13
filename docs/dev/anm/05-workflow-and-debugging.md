@@ -108,14 +108,13 @@ bash tools/build.sh
 bash tools/assemble.sh
 ```
 
-本机常用的是 `build/compile.sh` 和 `build/assemble.sh`（仓库里被 gitignore 的辅助脚本）；正式命令以 `tools/` 为准。
+本机可直接用 `cmake --build build/x64`，组装用 `bash tools/assemble_run.sh`。
 
 运行目录是：
 
 ```text
 build/run/
     th07.exe
-    th07.data/
     assets/
     thbgm.dat
 ```
@@ -124,12 +123,7 @@ build/run/
 
 ## 4. 看日志确认加载
 
-启动后看 `build/run/log.txt`：
-
-```text
-anm eff01: animation.json (1 entries)
-anm myfx: animation.json (2 entries)
-```
+启动后看 `build/run/log.txt`；ANM 加载成功不再逐条打印，解析失败会写错误。
 
 如果文件解析失败：
 

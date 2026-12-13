@@ -51,6 +51,7 @@ docs/           本文档；dev/ 下是面向开发者的手册
 | [10-完成度与问题](10-status.md) | 完成度矩阵、已知问题、后续建议 |
 | [11-回放与成绩](11-replay-score-design.md) | `.rpy` 与 `score.toml` 格式 |
 | [12-ANM 现代化](12-anm-modern-plan.md) | 当前 ANM 实现与验证结果 |
+| [13-源码审计](13-source-audit.md) | 114 个源文件的职责、耦合、冗余/合并与潜在问题；后续优化的路线图 |
 
 开发者手册：
 

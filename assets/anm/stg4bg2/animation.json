@@ -1,0 +1,120 @@
+{
+  "format": "th07-anm/1",
+  "entries": [
+    {
+      "id": 0,
+      "texture": "texture_0.png",
+      "size": [
+        512,
+        256
+      ],
+      "texture_format": 1,
+      "sprites": {
+        "0": [
+          1,
+          1,
+          382,
+          254
+        ]
+      },
+      "clips": [
+        {
+          "slot": 0,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "pos": [
+                      32.0,
+                      16.0,
+                      0.9800000190734863
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "anchor": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "scale": [
+                      1.0052355527877808,
+                      1.7637795209884644
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "color": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 512
+                },
+                {
+                  "at": 512,
+                  "tween": {
+                    "color": {
+                      "to": 16777215,
+                      "duration": 600,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 512,
+                  "set": {
+                    "uv_velocity_x": 6.103515625e-05
+                  }
+                },
+                {
+                  "at": 512,
+                  "until": 3908
+                },
+                {
+                  "at": 3908,
+                  "tween": {
+                    "color": {
+                      "to": 0,
+                      "duration": 400,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 3908,
+                  "until": 4308
+                },
+                {
+                  "at": 4308,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

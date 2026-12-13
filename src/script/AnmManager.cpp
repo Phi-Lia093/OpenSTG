@@ -19,9 +19,7 @@
 #include "core/ZunMath.hpp"
 #include "render/ZunGraphics.hpp"
 #include "core/utils.hpp"
-#include "script/AnmEntryFile.hpp"
-#include "script/AnmOp.hpp"
-#include "script/AnmScript.hpp"
+#include "script/AnmModern.hpp"
 
 AnmManager *g_AnmManager;
 
@@ -203,7 +201,7 @@ i32 AnmManager::LoadAnms(i32 anmIdx, const char *path, i32 spriteIdxOffset)
     this->currentAnmName[sizeof(this->currentAnmName) - 1] = '\0';
 
     i32 startIdx = anmIdx;
-    const int entryCount = AnmEntryFile::Count(this->currentAnmName);
+    const int entryCount = AnmModern::Count(this->currentAnmName);
     if (entryCount <= 0)
     {
         g_GameErrorContext.Fatal("アニメ %s の記述が見つかりません\n", this->currentAnmName);
@@ -212,9 +210,11 @@ i32 AnmManager::LoadAnms(i32 anmIdx, const char *path, i32 spriteIdxOffset)
 
     for (i32 index = 0; index < entryCount; index++)
     {
-        AnmEntryFile::Entry description;
+        AnmModern::EntryDesc description;
         std::string error;
-        if (!AnmEntryFile::Load(this->currentAnmName, index, description, error))
+        const bool loaded =
+            AnmModern::LoadEntry(this->currentAnmName, index, description, error);
+        if (!loaded)
         {
             g_GameErrorContext.Fatal("%s\n", error.c_str());
             this->anmFiles[startIdx].childCount = anmIdx - startIdx;
@@ -235,7 +235,7 @@ i32 AnmManager::LoadAnms(i32 anmIdx, const char *path, i32 spriteIdxOffset)
     return ZUN_SUCCESS;
 }
 
-i32 AnmManager::LoadAnm(i32 textureIdx, const AnmEntryFile::Entry &description,
+i32 AnmManager::LoadAnm(i32 textureIdx, const AnmModern::EntryDesc &description,
                         i32 spriteIdxOffset, i32 entryIndex)
 {
     AnmLoadedSprite loadedSprite;
@@ -286,7 +286,7 @@ i32 AnmManager::LoadAnm(i32 textureIdx, const AnmEntryFile::Entry &description,
 
     for (i = 0; i < (i32)description.sprites.size(); i++)
     {
-        const AnmEntryFile::Sprite &rawSprite = description.sprites[i];
+        const AnmModern::Sprite &rawSprite = description.sprites[i];
         loadedSprite.sourceFileIndex = textureIdx;
         loadedSprite.cols = (f32)texWidth / (f32)description.width;
         loadedSprite.rows = (f32)texHeight / (f32)description.height;
@@ -316,7 +316,7 @@ i32 AnmManager::LoadAnm(i32 textureIdx, const AnmEntryFile::Entry &description,
 
     for (i32 scriptIdx = 0; scriptIdx < (i32)description.scripts.size(); scriptIdx++)
     {
-        const AnmEntryFile::Script &script = description.scripts[scriptIdx];
+        const AnmModern::ScriptSlot &script = description.scripts[scriptIdx];
         if (script.index + spriteIdxOffset >= ARRAY_SIZE_SIGNED(this->sprites))
         {
             g_GameErrorContext.Fatal("アニメが格納できません。テーブルが不足しています\n");
@@ -499,6 +499,7 @@ void AnmManager::SetAndExecuteScript(AnmVm *vm, bool hasScript)
 {
     if (!hasScript)
     {
+        AnmModern::Release(vm);
         // Nothing to run in this slot, so the VM is cleared and draws nothing -- which is what a
         // slot with no stream did before. Deliberately not memset: the slot number was just
         // written to this VM and the caller still needs it.
@@ -522,12 +523,7 @@ void AnmManager::SetAndExecuteScript(AnmVm *vm, bool hasScript)
         if (vm->anmFileIdx >= 0 && vm->anmFileIdx < ARRAY_SIZE_SIGNED(this->scriptOrigins))
         {
             const ScriptOrigin &origin = this->scriptOrigins[vm->anmFileIdx];
-            if (AnmScript::ShouldUseLua(vm->anmFileIdx))
-            {
-                if (!AnmScript::Start(vm, origin.anmName, origin.entryIndex, origin.streamIndex))
-                {
-                }
-            }
+            AnmModern::Start(vm, origin.anmName, origin.entryIndex, origin.streamIndex);
         }
 
         ExecuteScript(vm);
@@ -1388,43 +1384,6 @@ i32 *AnmVm::GetVar(i32 *paramId, u16 mask, u32 idx)
     }
 }
 
-void AnmManager::JumpConditional(AnmVm *vm, const AnmRawInstr *instr)
-{
-    // The twelve conditional jumps carry (value, value, target, time) and land here when the
-    // comparison succeeds. The body was the `jump:` label inside ExecuteScript.
-    vm->currentTimeInScript = instr->args[3].i;
-    vm->currentInstruction =
-        (AnmRawInstr *)((u8 *)vm->beginningOfScript + instr->args[2].i);
-}
-
-void AnmManager::StartPositionInterp(AnmVm *vm, const AnmRawInstr *instr, i32 easeMode)
-{
-    // The three POS_TIME_* opcodes set their easing and then run this. The body was the
-    // `interp_pos:` label inside ExecuteScript.
-    vm->easeModes[0] = (i8)easeMode;
-
-    if (!vm->useOffset)
-    {
-        vm->posInterpInitial = vm->pos;
-    }
-    else
-    {
-        vm->posInterpInitial = vm->offset;
-    }
-
-    vm->posInterpFinal = ZunVec3(
-        ((instr->flags & (1 << 0)) != 0) ? vm->GetFloatVarValue(instr->args[0].f)
-                                         : instr->args[0].f,
-        ((instr->flags & (1 << 1)) != 0) ? vm->GetFloatVarValue(instr->args[1].f)
-                                         : instr->args[1].f,
-        ((instr->flags & (1 << 2)) != 0) ? vm->GetFloatVarValue(instr->args[2].f)
-                                         : instr->args[2].f);
-    vm->interpEndTimes[0] =
-        ((instr->flags & (1 << 3)) != 0) ? vm->GetVarValue(instr->args[3].i)
-                                         : instr->args[3].i;
-    vm->interpStartTimes[0] = 0;
-}
-
 
 
 
@@ -1457,11 +1416,10 @@ i32 AnmManager::ExecuteScript(AnmVm *vm)
         return 0;
     }
 
-    // A VM whose slot runs through Lua takes that path for the whole frame: the coroutine holds
-    // the position, at(t) holds the time comparison, and AnmOp::Run is reached from the runtime.
-    // Everything after the instruction stream -- the interpolation update at `stop:` -- still
-    // runs, because it is the same for both forms.
-    if (!AnmScript::HasCoroutine(vm) && vm->anmFileIdx >= 0 &&
+    // A VM that was copied from another one: AssignVm copies the structure, but the modern
+    // playback lives outside it, against the VM's address. Start the stream named by the slot
+    // again, which is what the binary interpreter's copied instruction pointer did.
+    if (!AnmModern::Active(vm) && vm->anmFileIdx >= 0 &&
         vm->anmFileIdx < ARRAY_SIZE_SIGNED(this->scriptOrigins))
     {
         // A VM that was copied from another one.
@@ -1476,17 +1434,15 @@ i32 AnmManager::ExecuteScript(AnmVm *vm)
         // Bullets are made this way, one copy per bullet from a per-type template, which is why
         // they were the only thing that drew wrong.
         const ScriptOrigin &origin = this->scriptOrigins[vm->anmFileIdx];
-        if (origin.anmName[0] != '\0' && AnmScript::ShouldUseLua(vm->anmFileIdx))
+        if (origin.anmName[0] != '\0')
         {
-            AnmScript::Start(vm, origin.anmName, origin.entryIndex, origin.streamIndex);
+            AnmModern::Start(vm, origin.anmName, origin.entryIndex, origin.streamIndex);
         }
     }
 
-    if (AnmScript::HasCoroutine(vm))
+    if (AnmModern::Active(vm))
     {
-        // Recorded before and after: a VM that enters here and never reaches the dump below is
-        // stuck in the runtime rather than in the per-frame update.
-        const i32 ended = AnmScript::Run(vm, (i32)vm->currentTimeInScript.GetCurrent());
+        const i32 ended = AnmModern::Run(vm) ? 1 : 0;
         if (ended)
         {
             vm->currentInstruction = NULL;

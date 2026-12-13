@@ -1,0 +1,2174 @@
+{
+  "format": "th07-anm/1",
+  "entries": [
+    {
+      "id": 0,
+      "texture": "texture_0.png",
+      "size": [
+        256,
+        256
+      ],
+      "texture_format": 5,
+      "sprites": {
+        "0": [
+          0,
+          0,
+          32,
+          48
+        ],
+        "1": [
+          32,
+          0,
+          32,
+          48
+        ],
+        "2": [
+          64,
+          0,
+          32,
+          48
+        ],
+        "3": [
+          96,
+          0,
+          32,
+          48
+        ],
+        "4": [
+          0,
+          48,
+          32,
+          48
+        ],
+        "5": [
+          32,
+          48,
+          32,
+          48
+        ],
+        "6": [
+          64,
+          48,
+          32,
+          48
+        ],
+        "7": [
+          96,
+          48,
+          32,
+          48
+        ],
+        "8": [
+          128,
+          48,
+          32,
+          48
+        ],
+        "9": [
+          160,
+          48,
+          32,
+          48
+        ],
+        "10": [
+          192,
+          48,
+          32,
+          48
+        ],
+        "64": [
+          128,
+          0,
+          16,
+          32
+        ],
+        "65": [
+          144,
+          0,
+          16,
+          32
+        ],
+        "66": [
+          1,
+          129,
+          126,
+          126
+        ],
+        "67": [
+          129,
+          129,
+          126,
+          126
+        ],
+        "128": [
+          128,
+          32,
+          16,
+          16
+        ],
+        "129": [
+          144,
+          32,
+          16,
+          16
+        ]
+      },
+      "clips": [
+        {
+          "slot": 0,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 8
+                },
+                {
+                  "at": 8,
+                  "set": {
+                    "sprite": 1
+                  }
+                },
+                {
+                  "at": 8,
+                  "until": 16
+                },
+                {
+                  "at": 16,
+                  "set": {
+                    "sprite": 2
+                  }
+                },
+                {
+                  "at": 16,
+                  "until": 24
+                },
+                {
+                  "at": 24,
+                  "set": {
+                    "sprite": 3
+                  }
+                },
+                {
+                  "at": 24,
+                  "until": 32
+                },
+                {
+                  "at": 0,
+                  "goto": {
+                    "state": 1,
+                    "time": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "end": "exit_hide"
+                }
+              ]
+            },
+            {
+              "ids": [],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 8
+                },
+                {
+                  "at": 8,
+                  "set": {
+                    "sprite": 1
+                  }
+                },
+                {
+                  "at": 8,
+                  "until": 16
+                },
+                {
+                  "at": 16,
+                  "set": {
+                    "sprite": 2
+                  }
+                },
+                {
+                  "at": 16,
+                  "until": 24
+                },
+                {
+                  "at": 24,
+                  "set": {
+                    "sprite": 3
+                  }
+                },
+                {
+                  "at": 24,
+                  "until": 32
+                },
+                {
+                  "at": 0,
+                  "goto": {
+                    "state": 1,
+                    "time": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "end": "exit_hide"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 1,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 4
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 2
+                },
+                {
+                  "at": 2,
+                  "set": {
+                    "sprite": 5
+                  }
+                },
+                {
+                  "at": 2,
+                  "until": 4
+                },
+                {
+                  "at": 4,
+                  "set": {
+                    "sprite": 6
+                  }
+                },
+                {
+                  "at": 4,
+                  "until": 6
+                },
+                {
+                  "at": 6,
+                  "set": {
+                    "sprite": 7
+                  }
+                },
+                {
+                  "at": 6,
+                  "until": 8
+                },
+                {
+                  "at": 8,
+                  "set": {
+                    "sprite": 8
+                  }
+                },
+                {
+                  "at": 8,
+                  "until": 10
+                },
+                {
+                  "at": 10,
+                  "set": {
+                    "sprite": 9
+                  }
+                },
+                {
+                  "at": 10,
+                  "until": 12
+                },
+                {
+                  "at": 12,
+                  "set": {
+                    "sprite": 10
+                  }
+                },
+                {
+                  "at": 12,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 2,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 10
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 2
+                },
+                {
+                  "at": 2,
+                  "set": {
+                    "sprite": 9
+                  }
+                },
+                {
+                  "at": 2,
+                  "until": 4
+                },
+                {
+                  "at": 4,
+                  "set": {
+                    "sprite": 8
+                  }
+                },
+                {
+                  "at": 4,
+                  "until": 6
+                },
+                {
+                  "at": 6,
+                  "set": {
+                    "sprite": 7
+                  }
+                },
+                {
+                  "at": 6,
+                  "until": 8
+                },
+                {
+                  "at": 8,
+                  "set": {
+                    "sprite": 6
+                  }
+                },
+                {
+                  "at": 8,
+                  "until": 10
+                },
+                {
+                  "at": 10,
+                  "set": {
+                    "sprite": 5
+                  }
+                },
+                {
+                  "at": 10,
+                  "until": 12
+                },
+                {
+                  "at": 12,
+                  "set": {
+                    "sprite": 4
+                  }
+                },
+                {
+                  "at": 12,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 8
+                },
+                {
+                  "at": 8,
+                  "set": {
+                    "sprite": 1
+                  }
+                },
+                {
+                  "at": 8,
+                  "until": 16
+                },
+                {
+                  "at": 16,
+                  "set": {
+                    "sprite": 2
+                  }
+                },
+                {
+                  "at": 16,
+                  "until": 24
+                },
+                {
+                  "at": 24,
+                  "set": {
+                    "sprite": 3
+                  }
+                },
+                {
+                  "at": 24,
+                  "until": 32
+                },
+                {
+                  "at": 12,
+                  "goto": {
+                    "state": 1,
+                    "time": 12
+                  }
+                },
+                {
+                  "at": 12,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "end": "exit_hide"
+                }
+              ]
+            },
+            {
+              "ids": [],
+              "at": 12,
+              "events": [
+                {
+                  "at": 12,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 8
+                },
+                {
+                  "at": 8,
+                  "set": {
+                    "sprite": 1
+                  }
+                },
+                {
+                  "at": 8,
+                  "until": 16
+                },
+                {
+                  "at": 16,
+                  "set": {
+                    "sprite": 2
+                  }
+                },
+                {
+                  "at": 16,
+                  "until": 24
+                },
+                {
+                  "at": 24,
+                  "set": {
+                    "sprite": 3
+                  }
+                },
+                {
+                  "at": 24,
+                  "until": 32
+                },
+                {
+                  "at": 12,
+                  "goto": {
+                    "state": 1,
+                    "time": 12
+                  }
+                },
+                {
+                  "at": 12,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "end": "exit_hide"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 3,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "flip_x": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 4
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 2
+                },
+                {
+                  "at": 2,
+                  "set": {
+                    "sprite": 5
+                  }
+                },
+                {
+                  "at": 2,
+                  "until": 4
+                },
+                {
+                  "at": 4,
+                  "set": {
+                    "sprite": 6
+                  }
+                },
+                {
+                  "at": 4,
+                  "until": 6
+                },
+                {
+                  "at": 6,
+                  "set": {
+                    "sprite": 7
+                  }
+                },
+                {
+                  "at": 6,
+                  "until": 8
+                },
+                {
+                  "at": 8,
+                  "set": {
+                    "sprite": 8
+                  }
+                },
+                {
+                  "at": 8,
+                  "until": 10
+                },
+                {
+                  "at": 10,
+                  "set": {
+                    "sprite": 9
+                  }
+                },
+                {
+                  "at": 10,
+                  "until": 12
+                },
+                {
+                  "at": 12,
+                  "set": {
+                    "sprite": 10
+                  }
+                },
+                {
+                  "at": 12,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 4,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "flip_x": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 10
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 2
+                },
+                {
+                  "at": 2,
+                  "set": {
+                    "sprite": 9
+                  }
+                },
+                {
+                  "at": 2,
+                  "until": 4
+                },
+                {
+                  "at": 4,
+                  "set": {
+                    "sprite": 8
+                  }
+                },
+                {
+                  "at": 4,
+                  "until": 6
+                },
+                {
+                  "at": 6,
+                  "set": {
+                    "sprite": 7
+                  }
+                },
+                {
+                  "at": 6,
+                  "until": 8
+                },
+                {
+                  "at": 8,
+                  "set": {
+                    "sprite": 6
+                  }
+                },
+                {
+                  "at": 8,
+                  "until": 10
+                },
+                {
+                  "at": 10,
+                  "set": {
+                    "sprite": 5
+                  }
+                },
+                {
+                  "at": 10,
+                  "until": 12
+                },
+                {
+                  "at": 12,
+                  "set": {
+                    "sprite": 4
+                  }
+                },
+                {
+                  "at": 12,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 8
+                },
+                {
+                  "at": 8,
+                  "set": {
+                    "sprite": 1
+                  }
+                },
+                {
+                  "at": 8,
+                  "until": 16
+                },
+                {
+                  "at": 16,
+                  "set": {
+                    "sprite": 2
+                  }
+                },
+                {
+                  "at": 16,
+                  "until": 24
+                },
+                {
+                  "at": 24,
+                  "set": {
+                    "sprite": 3
+                  }
+                },
+                {
+                  "at": 24,
+                  "until": 32
+                },
+                {
+                  "at": 12,
+                  "goto": {
+                    "state": 1,
+                    "time": 12
+                  }
+                },
+                {
+                  "at": 12,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "end": "exit_hide"
+                }
+              ]
+            },
+            {
+              "ids": [],
+              "at": 12,
+              "events": [
+                {
+                  "at": 12,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 8
+                },
+                {
+                  "at": 8,
+                  "set": {
+                    "sprite": 1
+                  }
+                },
+                {
+                  "at": 8,
+                  "until": 16
+                },
+                {
+                  "at": 16,
+                  "set": {
+                    "sprite": 2
+                  }
+                },
+                {
+                  "at": 16,
+                  "until": 24
+                },
+                {
+                  "at": 24,
+                  "set": {
+                    "sprite": 3
+                  }
+                },
+                {
+                  "at": 24,
+                  "until": 32
+                },
+                {
+                  "at": 12,
+                  "goto": {
+                    "state": 1,
+                    "time": 12
+                  }
+                },
+                {
+                  "at": 12,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "end": "exit_hide"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 5,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 255
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 64
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "z_write": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "scale": [
+                      1.7999999523162842,
+                      1.7999999523162842
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "scale": {
+                      "to": [
+                        1.7999999523162842,
+                        3.0
+                      ],
+                      "duration": 16,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "auto_rotate": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 60
+                },
+                {
+                  "at": 60,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 30,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 60,
+                  "until": 20000
+                },
+                {
+                  "at": 20000,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 6,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 255
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 65
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "z_write": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "scale": [
+                      1.7999999523162842,
+                      1.7999999523162842
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "scale": {
+                      "to": [
+                        1.7999999523162842,
+                        3.0
+                      ],
+                      "duration": 16,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "auto_rotate": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 60
+                },
+                {
+                  "at": 60,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 30,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 60,
+                  "until": 20000
+                },
+                {
+                  "at": 20000,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 7,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 255
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 64
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "z_write": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "scale": [
+                      1.7999999523162842,
+                      3.0
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "scale": {
+                      "to": [
+                        1.7999999523162842,
+                        3.0
+                      ],
+                      "duration": 16,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "auto_rotate": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 150
+                },
+                {
+                  "at": 150,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 30,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 150,
+                  "until": 20000
+                },
+                {
+                  "at": 20000,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 8,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 255
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 65
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "z_write": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "scale": [
+                      1.7999999523162842,
+                      3.0
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "auto_rotate": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 150
+                },
+                {
+                  "at": 150,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 30,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 150,
+                  "until": 20000
+                },
+                {
+                  "at": 20000,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 9,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 66
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "blend": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "z_write": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "alpha": {
+                      "to": 128,
+                      "duration": 30,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "scale": [
+                      6.0,
+                      6.0
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "scale": {
+                      "to": [
+                        0.20000000298023224,
+                        0.20000000298023224
+                      ],
+                      "duration": 90,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 70
+                },
+                {
+                  "at": 70,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 20,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 70,
+                  "until": 90
+                },
+                {
+                  "at": 90,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 10,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 67
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "blend": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "z_write": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 20
+                },
+                {
+                  "at": 20,
+                  "tween": {
+                    "alpha": {
+                      "to": 128,
+                      "duration": 30,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 20,
+                  "set": {
+                    "scale": [
+                      6.0,
+                      6.0
+                    ]
+                  }
+                },
+                {
+                  "at": 20,
+                  "tween": {
+                    "scale": {
+                      "to": [
+                        0.20000000298023224,
+                        0.20000000298023224
+                      ],
+                      "duration": 90,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 20,
+                  "until": 90
+                },
+                {
+                  "at": 90,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 20,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 90,
+                  "until": 110
+                },
+                {
+                  "at": 110,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 11,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 66
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "blend": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "blend": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "z_write": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 40
+                },
+                {
+                  "at": 40,
+                  "tween": {
+                    "alpha": {
+                      "to": 128,
+                      "duration": 30,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 40,
+                  "set": {
+                    "scale": [
+                      0.0,
+                      0.0
+                    ]
+                  }
+                },
+                {
+                  "at": 40,
+                  "tween": {
+                    "scale": {
+                      "to": [
+                        6.0,
+                        6.0
+                      ],
+                      "duration": 90,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 40,
+                  "until": 110
+                },
+                {
+                  "at": 110,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 20,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 110,
+                  "until": 130
+                },
+                {
+                  "at": 130,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 12,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "blend": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 67
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "z_write": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 60
+                },
+                {
+                  "at": 60,
+                  "tween": {
+                    "alpha": {
+                      "to": 128,
+                      "duration": 30,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 60,
+                  "set": {
+                    "scale": [
+                      0.0,
+                      0.0
+                    ]
+                  }
+                },
+                {
+                  "at": 60,
+                  "tween": {
+                    "scale": {
+                      "to": [
+                        6.0,
+                        6.0
+                      ],
+                      "duration": 90,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 60,
+                  "until": 130
+                },
+                {
+                  "at": 130,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 20,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 130,
+                  "until": 150
+                },
+                {
+                  "at": 150,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 13,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 66
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "blend": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "z_write": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "angle_velocity": [
+                      0.0,
+                      0.0,
+                      0.06544984877109528
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "alpha": {
+                      "to": 196,
+                      "duration": 30,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 280
+                },
+                {
+                  "at": 280,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 20,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 280,
+                  "until": 300
+                },
+                {
+                  "at": 300,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 14,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 67
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "blend": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "z_write": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "angle_velocity": [
+                      0.0,
+                      0.0,
+                      -0.09817477315664291
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "alpha": {
+                      "to": 196,
+                      "duration": 30,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 280
+                },
+                {
+                  "at": 280,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 20,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 280,
+                  "until": 300
+                },
+                {
+                  "at": 300,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 64,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 96
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 64
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "z_write": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "scale": [
+                      1.5,
+                      1.5
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "auto_rotate": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 20000
+                },
+                {
+                  "at": 20000,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 65,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 96
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 65
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "z_write": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "scale": [
+                      1.5,
+                      1.5
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "auto_rotate": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 20000
+                },
+                {
+                  "at": 20000,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 96,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "blend": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 64
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 96
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 20,
+                      "ease": "in_quart"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "scale": {
+                      "to": [
+                        8.0,
+                        0.10000000149011612
+                      ],
+                      "duration": 20,
+                      "ease": "out_quad"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "z_write": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "auto_rotate": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 20
+                },
+                {
+                  "at": 20,
+                  "end": "exit_hide"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 97,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "blend": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 65
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 96
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 20,
+                      "ease": "in_quart"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "scale": {
+                      "to": [
+                        8.0,
+                        0.10000000149011612
+                      ],
+                      "duration": 20,
+                      "ease": "out_quad"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "z_write": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "auto_rotate": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 20
+                },
+                {
+                  "at": 20,
+                  "end": "exit_hide"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 128,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 128
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 10000
+                },
+                {
+                  "at": 0,
+                  "goto": {
+                    "state": 1,
+                    "time": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "end": "exit_hide"
+                }
+              ]
+            },
+            {
+              "ids": [],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 128
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 10000
+                },
+                {
+                  "at": 0,
+                  "goto": {
+                    "state": 1,
+                    "time": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "end": "exit_hide"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 129,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 128
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 10000
+                },
+                {
+                  "at": 0,
+                  "goto": {
+                    "state": 1,
+                    "time": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "end": "exit_hide"
+                }
+              ]
+            },
+            {
+              "ids": [],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 128
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 10000
+                },
+                {
+                  "at": 0,
+                  "goto": {
+                    "state": 1,
+                    "time": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "end": "exit_hide"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

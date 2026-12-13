@@ -1,0 +1,153 @@
+{
+  "format": "th07-anm/1",
+  "entries": [
+    {
+      "id": 0,
+      "texture": "texture_0.png",
+      "size": [
+        512,
+        512
+      ],
+      "texture_format": 1,
+      "sprites": {
+        "0": [
+          1,
+          1,
+          254,
+          254
+        ],
+        "1": [
+          258,
+          2,
+          124,
+          124
+        ],
+        "2": [
+          386,
+          2,
+          124,
+          124
+        ]
+      },
+      "clips": [
+        {
+          "slot": 0,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "camera": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "anchor": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 1,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "camera": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "auto_rotate": 2
+                  }
+                },
+                {
+                  "at": 0,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 2,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 2
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "camera": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "auto_rotate": 2
+                  }
+                },
+                {
+                  "at": 0,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

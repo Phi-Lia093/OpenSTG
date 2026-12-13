@@ -1,0 +1,77 @@
+{
+  "format": "th07-anm/1",
+  "entries": [
+    {
+      "id": 0,
+      "texture": "texture_0.png",
+      "size": [
+        512,
+        512
+      ],
+      "texture_format": 1,
+      "sprites": {
+        "0": [
+          0,
+          0,
+          256,
+          512
+        ],
+        "1": [
+          256,
+          0,
+          256,
+          512
+        ]
+      },
+      "clips": []
+    },
+    {
+      "id": 1,
+      "texture": "texture_1.png",
+      "size": [
+        512,
+        512
+      ],
+      "texture_format": 1,
+      "sprites": {
+        "0": [
+          0,
+          0,
+          256,
+          512
+        ],
+        "1": [
+          256,
+          0,
+          256,
+          512
+        ]
+      },
+      "clips": []
+    },
+    {
+      "id": 2,
+      "texture": "texture_2.png",
+      "size": [
+        512,
+        512
+      ],
+      "texture_format": 1,
+      "sprites": {
+        "0": [
+          0,
+          0,
+          256,
+          512
+        ],
+        "1": [
+          256,
+          0,
+          256,
+          512
+        ]
+      },
+      "clips": []
+    }
+  ]
+}

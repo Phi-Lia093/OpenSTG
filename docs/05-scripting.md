@@ -1,6 +1,6 @@
 # 05 · 脚本系统（ANM / ECL）
 
-游戏里有三套字节码：**ANM**（动画/精灵 VM）、**ECL**（敌机行为 VM）、**`.std`**（关卡背景/相机 VM，仍在 `Stage.cpp` 里直接解释）。本工程把前两套改造成了 Lua，`.std` 原样保留。这一章讲它们现在怎么工作、怎么转出来的、验证到什么程度、还有什么缺口。
+游戏里有三套字节码：**ANM**（动画/精灵 VM）、**ECL**（敌机行为 VM）、**`.std`**（关卡背景/相机 VM，仍在 `Stage.cpp` 里直接解释）。ECL 已改成 Lua；ANM 已改成声明式 JSON 时间轴，旧的 Lua/AnmOp 执行路径已删除；`.std` 原样保留。这一章讲它们现在怎么工作、怎么转出来的、验证到什么程度、还有什么缺口。
 
 ## 1. 设计动机
 
@@ -13,6 +13,11 @@
 代价：运行时依赖 Lua 5.4（静态链接进 exe），并引入了一个"脚本驱动"的调试面。
 
 ## 2. ANM：动画
+
+> ANM 的现代格式见 [12](12-anm-modern-plan.md)。`AnmManager` 只读 `anm/<name>/animation.json`，
+> 用 `AnmModern` 播放器执行声明式 timeline/states；下面的 `AnmEntryFile`/`AnmScript`/`AnmOp`
+> 段落是迁移前的历史说明，相关执行代码已删除；原始 `animation.lua` 已归档到本机
+> `.tools/anm_lua_source/`，只供 `tools/convert_anm.py` 转换，不再进入仓库/运行目录。
 
 ### 2.1 加载路径
 

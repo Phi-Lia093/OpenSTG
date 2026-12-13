@@ -101,7 +101,7 @@ docs/                   本文档
 
 - 工具链：UCRT64 GCC 16.2 + 原生 CMake 4.5.1 + Ninja 1.13.2；
 - 依赖：SDL3 取 MSYS2 静态包（3.4.22），SDL3_image 3.4.10 / SDL3_ttf 3.2.2 / FreeType / Lua 5.4.7 / thdat 从源码构建到 `.tools/static` 与 `.tools/thtk-bin`；
-- 结果：50 个源文件全部编译通过，`build/x64/th07.exe` 链接成功（约 23 MB），`build/run/` 组装完成且 `th07.data/` 裁剪到 26 文件。按工作约束不启动游戏窗口，验证用无头手段完成（编译、ECL/SHT/回放/成绩/全屏图数据校验、路径审计）。
+- 结果：52 个源文件全部编译通过，`build/x64/th07.exe` 链接成功（约 23 MB），`build/run/` 组装完成且 `th07.data/` 裁剪到 26 文件。按工作约束不启动游戏窗口，验证用无头手段完成（编译、ECL/SHT/回放/成绩/全屏图数据校验、ANM 逐帧对比、路径审计）。
 
 构建脚本与依赖细节见 [03-构建系统与依赖](03-build.md)。构建系统已移除 MSVC/i686/图标分支，`tools/` 中的过时脚本也已清理。
 

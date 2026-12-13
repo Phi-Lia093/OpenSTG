@@ -1,0 +1,923 @@
+{
+  "format": "th07-anm/1",
+  "entries": [
+    {
+      "id": 0,
+      "texture": "texture_0.png",
+      "size": [
+        512,
+        512
+      ],
+      "texture_format": 1,
+      "sprites": {
+        "0": [
+          0,
+          1,
+          256,
+          254
+        ],
+        "1": [
+          256,
+          1,
+          256,
+          254
+        ],
+        "2": [
+          0,
+          256,
+          256,
+          256
+        ],
+        "3": [
+          257,
+          257,
+          254,
+          254
+        ]
+      },
+      "clips": [
+        {
+          "slot": 0,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "camera": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "anchor": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 350
+                },
+                {
+                  "at": 350,
+                  "tween": {
+                    "alpha": {
+                      "to": 255,
+                      "duration": 40,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 350,
+                  "until": 390
+                },
+                {
+                  "at": 390,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 1,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "camera": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "anchor": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 350
+                },
+                {
+                  "at": 350,
+                  "tween": {
+                    "alpha": {
+                      "to": 255,
+                      "duration": 40,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 350,
+                  "until": 390
+                },
+                {
+                  "at": 390,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 2,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "rotation": [
+                      0.0,
+                      0.0,
+                      3.1415927410125732
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "color": 12632256
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "camera": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "anchor": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 350
+                },
+                {
+                  "at": 350,
+                  "tween": {
+                    "alpha": {
+                      "to": 160,
+                      "duration": 40,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 350,
+                  "until": 390
+                },
+                {
+                  "at": 390,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 3,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "rotation": [
+                      0.0,
+                      0.0,
+                      3.1415927410125732
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "color": 12632256
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "camera": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "anchor": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 350
+                },
+                {
+                  "at": 350,
+                  "tween": {
+                    "alpha": {
+                      "to": 160,
+                      "duration": 40,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 350,
+                  "until": 390
+                },
+                {
+                  "at": 390,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 4,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "angle_velocity": [
+                      0.0,
+                      0.0,
+                      0.015707964077591896
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "pos": [
+                      224.0,
+                      240.0,
+                      0.0
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "scale": [
+                      2.0,
+                      2.0
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "scale": {
+                      "to": [
+                        1.0,
+                        1.0
+                      ],
+                      "duration": 400,
+                      "ease": "out_quad"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "alpha": {
+                      "to": 255,
+                      "duration": 400,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "pos": {
+                      "to": [
+                        224.0,
+                        168.0,
+                        0.0
+                      ],
+                      "duration": 400,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 400
+                },
+                {
+                  "at": 400,
+                  "tween": {
+                    "alpha": {
+                      "to": 32,
+                      "duration": 400,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 400,
+                  "tween": {
+                    "scale": {
+                      "to": [
+                        1.5,
+                        1.5
+                      ],
+                      "duration": 400,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 400,
+                  "until": 800
+                },
+                {
+                  "at": 800,
+                  "tween": {
+                    "alpha": {
+                      "to": 255,
+                      "duration": 400,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 800,
+                  "tween": {
+                    "scale": {
+                      "to": [
+                        1.0,
+                        1.0
+                      ],
+                      "duration": 400,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 800,
+                  "until": 1200
+                },
+                {
+                  "at": 400,
+                  "goto": {
+                    "state": 1,
+                    "time": 400
+                  }
+                },
+                {
+                  "at": 400,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "end": "exit_hide"
+                }
+              ]
+            },
+            {
+              "ids": [],
+              "at": 400,
+              "events": [
+                {
+                  "at": 400,
+                  "tween": {
+                    "alpha": {
+                      "to": 32,
+                      "duration": 400,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 400,
+                  "tween": {
+                    "scale": {
+                      "to": [
+                        1.5,
+                        1.5
+                      ],
+                      "duration": 400,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 400,
+                  "until": 800
+                },
+                {
+                  "at": 800,
+                  "tween": {
+                    "alpha": {
+                      "to": 255,
+                      "duration": 400,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 800,
+                  "tween": {
+                    "scale": {
+                      "to": [
+                        1.0,
+                        1.0
+                      ],
+                      "duration": 400,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 800,
+                  "until": 1200
+                },
+                {
+                  "at": 400,
+                  "goto": {
+                    "state": 1,
+                    "time": 400
+                  }
+                },
+                {
+                  "at": 400,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "end": "exit_hide"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "texture": "texture_1.png",
+      "size": [
+        512,
+        512
+      ],
+      "texture_format": 1,
+      "sprites": {
+        "-1": [
+          0,
+          0,
+          384,
+          448
+        ]
+      },
+      "clips": [
+        {
+          "slot": 0,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": -1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "pos": [
+                      32.0,
+                      16.0,
+                      0.0
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "anchor": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "color": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 350
+                },
+                {
+                  "at": 350,
+                  "tween": {
+                    "color": {
+                      "to": 16777215,
+                      "duration": 40,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 350,
+                  "until": 390
+                },
+                {
+                  "at": 390,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 1,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": -1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "pos": [
+                      32.0,
+                      16.0,
+                      0.0
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "anchor": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "color": 16777215
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "color": {
+                      "to": 3932415,
+                      "duration": 60,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 60
+                },
+                {
+                  "at": 60,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 2,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": -1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "pos": [
+                      32.0,
+                      16.0,
+                      0.0
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "anchor": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "color": 3932415
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "color": {
+                      "to": 16711700,
+                      "duration": 60,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 60
+                },
+                {
+                  "at": 60,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 3,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": -1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "pos": [
+                      32.0,
+                      16.0,
+                      0.0
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "anchor": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "color": 16711700
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "color": {
+                      "to": 16711935,
+                      "duration": 60,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 60
+                },
+                {
+                  "at": 60,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 4,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": -1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "pos": [
+                      32.0,
+                      16.0,
+                      0.0
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "anchor": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 255
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "color": 16711935
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "alpha": {
+                      "to": 128,
+                      "duration": 60,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "color": {
+                      "to": 255,
+                      "duration": 60,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 60
+                },
+                {
+                  "at": 60,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

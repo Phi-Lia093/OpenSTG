@@ -1,0 +1,485 @@
+{
+  "format": "th07-anm/1",
+  "entries": [
+    {
+      "id": 0,
+      "texture": "@",
+      "size": [
+        512,
+        512
+      ],
+      "texture_format": 3,
+      "sprites": {
+        "0": [
+          0,
+          0,
+          128,
+          128
+        ],
+        "1": [
+          128,
+          0,
+          384,
+          448
+        ],
+        "2": [
+          128,
+          0,
+          32,
+          32
+        ]
+      },
+      "clips": [
+        {
+          "slot": 0,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "scale": [
+                      3.0,
+                      3.5
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "anchor": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "color": 1097952
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "alpha": {
+                      "to": 255,
+                      "duration": 30,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 30
+                },
+                {
+                  "at": 30,
+                  "end": "hold"
+                },
+                {
+                  "at": 30,
+                  "set_clock": 30
+                },
+                {
+                  "at": 30,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 30,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 30,
+                  "until": 60
+                },
+                {
+                  "at": 60,
+                  "end": "hold_hide"
+                },
+                {
+                  "at": 60,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "end": "exit_hide"
+                }
+              ]
+            },
+            {
+              "ids": [
+                1
+              ],
+              "at": 30,
+              "events": [
+                {
+                  "at": 30,
+                  "set_clock": 30
+                },
+                {
+                  "at": 30,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 30,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 30,
+                  "until": 60
+                },
+                {
+                  "at": 60,
+                  "end": "hold_hide"
+                },
+                {
+                  "at": 60,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "end": "exit_hide"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 1,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "anchor": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "angle_velocity": [
+                      0.0,
+                      0.0,
+                      0.10471975803375244
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 255
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "alpha": {
+                      "to": 160,
+                      "duration": 60,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "color": 16777215
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "color": {
+                      "to": 8437984,
+                      "duration": 60,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "scale": [
+                      1.0,
+                      1.0
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "scale": {
+                      "to": [
+                        0.4000000059604645,
+                        0.4000000059604645
+                      ],
+                      "duration": 60,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "pos": [
+                      32.0,
+                      16.0,
+                      0.0
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "pos": {
+                      "to": [
+                        48.0,
+                        128.0,
+                        0.0
+                      ],
+                      "duration": 60,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 60
+                },
+                {
+                  "at": 60,
+                  "set": {
+                    "angle_velocity": [
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  }
+                },
+                {
+                  "at": 60,
+                  "set": {
+                    "rotation": [
+                      0.0,
+                      0.0,
+                      0.0
+                    ]
+                  }
+                },
+                {
+                  "at": 60,
+                  "end": "hold"
+                },
+                {
+                  "at": 60,
+                  "set_clock": 60
+                },
+                {
+                  "at": 60,
+                  "end": "exit_hide"
+                }
+              ]
+            },
+            {
+              "ids": [
+                1
+              ],
+              "at": 60,
+              "events": [
+                {
+                  "at": 60,
+                  "set_clock": 60
+                },
+                {
+                  "at": 60,
+                  "end": "exit_hide"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 2,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 2
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 1
+                },
+                {
+                  "at": 1,
+                  "wait_input": "int2_1"
+                },
+                {
+                  "at": 1,
+                  "tween": {
+                    "scale": {
+                      "to": [
+                        0.0,
+                        0.0
+                      ],
+                      "duration": 60,
+                      "ease": "in_quad"
+                    }
+                  }
+                },
+                {
+                  "at": 1,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 60,
+                      "ease": "in_quad"
+                    }
+                  }
+                },
+                {
+                  "at": 1,
+                  "set": {
+                    "angle_velocity": [
+                      0.02617993950843811,
+                      0.02617993950843811,
+                      0.02617993950843811
+                    ]
+                  }
+                },
+                {
+                  "at": 1,
+                  "until": 61
+                },
+                {
+                  "at": 61,
+                  "end": "exit_hide"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 3,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 2
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 1
+                },
+                {
+                  "at": 1,
+                  "wait_input": "int2_1"
+                },
+                {
+                  "at": 1,
+                  "tween": {
+                    "scale": {
+                      "to": [
+                        0.0,
+                        0.0
+                      ],
+                      "duration": 60,
+                      "ease": "in_quad"
+                    }
+                  }
+                },
+                {
+                  "at": 1,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 60,
+                      "ease": "in_quad"
+                    }
+                  }
+                },
+                {
+                  "at": 1,
+                  "set": {
+                    "angle_velocity": [
+                      0.02617993950843811,
+                      0.02617993950843811,
+                      0.02617993950843811
+                    ]
+                  }
+                },
+                {
+                  "at": 1,
+                  "until": 61
+                },
+                {
+                  "at": 61,
+                  "end": "exit_hide"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

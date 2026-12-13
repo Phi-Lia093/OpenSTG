@@ -1,0 +1,494 @@
+{
+  "format": "th07-anm/1",
+  "entries": [
+    {
+      "id": 0,
+      "texture": "texture_0.png",
+      "size": [
+        512,
+        512
+      ],
+      "texture_format": 1,
+      "sprites": {
+        "0": [
+          0,
+          0,
+          256,
+          128
+        ],
+        "1": [
+          0,
+          128,
+          256,
+          128
+        ],
+        "2": [
+          0,
+          256,
+          256,
+          128
+        ],
+        "3": [
+          0,
+          384,
+          256,
+          128
+        ],
+        "4": [
+          257,
+          1,
+          126,
+          126
+        ],
+        "5": [
+          257,
+          257,
+          254,
+          254
+        ]
+      },
+      "clips": [
+        {
+          "slot": 0,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "camera": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "anchor": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 400
+                },
+                {
+                  "at": 400,
+                  "set": {
+                    "alpha": 255
+                  }
+                },
+                {
+                  "at": 400,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 320,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 400,
+                  "until": 720
+                },
+                {
+                  "at": 720,
+                  "tween": {
+                    "alpha": {
+                      "to": 255,
+                      "duration": 60,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 720,
+                  "until": 780
+                },
+                {
+                  "at": 780,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 1,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "camera": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "anchor": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 400
+                },
+                {
+                  "at": 400,
+                  "set": {
+                    "alpha": 255
+                  }
+                },
+                {
+                  "at": 400,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 320,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 400,
+                  "until": 720
+                },
+                {
+                  "at": 720,
+                  "tween": {
+                    "alpha": {
+                      "to": 255,
+                      "duration": 60,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 720,
+                  "until": 780
+                },
+                {
+                  "at": 780,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 2,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 2
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "camera": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "anchor": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 400
+                },
+                {
+                  "at": 400,
+                  "set": {
+                    "alpha": 255
+                  }
+                },
+                {
+                  "at": 400,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 320,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 400,
+                  "until": 720
+                },
+                {
+                  "at": 720,
+                  "tween": {
+                    "alpha": {
+                      "to": 255,
+                      "duration": 60,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 720,
+                  "until": 780
+                },
+                {
+                  "at": 780,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 3,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "camera": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "anchor": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 400
+                },
+                {
+                  "at": 400,
+                  "set": {
+                    "alpha": 255
+                  }
+                },
+                {
+                  "at": 400,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 320,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 400,
+                  "until": 720
+                },
+                {
+                  "at": 720,
+                  "tween": {
+                    "alpha": {
+                      "to": 255,
+                      "duration": 60,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 720,
+                  "until": 780
+                },
+                {
+                  "at": 780,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 4,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 4
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "camera": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "alpha": {
+                      "to": 255,
+                      "duration": 240,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "rotation": [
+                      0.0,
+                      0.0,
+                      -1.5707963705062866
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 30000
+                },
+                {
+                  "at": 30000,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 5,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 5
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "camera": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "z_write": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "anchor": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 700
+                },
+                {
+                  "at": 700,
+                  "tween": {
+                    "alpha": {
+                      "to": 255,
+                      "duration": 240,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 700,
+                  "until": 950
+                },
+                {
+                  "at": 950,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

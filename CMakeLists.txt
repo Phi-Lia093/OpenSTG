@@ -43,6 +43,7 @@ set(SOURCES
     src/data/ConfigFile.cpp
     src/data/EmbeddedAssets.cpp
     src/data/FileSystem.cpp
+    src/data/Json.cpp
     src/data/ReplayManager.cpp
     src/data/ReplayFormat.cpp
     src/data/ScoreFormat.cpp
@@ -58,10 +59,8 @@ set(SOURCES
     src/main.cpp
     src/render/GL.cpp
     src/script/AnmManager.cpp
-    src/script/AnmOp.cpp
-    src/script/AnmScript.cpp
+    src/script/AnmModern.cpp
     src/script/EclOpcodeNames.cpp
-    src/script/AnmEntryFile.cpp
     src/script/AnmVm.cpp
     src/script/EclManager.cpp
     src/script/EclScript.cpp

@@ -1,0 +1,91 @@
+{
+  "format": "th07-anm/1",
+  "entries": [
+    {
+      "id": 0,
+      "texture": "texture_0.png",
+      "size": [
+        512,
+        512
+      ],
+      "texture_format": 3,
+      "sprites": {
+        "0": [
+          0,
+          0,
+          384,
+          448
+        ]
+      },
+      "clips": [
+        {
+          "slot": 0,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "anchor": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "pos": [
+                      32.0,
+                      16.0,
+                      0.0
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "end": "hold"
+                },
+                {
+                  "at": 0,
+                  "set_clock": 0
+                },
+                {
+                  "at": 0,
+                  "end": "exit_hide"
+                }
+              ]
+            },
+            {
+              "ids": [
+                1
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "set_clock": 0
+                },
+                {
+                  "at": 0,
+                  "end": "exit_hide"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

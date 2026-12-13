@@ -12,7 +12,7 @@ the archive dependency shrinks as the modernisation progresses.
 
 | Path | What it is |
 | --- | --- |
-| `anm/` | Every animation: the Lua description, the scripts as Lua functions, and the textures as PNG |
+| `anm/` | Animations: every entry uses the declarative `animation.json`; `animation.lua` is kept only as the converter's source, textures as PNG |
 | `ecl/` | Enemy scripts and stage timelines: one file per stage, `host.lua` for the runtime API |
 | `sht/` | Player shot data: one TOML file per shot type and focus state |
 | `demo/` | The three attract-mode replays, in the text replay format (TOML content, `.rpy` name) |
@@ -43,14 +43,16 @@ as well.
 Each animation is a directory:
 
     anm/<name>/
-        animation.lua     description, sprites and every script
+        animation.json    declarative entries, sprites and clips
         texture_0.png     the texture for entry 0
         texture_1.png     the texture for entry 1
         ...
 
-`animation.lua` is source: it can be read, edited and reasoned about without anything converting
-it first. The game reads only this. The format and the runtime API are documented in
-[docs/05-scripting.md](../docs/05-scripting.md).
+`animation.json` is the source the game reads: entries, sprite rectangles, and named clips made
+of timeline events. It was generated from the old opcode-per-instruction Lua by
+`tools/convert_anm.py`; the original Lua files are archived outside the repository in
+`.tools/anm_lua_source/` for regeneration only. See
+[docs/12-anm-modern-plan.md](../docs/12-anm-modern-plan.md).
 
 ## ecl/
 

@@ -1,0 +1,93 @@
+{
+  "format": "th07-anm/1",
+  "entries": [
+    {
+      "id": 0,
+      "texture": "texture_0.png",
+      "size": [
+        256,
+        256
+      ],
+      "texture_format": 1,
+      "sprites": {
+        "0": [
+          1,
+          1,
+          254,
+          254
+        ]
+      },
+      "clips": [
+        {
+          "slot": 0,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "camera": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "anchor": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "auto_rotate": 2
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 7250
+                },
+                {
+                  "at": 7250,
+                  "tween": {
+                    "alpha": {
+                      "to": 255,
+                      "duration": 400,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 7250,
+                  "until": 17250
+                },
+                {
+                  "at": 17250,
+                  "end": "exit"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

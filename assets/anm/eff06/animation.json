@@ -1,0 +1,262 @@
+{
+  "format": "th07-anm/1",
+  "entries": [
+    {
+      "id": 0,
+      "texture": "texture_0.png",
+      "size": [
+        256,
+        256
+      ],
+      "texture_format": 3,
+      "sprites": {
+        "0": [
+          0,
+          0,
+          384,
+          448
+        ]
+      },
+      "clips": [
+        {
+          "slot": 0,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "anchor": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "pos": [
+                      32.0,
+                      16.0,
+                      0.5
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "alpha": {
+                      "to": 255,
+                      "duration": 60,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "uv_delta_y": 0.008333333767950535
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 1
+                },
+                {
+                  "at": 0,
+                  "goto": {
+                    "state": 1,
+                    "time": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "end": "exit_hide"
+                }
+              ]
+            },
+            {
+              "ids": [],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "set": {
+                    "uv_delta_y": 0.008333333767950535
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 1
+                },
+                {
+                  "at": 0,
+                  "goto": {
+                    "state": 1,
+                    "time": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "end": "exit_hide"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "texture": "texture_1.png",
+      "size": [
+        256,
+        256
+      ],
+      "texture_format": 5,
+      "sprites": {
+        "0": [
+          0,
+          0,
+          256,
+          256
+        ]
+      },
+      "clips": [
+        {
+          "slot": 0,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "anchor": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "pos": [
+                      32.0,
+                      16.0,
+                      0.5
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "tween": {
+                    "alpha": {
+                      "to": 224,
+                      "duration": 60,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "scale": [
+                      1.5,
+                      1.75
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 10000
+                },
+                {
+                  "at": 0,
+                  "goto": {
+                    "state": 1,
+                    "time": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "end": "exit_hide"
+                }
+              ]
+            },
+            {
+              "ids": [],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 10000
+                },
+                {
+                  "at": 0,
+                  "goto": {
+                    "state": 1,
+                    "time": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "end": "exit_hide"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

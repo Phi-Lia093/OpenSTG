@@ -1,6 +1,6 @@
 #pragma once
 
-#include "script/AnmEntryFile.hpp"
+#include "script/AnmModern.hpp"
 #include "script/AnmVm.hpp"
 
 #include <SDL3/SDL.h>
@@ -166,17 +166,6 @@ struct AnmManager
 
     // The two pieces of ExecuteScript that several opcodes share.
     //
-    // They were labels inside the switch that the cases jumped to with goto. A Lua method
-    // cannot jump into another function's body, so they become calls; the code they run is
-    // unchanged, and the cases that reach them differ only in what they set first.
-    //
-    // JumpTo takes the target and time from the instruction's own arguments -- args[2] and
-    // args[3] -- which is where all twelve conditional jumps carry them.
-    void JumpConditional(AnmVm *vm, const AnmRawInstr *instr);
-    // StartPositionInterp starts a position interpolation with the given easing; the three
-    // POS_TIME_* opcodes differ only in that number.
-    void StartPositionInterp(AnmVm *vm, const AnmRawInstr *instr, i32 easeMode);
-
     // Scans for the label a pending interrupt names, moving the VM there.
     //
     // This was the `handle_interrupt:` label, which both STOP and the check before the loop
@@ -188,7 +177,7 @@ struct AnmManager
     // table is a TOML file beside the animation rather than a region inside it.
     // `description` is the entry as anm/<name>/<index>.toml describes it; there is no binary
     // header to pass any more. `entryIndex` names the files that belong to the entry.
-    i32 LoadAnm(i32 textureIdx, const AnmEntryFile::Entry &description, i32 spriteIdxOffset,
+    i32 LoadAnm(i32 textureIdx, const AnmModern::EntryDesc &description, i32 spriteIdxOffset,
                 i32 entryIndex);
     i32 LoadAnms(i32 anmIdx, const char *path, i32 spriteIdxOffset);
     void LoadSprite(u32 spriteIdx, AnmLoadedSprite *sprite);

@@ -1,0 +1,535 @@
+{
+  "format": "th07-anm/1",
+  "entries": [
+    {
+      "id": 0,
+      "texture": "texture_0.png",
+      "size": [
+        512,
+        256
+      ],
+      "texture_format": 5,
+      "sprites": {
+        "0": [
+          0,
+          0,
+          256,
+          48
+        ],
+        "1": [
+          0,
+          48,
+          96,
+          32
+        ],
+        "2": [
+          256,
+          0,
+          256,
+          48
+        ],
+        "3": [
+          0,
+          80,
+          384,
+          24
+        ],
+        "4": [
+          0,
+          104,
+          384,
+          24
+        ],
+        "5": [
+          0,
+          128,
+          128,
+          128
+        ]
+      },
+      "clips": [
+        {
+          "slot": 0,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 5
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "pos": [
+                      224.0,
+                      176.0,
+                      0.0
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "z_write": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "rotation": [
+                      0.0,
+                      0.0,
+                      1.5707963705062866
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 200
+                },
+                {
+                  "at": 200,
+                  "tween": {
+                    "alpha": {
+                      "to": 255,
+                      "duration": 80,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 200,
+                  "tween": {
+                    "rotation": {
+                      "to": [
+                        0.0,
+                        0.0,
+                        0.0
+                      ],
+                      "duration": 90,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 200,
+                  "until": 340
+                },
+                {
+                  "at": 340,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 60,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 340,
+                  "until": 400
+                },
+                {
+                  "at": 400,
+                  "end": "exit_hide"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 1,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "rotation": [
+                      0.0,
+                      0.0,
+                      1.5707963705062866
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "pos": [
+                      111.5,
+                      223.5,
+                      0.0
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 170
+                },
+                {
+                  "at": 170,
+                  "tween": {
+                    "alpha": {
+                      "to": 255,
+                      "duration": 60,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 170,
+                  "tween": {
+                    "pos": {
+                      "to": [
+                        175.5,
+                        223.5,
+                        0.0
+                      ],
+                      "duration": 120,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 170,
+                  "until": 370
+                },
+                {
+                  "at": 370,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 60,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 370,
+                  "until": 430
+                },
+                {
+                  "at": 430,
+                  "end": "exit_hide"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 2,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 1
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "pos": [
+                      128.0,
+                      48.0,
+                      0.0
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 110
+                },
+                {
+                  "at": 110,
+                  "tween": {
+                    "alpha": {
+                      "to": 255,
+                      "duration": 60,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 110,
+                  "tween": {
+                    "pos": {
+                      "to": [
+                        128.0,
+                        160.0,
+                        0.0
+                      ],
+                      "duration": 120,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 110,
+                  "until": 340
+                },
+                {
+                  "at": 340,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 60,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 340,
+                  "until": 400
+                },
+                {
+                  "at": 400,
+                  "end": "exit_hide"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 3,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 2
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "pos": [
+                      367.5,
+                      287.5,
+                      0.0
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 140
+                },
+                {
+                  "at": 140,
+                  "tween": {
+                    "alpha": {
+                      "to": 255,
+                      "duration": 60,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 140,
+                  "tween": {
+                    "pos": {
+                      "to": [
+                        255.5,
+                        287.5,
+                        0.0
+                      ],
+                      "duration": 120,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 140,
+                  "until": 340
+                },
+                {
+                  "at": 340,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 60,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 340,
+                  "until": 400
+                },
+                {
+                  "at": 400,
+                  "end": "exit_hide"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "slot": 4,
+          "states": [
+            {
+              "ids": [
+                0
+              ],
+              "at": 0,
+              "events": [
+                {
+                  "at": 0,
+                  "until": 0
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "sprite": 3
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "rotation": [
+                      0.0,
+                      0.0,
+                      1.5707963705062866
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "pos": [
+                      403.5,
+                      623.5,
+                      0.0
+                    ]
+                  }
+                },
+                {
+                  "at": 0,
+                  "set": {
+                    "alpha": 0
+                  }
+                },
+                {
+                  "at": 0,
+                  "until": 200
+                },
+                {
+                  "at": 200,
+                  "tween": {
+                    "alpha": {
+                      "to": 255,
+                      "duration": 60,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 200,
+                  "tween": {
+                    "pos": {
+                      "to": [
+                        403.5,
+                        239.5,
+                        0.0
+                      ],
+                      "duration": 120,
+                      "ease": "out_quad"
+                    }
+                  }
+                },
+                {
+                  "at": 200,
+                  "until": 400
+                },
+                {
+                  "at": 400,
+                  "tween": {
+                    "alpha": {
+                      "to": 0,
+                      "duration": 60,
+                      "ease": "linear"
+                    }
+                  }
+                },
+                {
+                  "at": 400,
+                  "until": 460
+                },
+                {
+                  "at": 460,
+                  "end": "exit_hide"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -12,7 +12,7 @@
 #
 # The original formats the project has replaced are not copied into th07.data/ any more:
 #
-#   *.anm          animations are assets/anm/<name>/animation.lua + textures
+#   *.anm          animations are assets/anm/<name>/animation.json + textures
 #   ecldataN.ecl   subroutines and timelines are assets/ecl/ecldataN.lua
 #   *.sht          player shot data is assets/sht/<name>.toml
 #   thbgm.fmt      the track table is assets/audio/bgm.toml
@@ -80,7 +80,7 @@ if [ -d "$ROOT/assets" ]; then
   find "$RUN/assets" -name '*.md' -delete
 fi
 for required_asset in sht/ply00a.toml musiccmt.txt ecl/ecldata1.lua \
-                      anm/ascii/animation.lua demo/demorpy0.rpy image/th07logo.png; do
+                      anm/ascii/animation.json demo/demorpy0.rpy image/th07logo.png; do
   if [ ! -f "$RUN/assets/$required_asset" ]; then
     echo "missing required asset: $required_asset"
     exit 1

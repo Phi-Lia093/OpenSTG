@@ -26,7 +26,7 @@
 
 | 路径 | 内容 | 规模 |
 | --- | --- | --- |
-| `anm/` | 63 个动画目录，每个 `animation.lua` + `texture_N.png` | 161 文件、13.1 MB；101 个 entry、984 条脚本流、98 张纹理 |
+| `anm/` | 63 个动画目录：每个都有 `animation.json` + `texture_N.png` | 161 文件；101 个 entry、984 条脚本流、98 张纹理 |
 | `ecl/` | `ecldata1..8.lua`（762 个子程序 + 8 关的 timeline）+ `host.lua`（运行时 API） | 9 文件、1.32 MB |
 | `sht/` | 12 份机体射击数据 `ply*.toml`（Power 等级、弹道、回调索引） | 12 文件、约 174 KB |
 | `demo/` | 3 份 attract demo 回放，文本格式（`demorpyN.rpy`，内容 TOML） | 3 文件、约 78 KB |

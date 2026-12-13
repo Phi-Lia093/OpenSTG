@@ -51,7 +51,8 @@ src/                    游戏源码（109 文件 ≈ 4.36 万行）
   support/              LZSS、Shift-JIS→UTF-8 转换表
 assets/                 项目自有/已转换的内容（提交进仓库，优先于原版数据）
   anm/                  63 个动画目录：animation.lua + texture_N.png
-  ecl/                  ecldata1..8.lua（762 个子程序）+ host.lua
+  ecl/                  ecldata1..8.lua（762 个子程序 + 8 关 timeline）+ host.lua
+  sht/                  12 份机体射击数据 ply*.toml
   audio/                MIDI、se.pcm/se.toml、bgm.toml、MicrosoftGSWavetableSynth.sf2
 tools/                  构建脚本 + 一次性资源转换脚本 + 代码生成
 test/                   ECL 转录器/校验器、headless 对比 harness
@@ -61,7 +62,7 @@ docs/                   本文档
 
 ## 4. 当前做到了什么程度
 
-一句话：**游戏本体完整且可玩；"现代化替换"完成约七成，剩下的主要是 ECL 时间轴、i18n 和收尾清理。**
+一句话：**游戏本体完整且可玩；"现代化替换"完成约七成，剩下的主要是 i18n、`.std` 的后续处理和收尾清理。**
 
 ### 4.1 功能完成度 [源码 + 旧文档]
 
@@ -86,7 +87,8 @@ docs/                   本文档
 | 分辨率 | 固定 640×480 → 任意窗口整数倍 | ✅ 完成（离屏 FBO + letterbox） |
 | 音频 | miniaudio/winmm → SDL3 + 自研 Mixer/合成 | ✅ 完成（流式 PCM + TinySoundFont） |
 | ANM | 二进制 `.anm` + 解释器 → PNG + Lua 协程 | ✅ 完成（运行时不再读 `.anm`） |
-| ECL | 字节码解释器 → Lua 转录 | ◐ 大部分完成：**子程序已全部 Lua 化、解释器循环已删除；但关卡时间轴（timeline）仍从二进制 `.ecl` 读取并解释** |
+| ECL | 字节码解释器 → Lua 转录 | ✅ 完成：子程序与时间轴都在 `assets/ecl/ecldataN.lua`，运行期不再读 `.ecl`，`th07.data` 中已裁剪 |
+| SHT | 二进制机体射击数据 → TOML | ✅ 完成：`assets/sht/ply*.toml`，运行期不再读 `.sht` |
 | i18n | Shift-JIS 内嵌串 → 可翻译表 | ❌ 未开始（文本仍为 Shift-JIS 字面量，运行时转换） |
 | 资源容器 | 散文件 → 可选 ZIP | ❌ 抽象已就位，读取器未实现 |
 
@@ -96,7 +98,7 @@ docs/                   本文档
 
 - 工具链：UCRT64 GCC 16.2 + 原生 CMake 4.5.1 + Ninja 1.13.2；
 - 依赖：SDL3 取 MSYS2 静态包（3.4.22），SDL3_image 3.4.10 / SDL3_ttf 3.2.2 / FreeType / Lua 5.4.7 / thdat 从源码构建到 `.tools/static` 与 `.tools/thtk-bin`；
-- 结果：49 个源文件全部编译通过，`build/x64/th07.exe` 链接成功（约 23 MB），`build/run/` 组装完成，启动冒烟通过（窗口标题正确、生成 `th07.toml`/`log.txt`）。
+- 结果：49 个源文件全部编译通过，`build/x64/th07.exe` 链接成功（约 23 MB），`build/run/` 组装完成且 `th07.data/` 裁剪到 60 文件。按工作约束不启动游戏窗口，验证用无头手段完成（编译、ECL/SHT 资产逐字段比对、路径审计）。
 
 构建脚本与依赖细节见 [03-构建系统与依赖](03-build.md)。构建系统已移除 MSVC/i686/图标分支，`tools/` 中的过时脚本也已清理。
 
@@ -110,5 +112,5 @@ docs/                   本文档
 ## 6. 许可与免责
 
 - 代码与项目自有资产以 **CC0 1.0** 释出（`LICENSE`）。
-- 原版游戏数据（`th07.dat`、`thbgm.dat`、`*.jpg`、`*.std`、`*.sht`、`*.ecl` 等）**不随仓库分发**，需用户自备；仓库只提交项目自己转换/改写过的内容（`assets/`）。
+- 原版游戏数据（`th07.dat`、`thbgm.dat`、`*.jpg`、`*.std`、`*.dat`、`*.end` 等仍在用的文件）**不随仓库分发**，需用户自备。例外是项目有意携带的内容：MIDI 音乐，以及原版音乐室评语 `assets/musiccmt.txt`（暂存 Shift-JIS，待 i18n 重写）。
 - 原游戏版权属 Team Shanghai Alice；本项目与原作者无关。

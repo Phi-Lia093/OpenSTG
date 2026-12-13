@@ -389,19 +389,7 @@ u32 Supervisor::OnDraw(Supervisor *arg)
 
 ZunResult Supervisor::LoadGameData()
 {
-    char verFile[128];
-    if (AssetStore::Open())
-    {
-        sprintf(verFile, "th07_%.4x%c.ver", 256, 98);
-        g_Supervisor.versionData = (char *)FileSystem::OpenFile(verFile, 0);
-        g_Supervisor.versionDataSize = g_LastFileSize;
-        if (!g_Supervisor.versionData)
-        {
-            g_GameErrorContext.Fatal("error : データのバージョンが違います\n");
-            return ZUN_ERROR;
-        }
-    }
-    else
+    if (!AssetStore::Open())
     {
         g_GameErrorContext.Fatal("error : データファイルが存在しません\n");
         return ZUN_ERROR;
@@ -542,7 +530,6 @@ ZunResult Supervisor::AddedCallback(Supervisor *arg)
 
 ZunResult Supervisor::DeletedCallback(Supervisor *arg)
 {
-    SAFE_FREE(g_Supervisor.versionData);
     g_AnmManager->ReleaseVertexBuffer();
     g_AnmManager->ReleaseAnm(ANM_FILE_TEXT);
     AsciiManager::CutChain();

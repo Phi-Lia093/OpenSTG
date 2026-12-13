@@ -16,9 +16,9 @@
 | 配置 | ✅ | ✅ TOML | 无旧 `th07.cfg` 迁移；写回非原子 |
 | 资源容器 | ✅ 散文件 | ✅（ZIP 预留未实现） | `assets/` 优先，`th07.data/` 兜底 |
 | ANM 动画 | ✅ 全部动画可跑 | ✅ PNG + Lua（运行期不读 `.anm`） | **条件跳转未分支**（2 个动画、5 处） |
-| ECL 敌机 | ✅ 8 关 | ◐ 子程序全 Lua；**时间轴仍二进制** | 见 §3.2 |
+| ECL 敌机 | ✅ 8 关 | ✅ 子程序 + 时间轴全 Lua（运行期不读 `.ecl`） | 见 [05](05-scripting.md) §3 |
 | `.std` 关卡 | ✅ | ❌ 仍是字节码解释器 | `Stage.cpp` 第三套 VM |
-| `.sht` 机体 | ✅ | ❌ 仍是二进制 | 数据驱动，不急着改 |
+| `.sht` 机体 | ✅ | ✅ 已转 TOML（`assets/sht/ply*.toml`） | 运行期不再读 `.sht` |
 | 回放 | ✅ 录制/播放/演示 | ◐ 原版格式，但配置结构偏移破坏跨版本兼容 | 见 §3.3 |
 | `score.dat` | ✅ | ◐ 原版二进制格式 | LZSS + XOR + 校验和 |
 | 主菜单/选项 | ✅ | ◐ 键位菜单被移除 | 改窗口/位深会退出而非重启 |
@@ -26,12 +26,12 @@
 | i18n | ❌ | ❌ | 仍是 Shift-JIS 字面量 + 转换 |
 | 调试/验证工具 | ◐ 文档完整 | ❌ 多数不可复现 | headless harness / ANM 验证工具缺失 |
 
-**结论**：作为"游戏"它已经完整（旧文档称移植基底已验证可玩，本工程在其上做了现代化）；作为"持续演进的现代代码库"，剩下的硬骨头是 **ECL 时间轴**、**i18n**、**可复现的验证链**，以及一批结构/工具债。
+**结论**：作为"游戏"它已经完整（旧文档称移植基底已验证可玩，本工程在其上做了现代化）；作为"持续演进的现代代码库"，剩下的硬骨头是 **i18n**、**可复现的验证链**、`.std` 的后续处理，以及一批结构/工具债。
 
 ## 2. 验证状态说明
 
 - 【源码可确认】数据结构、调用关系、脚本/资产格式、构建脚本行为——这些在源码里可以直接核对。
-- 【构建/启动已验证】x86-64 全流程构建成功（49 个源文件、静态链接 exe、`build/run` 组装），启动冒烟 10 秒进程存活、窗口标题正确、生成 `th07.toml`/`log.txt`。细节见 [03-build.md](03-build.md) §6。
+- 【构建已验证】x86-64 全流程构建成功（49 个源文件、静态链接 exe、`build/run` 组装），`th07.data` 裁剪到 60 文件。按当前工作约束不启动游戏窗口，验证改用无头手段：独立 Lua 解释器加载全部 ECL 资产、与二进制逐字段比对（2494 条 timeline 记录一致）；用游戏自己的 TOML 读取器解析 12 份 SHT 配置并与 `.sht` 二进制逐字段比对；以及源码路径字面量审计。细节见 [03-build.md](03-build.md) §6。
 - 【旧文档证据】"移植基底已验证可玩"、"ECL 逐指令比对通过"——来自被删除的设计文档（`0088d9a:docs/*`）和提交历史，无法在当前树复现。
 - 【仍需运行时确认】完整通关、画面/声音实际效果、回放跨版本行为、ANM 条件跳转的可见影响大小——尚未逐项实测。
 
@@ -54,7 +54,6 @@
 | --- | --- | --- |
 | **ANM 条件跳转未被 Lua 分支** | `stg1enm` 的死亡贴图四选一、`etama` 的两处随机分支退化为固定分支；不影响流程/碰撞 | `assets/anm/stg1enm/animation.lua:320,324,328`、`assets/anm/etama/animation.lua:754,1104`；运行时见 `AnmScript.cpp` 忽略 `OpResult::Restart` |
 | **`GameConfiguration` 字段偏移与原版不同** | 回放内嵌配置错位：原版回放的 `slowMode` 会被读成 `effectQuality`、原版 `shotSlow`（默认 1）被当作 `slowMode` 导致回放被拒；本工程回放也会被原版拒绝 | `Supervisor.hpp:106-155` |
-| **ECL 时间轴仍依赖二进制 `.ecl`** | "移除 `.ecl`"这一目标未达成；缺 `.ecl` 无法进关 | `EclManager::Load`、`EnemyManager::RunEclTimeline` |
 | `e:OP141` 无名 | 每次执行记一条错误日志并 no-op（18 处调用）；行为接近原版但不可观测 | 资产 + `EclScript` 名字表 |
 | **配置写在只读目录会启动失败**；写回非原子 | 绿色版通常没问题；崩溃可能损坏配置 | `FileSystem`、`Supervisor::LoadConfig` |
 | **音频双重重采样** | 48 kHz 设备上音高/速度约偏 8.8% | `AudioService::RenderFrames` + `SDLBackend` |
@@ -72,7 +71,7 @@
 - Lua 状态从不关闭；一次完整游玩累积最多 63 个 ANM 状态。
 - `AssetStore`：ZIP 未实现；`Exists/List` 不看 `assets/`；`assets/` 中的空文件会阻止回退。
 - 死代码：`TH07_HEADLESS` 分支、`EclHost.hpp`、`Stage::DrawColoredQuad`、`MainMenu::UpdateMenuDigits`、`isTimeStopped` 路径、`ZUN_RESTART_*` 协议、多个 `unused_*`。
-- `.sht`/模板/时间轴的若干数组访问无边界检查（出厂数据安全）。
+- 时间轴/模板的若干数组访问无边界检查（出厂数据安全）；`.sht` 的 TOML 读取已做 level 范围与回调索引检查。
 
 ### 3.4 P3：构建系统与文档债
 
@@ -80,8 +79,7 @@
 
 仍然存在的：
 
-- `docs/` 在 HEAD 被删除（本套文档已重建）；`assets/README.md` 里 `docs/ANM_TEXT_DESIGN.md`、`docs/ECL.md` 链接悬空。
-- `assets/README.md` 过时：说 `ecldata2..8.ecl` "未转换"（实际 `.lua` 都在）、说第 1 面 35/36 子程序手写（文件里没有对应痕迹）、描述的 `e:compare/e:only/e:jumped` API 是已废弃方案。
+- `docs/` 在 HEAD 被删除（本套文档已重建；`assets/README.md` 也已按现行 ECL/SHT 格式重写，链接指向 `docs/05-scripting.md`）。
 - `test/` 的 headless 对比链不可复现（缺 `.tools/headless/`、`test/vm/`、`EclDebug.hpp`）。
 - exe 没有图标/版本资源——这是清理后的**有意取舍**，不是缺陷。
 - SDL3 直接用 pacman 静态包，与源码构建的 SDL_image/SDL_ttf 之间存在版本耦合：包升级后需 `--deps` 重编。
@@ -95,8 +93,8 @@
 | --- | --- |
 | 音频后端是 `WasapiBackend`（独占优先） | HEAD 换成了 SDL3 音频后端（`backend/SDLBackend.cpp`），WASAPI 后端已删除 |
 | 字体放在 Windows 资源段，用 `FindResourceW` 读 | 字体改成 COFF 目标文件（`th07_font` 符号）嵌入 `.rdata`；图标/RC 分支已在本轮清理中移除 |
-| ECL：二进制解释器已移除，游戏运行 Lua | 子程序确实 Lua 了，但 `.ecl` 仍被加载并解释**时间轴**、保留子程序指针表 |
-| ROADMAP 表格里 Stage 7（ECL）"Planned" | 已基本完成（子程序全转写，解释器循环删除） |
+| ECL：二进制解释器已移除，游戏运行 Lua | 子程序与时间轴现已全部转写进 `assets/ecl/`，运行期不再读 `.ecl` |
+| ROADMAP 表格里 Stage 7（ECL）"Planned" | 已完成：子程序 + 时间轴转写，二进制解释器与 `.ecl` 读取都删除 |
 | `TH07_ANM_DEBUG`/`TH07_ANM_LUA_OFF` 等调试开关 | 已移除；只有 `TH07_RENDER_SCALE` 仍有效 |
 | `Lzss` 用于读 `.anm` | ANM 已不读二进制；LZSS 仍被回放/`score.dat` 使用 |
 | `assets/README.md`：ECL 2–8 未转换、35/36 手写、`e:compare` API | 均已过时，见 §3.4 |
@@ -106,15 +104,16 @@
 
 按"先让东西可运行、再修正确性、最后做长期改造"排序：
 
-1. **环境与基线**（已完成构建）：按 [03-build.md](03-build.md) 装 UCRT64 依赖、`bash tools/build.sh --deps`、跑 `build/run/th07.exe`；下一步是完整跑一关并录一段回放作为回归基线。
+1. **环境与构建**（已完成）：按 [03-build.md](03-build.md) 装 UCRT64 依赖、`bash tools/build.sh --deps`。由于工作约束不允许启动游戏窗口，回归基线改为无头数据校验（编译 + Lua 资产/二进制对比 + 路径审计），不使用"跑一局/录回放"。
 2. **修 3 个高价值小问题**（1–2 天）：
    - ANM 条件跳转：给运行时加 `took_jump` 等价查询，生成器补分支与目标标签（影响面小、可对照原版动画）。
    - 回放配置结构：要么把 `GameConfiguration` 恢复到原版偏移（把 `resolution` 移出该结构）、要么在回放读写时做一次转换；同时给 `ValidateReplayData` 加长度/偏移检查。
    - 音频双重采样：只保留一层重采样（推荐让设备接受 44.1k，否则 mixer 不重采样、交给 SDL）。
-3. **决定 ECL 时间轴的归宿**（数天）：a) 把 `RunEclTimeline` 用的数据也转成 Lua/TOML；b) 或接受"时间轴永远是二进制"并写进文档、移除 `assets/README` 的误导。前者才能最终删掉 `.ecl` 依赖。
-4. **恢复可验证的回归链**：重建 headless harness（原解释器已删，可改为"录制基线 + 重放比对"，或从 git 历史恢复旧 harness 以验证历史数据），至少让 ECL/ANM 的修改有自动化判据。
-5. **i18n**（规划中的最大工程）：抽取所有 Shift-JIS 用户可见串（菜单、对话、ED、符卡名）到带 id 的表，替换 `sj2utf8` 运行时转换，支持多语言；注意日文换行/字宽与字体覆盖。
-6. **清理与结构**（长期）：合并两套日志、去掉 `TH07_HEADLESS`/`EclHost` 等死代码、把 `AsciiManager` 三职拆分、把 `Gui` 的对话 VM 独立、把 `render/` 对 `script/` 的顶点类型依赖解开。
+3. **ECL 时间轴**（已完成）：时间轴已内嵌进 `assets/ecl/ecldataN.lua`，`.ecl` 从运行数据中裁剪；下一步可考虑把 `.std` 也做同类转写（它是独立的 VM/数据格式）。
+4. **`.sht` 射击数据**（已完成）：已转成 `assets/sht/*.toml`，加载器改为 `Toml`；原 `.sht` 已从运行数据裁剪。剩余的原版二进制是 `.std`（关卡对象 VM）、`msg*.dat`（对话 VM）与仍在用的图片/文本资源。
+5. **恢复可验证的回归链**：重建 headless harness（原解释器已删，可改为"录制基线 + 重放比对"，或从 git 历史恢复旧 harness 以验证历史数据），至少让 ECL/ANM 的修改有自动化判据。
+6. **i18n**（规划中的最大工程）：抽取所有 Shift-JIS 用户可见串（菜单、对话、ED、符卡名、音乐室评语）到带 id 的表；`musiccmt.txt` 的 UTF-8 需求会推动 `TrackDescriptor` 扩容与解析器边界检查。
+7. **清理与结构**（长期）：合并两套日志、去掉 `TH07_HEADLESS`/`EclHost` 等死代码、把 `AsciiManager` 三职拆分、把 `Gui` 的对话 VM 独立、把 `render/` 对 `script/` 的顶点类型依赖解开。
 
 ## 6. 想深入某一部分时从哪开始
 

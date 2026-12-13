@@ -152,7 +152,7 @@ GAMEMANAGER（回放结束）──► REPLAY_END ──────────
 4. `GameWindow::InitInterface()`：创建 GL 上下文、解析 3.3 函数指针、建离屏 FBO、编译着色器、建 VBO 环。
 5. `GameWindow::InitRendering()`：640×480 的视图/投影矩阵、渲染状态、清屏并 present 一帧。
 6. `new AnmManager`；`g_Supervisor.RegisterChain()` → 同步触发 `Supervisor::AddedCallback`：
-   - `AssetStore::Open()`；读 `th07_0100b.ver`；加载标题 logo；**3 秒 vsync 探测**；
+   - `AssetStore::Open()`；加载标题 logo；**3 秒 vsync 探测**；
    - `AudioService::Init()`（无设备则静音继续）；加载 `text.anm`；
    - 注册 `AsciiManager`；建顶点缓冲；建 TTF 文本缓冲；解析 `score.dat`。
 7. 回到 `SDL_AppIterate` 循环。

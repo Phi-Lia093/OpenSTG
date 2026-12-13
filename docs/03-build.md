@@ -2,7 +2,7 @@
 
 本文回答：**要什么才能构建**、**怎么构建**、**已经验证到什么程度**。
 
-> 2026-12 更新：构建目标已从 i686/MinGW32 切换为 **x86-64 / MSYS2 UCRT64**，同时清理了 CMakeLists（移除 MSVC、i686、图标/RC 分支）和 `tools/` 中的过时脚本。本轮已在本机完成构建并启动验证（见 §6）。
+> 2026-12 更新：构建目标已从 i686/MinGW32 切换为 **x86-64 / MSYS2 UCRT64**，同时清理了 CMakeLists（移除 MSVC、i686、图标/RC 分支）和 `tools/` 中的过时脚本。本轮已在本机完成构建与无头验证（见 §6）。
 
 ## 1. 单一工具链
 
@@ -107,7 +107,7 @@ bash tools/build.sh --deps
    ```
 6. 构建：生成 `build/x64/generated/{soundfont.o,th07_font.o}`（**AMD64 COFF**，`.rdata`，符号 `soundfont_data`/`th07_font` 及 `_end`），编译 49 个源文件，链接 `build/x64/th07.exe`。
 7. 解包：`.tools/th07.archive/` 不存在时执行 `thdat -x 7 .tools/th07.dat`。
-8. `tools/assemble_run.sh build/x64/th07.exe` 组装 `build/run/`。
+8. `tools/assemble_run.sh build/x64/th07.exe` 组装 `build/run/`：从归档重建 `th07.data/`，裁掉已被 `assets/` 取代的原版格式（`.anm`/`ecldata*.ecl`/`*.sht`/`thbgm.fmt`/`se_*.wav`/`*.mid`/`musiccmt.txt`/`*.ver`），再把 `assets/` 放到 exe 旁。
 
 ## 4. 产物与运行目录
 
@@ -115,14 +115,16 @@ bash tools/build.sh --deps
 build/x64/th07.exe          # 中间产物（约 23 MB）
 build/run/                  # 可运行目录（自包含）
   th07.exe                  # 静态链接的最终程序
-  th07.data/                # 原版数据（每次 assemble 从 .tools/th07.archive 重建）
-  assets/                   # 项目转换后的内容（AssetStore 优先读这里）
+  th07.data/                # 仍被读取的原版数据，60 文件 / 4.1 MB（每次 assemble 重建并裁剪）
+  assets/                   # 项目转换后的内容，207 文件（AssetStore 优先读这里）
   thbgm.dat                 # 444 MB 流式音乐（原样复制）
   th07.toml                 # 首次运行生成
   log.txt / score.dat / replay/ / snapshot/   # 运行时生成
 ```
 
 运行：`cd build/run && ./th07.exe`。程序用 `SDL_GetBasePath()` 定位数据，**exe 必须与数据同目录**。
+
+> 工作约束（见 [docs/.CLAUDE.MD](.CLAUDE.MD)）：本仓库的验证**不启动游戏窗口**。构建验证只做到编译、无头 Lua/数据校验和静态路径检查；不使用"跑一局/录回放"作为基线。
 
 ## 5. CMake 要点（与旧版的差异）
 
@@ -154,8 +156,12 @@ build/run/                  # 可运行目录（自包含）
 | `tools/build_lua.sh` | ✅ `liblua54.a`（374 KB，33 个对象） |
 | `tools/build_thdat.sh` | ✅ `thdat.exe`（369 KB），`thdat -l 7 th07.dat` 正常列出归档 |
 | `tools/build.sh` | ✅ 49 个源文件编译（仅 `ResultScreen.cpp` 的 multichar 警告），链接成功，`th07.exe` 23,860,911 B |
-| `assemble_run.sh` | ✅ `th07.data` 391 文件 / 88 MB，`assets/`、`thbgm.dat` 就位 |
-| 启动冒烟（10 s） | ✅ 进程存活，窗口标题 `東方妖々夢　〜 Perfect Cherry Blossom. ver 1.00b`，生成 `th07.toml`/`log.txt` |
+| `assemble_run.sh` | ✅ `th07.data` 60 文件 / 4.1 MB（裁剪后），`assets/` 207 文件、`thbgm.dat` 就位 |
+| ECL 资产无头校验 | ✅ 独立 Lua 解释器加载 8 个 `ecldataN.lua`；子程序数与 2494 条 timeline 记录逐字段等于归档二进制 |
+| SHT TOML 无头校验 | ✅ 用游戏自己的 `Toml` 读取器解析 12 个 `assets/sht/*.toml`，等级/条目/回调索引逐字段等于归档 `.sht` |
+| 运行期路径审计 | ✅ 121 个源码路径字面量在 `build/run` 中均可解析（仅剩写文件/调试文件/后缀拼接等预期例外） |
+
+早期（切换 x86-64 时）曾做过一次 10 秒启动冒烟，窗口标题正确；按当前工作约束，之后不再运行游戏进程，验证改为上面的无头手段。
 | exe 导入表 | ✅ 仅系统 DLL：KERNEL32/USER32/GDI32/WINMM/OPENGL32/SHELL32/…/UCRT `api-ms-win-crt-*`；无 SDL3.dll、libstdc++-6.dll、libwinpthread-1.dll |
 
 已知注意点：

@@ -6,8 +6,8 @@
 
 | 来源 | 内容 | 位置 | 是否提交进仓库 |
 | --- | --- | --- | --- |
-| **原版数据** | `.std`、`.sht`、`.ecl`、`.dat`、`.rpy`、`.jpg`、`.wav`、`.mid`、`.fmt`、`.ver`、`msg*.dat`、`end*.end` 等 | `.tools/th07.dat`（PBG4 归档）→ 解包成 `th07.data/` | 否（版权原因，`.gitignore` 全量忽略 `.tools/`） |
-| **项目自有资产** | 转换后的动画（Lua + PNG）、ECL（Lua）、音频表/包、MIDI、soundfont | `assets/` | 是（除了被 `.gitignore` 挡掉的原始格式） |
+| **原版数据** | 归档里有 `.std`、`.sht`、`.ecl`、`.dat`、`.rpy`、`.jpg`、`.wav`、`.mid`、`.fmt`、`.ver`、`msg*.dat`、`end*.end` 等；运行期只保留还没被 `assets/` 替换的那部分 | `.tools/th07.dat`（PBG4 归档）→ 解包成 `th07.data/`，组装时裁剪 | 否（版权原因，`.gitignore` 全量忽略 `.tools/`） |
+| **项目自有资产** | 转换后的动画（Lua + PNG）、ECL（Lua）、SHT（TOML）、音频表/包、MIDI、soundfont、音乐室评语副本 | `assets/` | 是（除了被 `.gitignore` 挡掉的原始格式） |
 | **流式音乐** | `thbgm.dat`（444 MB PCM 流） | `.tools/thbgm.dat` → 复制到可执行文件旁 | 否 |
 
 运行期**游戏数据**的读取都经过 `AssetStore`，它按 **`assets/` 优先、`th07.data/` 兜底** 的顺序解析名字。因此一个文件只要出现在 `assets/`，就自动"接管"同名的原版文件，不需要改任何构建配置。（例外：`thbgm.dat` 由 `BgmStream` 直接打开；`score.dat`、回放、`th07.toml` 通过 `FileSystem` 的外部路径直接读写，不走资产商店。）
@@ -22,13 +22,15 @@
 
 ## 3. `assets/`：项目自有内容的覆盖层
 
-`assets/` 只放"项目拥有或已经改造完成"的内容；仍然是原版二进制的文件留在 `th07.data/`。当前内容：
+`assets/` 只放"项目拥有或已经改造完成"的内容；仍是原版二进制、且仍被游戏读取的文件留在 `th07.data/`（其余在组装时裁掉）。当前内容：
 
 | 路径 | 内容 | 规模 |
 | --- | --- | --- |
 | `anm/` | 63 个动画目录，每个 `animation.lua` + `texture_N.png` | 161 文件、13.1 MB；101 个 entry、984 条脚本流、98 张纹理 |
-| `ecl/` | `ecldata1..8.lua`（762 个子程序）+ `host.lua`（运行时 API） | 9 文件、1.1 MB |
+| `ecl/` | `ecldata1..8.lua`（762 个子程序 + 8 关的 timeline）+ `host.lua`（运行时 API） | 9 文件、1.32 MB |
+| `sht/` | 12 份机体射击数据 `ply*.toml`（Power 等级、弹道、回调索引） | 12 文件、约 174 KB |
 | `audio/` | 20 个 MIDI、`MicrosoftGSWavetableSynth.sf2`、`se.pcm`、`se.toml`、`bgm.toml` | 24 文件、10.8 MB |
+| `musiccmt.txt` | 音乐室曲名/评语；目前仍是原版 Shift-JIS 字节（见下） | 6,515 B |
 | `README.md` | 目录说明（部分内容已过时，见 [10](10-status.md)） | — |
 
 ### 3.1 覆盖模型
@@ -48,7 +50,20 @@
 
 ### 3.2 构建期合并 vs 运行期覆盖
 
-构建期还有一次物理合并（`assemble_run.sh`）：先从 `.tools/th07.archive` 复制全部内容到 `th07.data/`，再把 `assets/` 覆盖上去（跳过 `*.md`）；每次都 `rm -rf` 重建 `th07.data/`，因此不会有陈旧副本。另外把整个 `assets/`（含 md）也复制到 `build/run/assets/`。运行期 `AssetStore` 的 `assets/` 优先规则会再生效，是双保险。
+组装（`assemble_run.sh`）不再把 `assets/` 物理覆盖进 `th07.data/`：两份内容分开放，运行期 `AssetStore` 按"`assets/` 优先、`th07.data/` 兜底"解析。`th07.data/` 每次从 `.tools/th07.archive` 重建，然后**裁剪**掉已经被 `assets/` 取代的格式：
+
+| 裁掉 | 原因 |
+| --- | --- |
+| `*.anm` | 动画已全部是 `assets/anm/<name>/animation.lua` + PNG |
+| `ecldata*.ecl` | 子程序与时间轴都在 `assets/ecl/ecldataN.lua` |
+| `*.sht` | 机体射击数据在 `assets/sht/<name>.toml` |
+| `thbgm.fmt` | 曲目表在 `assets/audio/bgm.toml` |
+| `se_*.wav` | 音效打包在 `assets/audio/se.pcm` + `se.toml` |
+| `*.mid` | 原版 MIDI 曲目在 `assets/audio/midi/`（项目有意携带的副本） |
+| `musiccmt.txt` | 已逐字节复制到 `assets/musiccmt.txt`（暂不转码） |
+| `*.ver` | 版本文件不再被读取；`LoadGameData` 只检查资产目录能否打开 |
+
+裁剪后 `th07.data/` 只剩 **60 个文件 / 4.1 MB**（`.std` 8、`msg*.dat` 8、`.jpg` 31、`.end` 10、`.rpy` 3），`assets/` 单独放在 exe 旁。
 
 ## 4. 原版数据里哪些必须保留
 
@@ -56,20 +71,24 @@
 
 | 文件 | 用途 | 现状 |
 | --- | --- | --- |
-| `th07_0100b.ver` | 启动时加载（内容不校验，只要求存在） | 必需 |
+| `th07_0100b.ver` | 内容从未被校验；本轮确认无用途 | **已移除**（不再加载，组装时裁剪） |
 | `data/*.std` | 每关背景/相机/对象脚本（第三套字节码，**未**替换） | 必需 |
-| `data/*.sht` | 玩家机体的射击参数、hitbox、Bomb 数、PoC 线等 | 必需 |
-| `data/ecldataN.ecl` | **关卡时间轴**（刷怪/对话/BGM/相机）仍是二进制并被解释 | 必需 |
+| `data/*.sht` | 玩家机体的射击参数、hitbox、Bomb 数、PoC 线等 | **已转 TOML**：`assets/sht/<name>.toml` |
+| `data/ecldataN.ecl` | 子程序与时间轴都已转写进 `assets/ecl/` | **不再需要**（组装时裁剪） |
 | `data/msg*.dat` | 关卡对话脚本（Gui 内的消息 VM） | 必需 |
 | `data/*.jpg` | 标题/选择/结局/成绩背景等 31 张图 | 必需，且**不能转 PNG**（见下） |
 | `data/end*.end` | ED 文本脚本 | 必需 |
-| `data/musiccmt.txt` | 音乐室曲名/评语 | 必需 |
+| `data/musiccmt.txt` | 音乐室曲名/评语 | 复制到 `assets/musiccmt.txt`，仍是 Shift-JIS（见 §4.2） |
 | `data/demo/demorpy*.rpy` | 标题画面演示回放 | 可选（缺失只影响 attract demo） |
 | `thbgm.fmt` | 已被 `assets/audio/bgm.toml` 取代 | 不再需要 |
 
 ### 4.1 一条硬约束：31 张 JPEG 必须保持 JPEG
 
 旧文档明确记录：`data/end/*.jpg`、`title00.jpg`、`select00.jpg`、`phantasm.jpg`、`music.jpg`、`result.jpg`、`staff00.jpg`、`th07logo.jpg` 曾尝试转 PNG 并回退。原因：原版依赖这些图片的解码/采样细节，转码后会出现可见异常，机制未完全查清；而且 3.8 MB JPEG 转 PNG 后变成 12.2 MB。**不要把 JPEG 转 PNG。**
+
+### 4.2 音乐室评语：暂存 Shift-JIS
+
+`musiccmt.txt` 已逐字节复制到 `assets/musiccmt.txt`（哈希与归档一致），`th07.data/` 中裁剪。之所以不直接转 UTF-8：`MusicRoom.cpp` 的解析器把每行原样拷进 `TrackDescriptor` 的固定 `char[66]` 缓冲，而评语最长一行在 UTF-8 下约 96 字节（SJIS 约 64），转换会越界。要么扩大缓冲并给解析器加边界，要么等 i18n 重写文本层；在那之前保留原字节，运行时仍走原有的 Shift-JIS 读取/渲染路径。
 
 ## 5. 动画资产格式（ANM）
 
@@ -108,10 +127,17 @@ return {
 `assets/ecl/`：
 
 - `host.lua`：ECL 脚本对象的运行时（`e:at`/`e:SUB_CALL`/`e:op`/元表转发）。
-- `ecldataN.lua`：每关一个，返回以子程序号为键的表：
+- `ecldataN.lua`：每关一个，返回一个 stage 表，既有子程序（数字键）也有时间轴（`timelines`）：
 
 ```lua
-return {
+local stage = {
+  timelines = {
+    {
+      { 600, 3, 2, 1135017984, -1048576000, 0, 10, -1, 500 },
+      --  ^time ^arg0 ^opcode ^参数 0..5（原始 32 位字，浮点参数是位模式）
+    },
+  },
+
   [1] = function(e)
     e:at(0)
     e:SET_ANM(0)
@@ -128,13 +154,15 @@ return {
     e:END()
   end,
 }
+return stage
 ```
 
 - 规则是"**一条指令一行调用、顺序与二进制完全一致**"，不做控制流改写（旧方案把跳转改写成 `if/while` 已废弃）。
 - 难度掩码：全难度直接 `e:NAME(...)`；受限难度用 `e:op(mask, 'NAME', ...)`。
 - 寄存器引用写 `{r = N}`（读）/`{w = N}`（写）；浮点字面量写成十进制精确值。
 - 子程序数：58/77/60/153/78/74/126/136，共 **762** 个，全部已转写。
-- **注意**：敌机子程序是 Lua 了，但 `ecldataN.ecl` 仍被加载——关卡时间轴（`RunEclTimeline`）和子程序指针表还在用二进制。见 [05-脚本系统](05-scripting.md) 第 5 节。
+- **timeline**：二进制记录是 8/16/32 字节的可变长度；生成器只写实际存在的参数，运行期补 0 并统一成 0x20 字节记录。二进制末尾的 `time < 0` 哨兵不写进 Lua，由 `EclScript::LoadStage` 解码后补上。8 关的 timeline 数量为 2/3/2/2/2/2/2/2，共 2494 条记录。
+- 运行期不再打开 `.ecl`；`EclManager::LoadStage` 读取 Lua，`RunEclTimeline` 只遍历解码后的数组。细节见 [05-脚本系统](05-scripting.md) 第 3.3 节。
 
 ## 7. 音频资产
 
@@ -164,10 +192,9 @@ COFF 目标文件方案的好处：不依赖 Windows 资源 API，所有工具�
 
 ```
 th07.exe
-th07.data/                 # 或 assets/ 提供同名文件；th07.data 目录必须存在且非空
-  th07_0100b.ver
-  data/…（.std/.sht/.ecl/msg*.dat/jpg/end…）
-assets/                    # 转换后的 anm/ecl/audio；可合并进 th07.data，但独立目录优先
+th07.data/                 # 目录必须存在且非空；只放仍被读取的原版数据（60 个文件）
+  msg*.dat  stage*.std  *.jpg  *.end  demorpy*.rpy
+assets/                    # 转换后的 anm/ecl/sht/audio + musiccmt.txt（207 个文件）
 ```
 
 可选/特性相关：
@@ -191,7 +218,8 @@ assets/                    # 转换后的 anm/ecl/audio；可合并进 th07.data
 
 | 工具 | 输入 → 输出 | 现状 |
 | --- | --- | --- |
-| `tools/transcribe_stages.py` + `test/ecl_transcribe.py` + `test/ecl_to_lua_flow.py` | `th07.data/ecldataN.ecl` → `assets/ecl/ecldataN.lua` | 可用（ECL 读取器/发射器齐全），是现行 ECL 资产的来源 |
+| `tools/transcribe_stages.py` + `test/ecl_transcribe.py` + `test/ecl_to_lua_flow.py` | `.tools/th07.archive/ecldataN.ecl` → `assets/ecl/ecldataN.lua`（子程序 + timeline） | 可用（ECL 读取器/发射器齐全），是现行 ECL 资产的来源 |
+| `tools/convert_sht.py` | `.tools/th07.archive/*.sht` → `assets/sht/*.toml` | 一次性，产物已提交；12 个文件、9 个等级/文件 |
 | `test/check_transcription.py` | 运行 headless 原版解释器与 Lua 转录，逐指令对比 | 说明性脚本，依赖已删除的 `.tools/headless/`、`test/vm/` |
 | `tools/pack_sfx.py` | `th07.data/se_*.wav` → `se.pcm` + `se.toml` | 一次性，产物已提交 |
 | `tools/convert_bgm_fmt.py` | `th07.data/thbgm.fmt` → `bgm.toml` | 一次性，产物已提交 |
@@ -204,9 +232,11 @@ assets/                    # 转换后的 anm/ecl/audio；可合并进 th07.data
 | 游戏请求的名字 | 实际读取的路径 |
 | --- | --- |
 | `data/ascii.anm` | `assets/anm/ascii/animation.lua`（+ 同目录 PNG） |
-| `data/ecldata1.ecl` | `th07.data/data/ecldata1.ecl`（二进制时间轴）；子程序来自 `assets/ecl/ecldata1.lua` |
+| `data/ecldata1.ecl` | 不再读取；子程序与时间轴都在 `assets/ecl/ecldata1.lua` |
+| `data/ply00a.sht` | `assets/sht/ply00a.toml`（`ShtData::LoadShtData` 把扩展名换成 `.toml`、前缀换成 `sht/`） |
+| `data/musiccmt.txt` | `assets/musiccmt.txt`（basename 兜底；内容仍 SJIS） |
 | `data/text.anm` / `data/title01.anm` | `assets/anm/text/…`、`assets/anm/title01/…` |
 | `audio/se.toml` / `audio/se.pcm` | `assets/audio/se.toml`、`assets/audio/se.pcm` |
 | `audio/midi/th07_01.mid` | `assets/audio/midi/th07_01.mid` |
 | `bgm/th07_01`（音乐 id） | 由 `BgmStream::Find` 归一化成 `th07_01` 后查 `bgm.toml` |
-| 字节流文件（`.sht/.std/.ecl/…`） | `th07.data/…`（basename 兜底） |
+| 字节流文件（`.std` 等） | `th07.data/…`（basename 兜底） |

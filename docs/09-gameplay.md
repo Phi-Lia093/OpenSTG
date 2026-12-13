@@ -24,7 +24,7 @@
 顺序（括号里是 chain 优先级）：
 
 1. 首次加载时重建 `defaultCfg`/`globals`，初始化 RNG 与校验和，按难度/练习设置残机、Cherry 上限、初始 Cherry；
-2. `Player`(calc 8) → `Stage`(7) → `BulletManager`(12，含 `etama.anm`) → `EnemyManager`(10，含 `stgNenm.anm`) → `EclManager::Load(ecldataN.ecl)` → `EffectManager`(11，`effNN.anm`) → `Gui`(13)；
+2. `Player`(calc 8) → `Stage`(7) → `BulletManager`(12，含 `etama` 动画) → `EnemyManager`(10，含 `stgNenm` 动画) → `EclManager::Load(stage)`（读 `assets/ecl/ecldataN.lua` 的子程序与 timeline）→ `EffectManager`(11，`effNN` 动画) → `Gui`(13)；
 3. 回放模式注册 `ReplayManager`，否则注册录制器；
 4. 从 `.std` 头读 BGM 路径并 LoadAudio；第六面特殊处理（停掉常规 BGM、把 `bgm/th07_13b.mid` 预载到槽位 2；第 300 帧 Gui 播放槽位 0，槽位 2 由幽幽子的 ECL ex 指令在战斗阶段播放）；
 5. `stageRngSeed = g_Rng.seed`；
@@ -63,21 +63,21 @@ ResultScreen(14) / ScreenEffect(15) / Replay(16,17)
 
 ### 3.2 Player
 
-- **移动**：四方向 → 九向；聚焦时用 `.sht` 的 `speedFocus`/`speedDiagonalFocus`；活动范围 `(8,16) 368×416`；Bomb 期间可用倍率减速；乘 `effectiveFramerateMultiplier`。
+- **移动**：四方向 → 九向；聚焦时用机体数据（`assets/sht/*.toml`）的 `speed_focus`/`speed_diagonal_focus`；活动范围 `(8,16) 368×416`；Bomb 期间可用倍率减速；乘 `effectiveFramerateMultiplier`。
 - **子机**：5 状态（隐藏/未聚焦/聚焦中/已聚焦/解除中），8 帧过渡；普通布局与 Sakuya B 的旋转布局两种。
-- **射击**：读 `.sht` 二进制数据（每机种 2 个文件：普通/聚焦），按 Power 选等级，96 个 `PlayerBullet` 槽 + 函数指针表（`ShtData` 的 fire/update/draw/hit 回调）；Marisa B 在 Bomb 期间不射击。
+- **射击**：读 TOML 机体数据（每机种 2 个文件：普通/聚焦），按 Power 选等级，96 个 `PlayerBullet` 槽 + 函数指针表（`ShtData` 的 fire/update/draw/hit 回调）；Marisa B 在 Bomb 期间不射击。
 - **Bomb**：12 种（见 §3.8）；按下时扣 Bomb、清符卡收取状态、调用对应 calc；**死亡炸弹**（deathbomb）窗口是把 `respawnTimer` +6 帧。
 - **灵界**：激活后 540 帧无敌、Cherry 随时间转成 `cherryPlus`；被击中或主动 Bomb 会 "Break"（清屏 + 掉 Cherry）；自然结束时给 Cherry/分数奖励。
 - **碰撞**：先测 Bomb 清屏盒（带缓存），再测 hitbox；Border 状态被击中改为 Break 而非死亡；擦弹盒外扩 20 px；激光用旋转矩形 + 每 12 帧擦弹判定。
 - **死亡/复活**：`Die` → `UpdateDeath` 倒计时 → 惩罚（Power/Cherry/rank、掉落道具）→ 若还有残机则重生（60 帧清弹宽限 + 240 帧无敌），否则 `isInRetryMenu`。
-- **机种差异**多由 `.sht` 数据驱动；代码差异集中在 Sakuya B 子机、Marisa B Bomb 时停射、灵梦 A 的 Cherry/伤害特判。
+- **机种差异**多由 `assets/sht/` 数据驱动；代码差异集中在 Sakuya B 子机、Marisa B Bomb 时停射、灵梦 A 的 Cherry/伤害特判。
 
 ### 3.3 EnemyManager
 
 - 每个敌人带 3 个 ANM VM、16 层可保存的 ECL 上下文栈、32 个中断槽、32 个激光、24 个特效、96 个历史采样与拖尾顶点。
 - 每帧顺序：Bomb 冻结判断 → `RunEcl`（Lua 协程 + `EclManager::UpdateFrame`）→ 移动/夹取/特效跟随 → 拖尾 → 越界/碰撞 → 生命/计时回调 → 三个 VM 的动画 → 接触/子弹碰撞与伤害 → 死亡/掉落 → 染色/血条/特效/计时器。
 - **死亡**：Boss 转 DESPAWN 并清 `bossPresent`；杂兵掉落按 `itemDrop` 或 `g_ItemDropTable` 随机；Boss 无符卡时清屏并给奖励。`HandleLifeCallback`/`HandleTimerCallback` 是 Boss 换阶段的机制（计时回调还会清弹幕并扣 25% Cherry）。
-- **时间轴**（`RunEclTimeline`）：仍解释二进制 `.ecl`，负责刷怪（含镜像/随机坐标）、对话、等待、设置 Boss 中断、改玩家 Power、等 Boss 退场。
+- **时间轴**（`RunEclTimeline`）：遍历由 `assets/ecl/ecldataN.lua` 解码出的指令数组，负责刷怪（含镜像/随机坐标）、对话、等待、设置 Boss 中断、改玩家 Power、等 Boss 退场；不再读 `.ecl` 二进制。
 - **Boss/符卡**：`SET_BOSS` 填 `bosses[8]`；`SpellcardInfo` 是 ECL、玩家（Bomb/死亡/擦弹）、敌人伤害、Gui 共享的符卡状态；捕获分数在 `UpdateFrame` 里随时间衰减。
 
 ### 3.4 BulletManager
@@ -131,6 +131,6 @@ ResultScreen(14) / ScreenEffect(15) / Replay(16,17)
 | `MainMenu::UpdateMenuDigits` | 声明未定义 |
 | 注释里的环境变量 | `TH07_ECL_LUA`/`TH07_ECL_TRACE`/`TH07_DEBUG_RNG`/`TH07_ANM_LUA_*` 已不存在，别按旧文档设置 |
 | `EnemyManager::HasActiveBoss` | 疑似未使用 |
-| 边界检查 | `.sht` 等级遍历、`bulletTypeTemplates[sprite]`、时间轴 `bosses[]` 解引用都没做越界/空检查；用出厂数据安全，但改数据要小心 |
+| 边界检查 | `bulletTypeTemplates[sprite]`、时间轴 `bosses[]` 解引用没做越界/空检查；用出厂数据安全，但改数据要小心 |
 
 **能不能通关？** 从代码看没有阻断性问题：所需系统全部实现，8 关 ECL 子程序全部 Lua 化。风险在环境（数据/工具链）与"没有自动化回归"——删掉二进制解释器后，ECL 的等价性只剩旧文档里的比对记录，验证工具在当前树里跑不起来。

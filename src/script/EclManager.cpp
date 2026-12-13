@@ -42,61 +42,32 @@
     (((instr->paramMask & (1 << bitIdx)) != 0) ? EclManager::GetFloatVarValue(enemy, args[argIdx].f)           \
                                                : args[argIdx].f)
 
-const char *g_EclPaths[10] = {
-    "dummy",
-    "data/ecldata1.ecl",
-    "data/ecldata2.ecl",
-    "data/ecldata3.ecl",
-    "data/ecldata4.ecl",
-    "data/ecldata5.ecl",
-    "data/ecldata6.ecl",
-    "data/ecldata7.ecl",
-    "data/ecldata8.ecl",
-    NULL,
-};
-
 EclManager g_EclManager;
 
 EclGlobalVars g_GlobalEclVars;
 
-ZunResult EclManager::Load(const char *path)
+ZunResult EclManager::Load(i32 stage)
 {
-    i32 i;
-
-    this->eclFile = (EclRawHeader *)FileSystem::OpenFile(path, 0);
-    if (!this->eclFile)
+    // The stage's scripts and timeline both come from assets/ecl/ecldataN.lua now. EclScript owns
+    // the Lua state and reads the timeline table; it hands the decoded instructions back through
+    // SetTimeline so the per-frame driver keeps its original shape.
+    if (!EclScript::LoadStage(stage))
     {
         g_GameErrorContext.Log(
             "敵データの読み込みに失敗しました、データが壊れてるか失われています\n");
         return ZUN_ERROR;
-    }
-
-    for (i = 0; i < ARRAY_SIZE_SIGNED(this->timelinePtr); i++)
-    {
-        this->timelinePtr[i] = (EclTimelineInstr *)((uintptr_t)this->eclFile->timelineOffsets[i] +
-                                                    (uintptr_t)this->eclFile);
-    }
-    this->subTable = new EclRawInstr *[this->eclFile->subCount];
-    for (i = 0; i < this->eclFile->subCount; i++)
-    {
-        this->subTable[i] = (EclRawInstr *)((uintptr_t)this->eclFile->subTableOffsets[i] +
-                                            (uintptr_t)this->eclFile);
     }
     return ZUN_SUCCESS;
 }
 
 void EclManager::Unload()
 {
-    if (this->subTable)
+    for (i32 i = 0; i < ARRAY_SIZE_SIGNED(this->timelineData); i++)
     {
-        delete[] this->subTable;
-        this->subTable = NULL;
+        delete[] this->timelineData[i];
+        this->timelineData[i] = NULL;
     }
-    if (this->eclFile)
-    {
-        free(this->eclFile);
-    }
-    this->eclFile = NULL;
+    this->timelineCount = 0;
 }
 
 ZunResult EclManager::CallEclSub(EnemyEclContext *ctx, i16 subId)
@@ -105,7 +76,10 @@ ZunResult EclManager::CallEclSub(EnemyEclContext *ctx, i16 subId)
     // any of the three callbacks the engine runs on its own -- so this is the one place that can
     // say where a subroutine came from. The mid-stage boss is started by something and no
     // instruction names it; this finds out what.
-    ctx->curInstr = this->subTable[subId];
+    // The cursor used to point into the binary subroutine table. Nothing reads it on the script
+    // path -- the coroutine owns the position -- so it is only kept as part of the original
+    // context layout.
+    ctx->curInstr = NULL;
     ctx->time = 0;
     ctx->waitTimer = 0;
     ctx->subId = subId;

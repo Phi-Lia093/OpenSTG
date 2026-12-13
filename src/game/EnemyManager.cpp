@@ -626,7 +626,7 @@ u32 EnemyManager::OnUpdate(EnemyManager *arg)
     {
         arg->enemyHead[i] = NULL;
     }
-    for (i = 0; i < g_EclManager.eclFile->timelineCount; i++)
+    for (i = 0; i < g_EclManager.timelineCount; i++)
     {
         if (!arg->timelines[i].timelineInstr)
         {

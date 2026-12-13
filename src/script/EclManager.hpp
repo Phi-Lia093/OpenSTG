@@ -5,8 +5,6 @@
 #include "core/inttypes.hpp"
 #include "core/utils.hpp"
 
-extern const char *g_EclPaths[10];
-
 // values from
 // https://en.touhouwiki.net/wiki/User:Mddass/Touhou_File_Format_Specification/ECL
 enum EclVarId
@@ -352,8 +350,15 @@ struct EclInterp
 
 struct EclManager
 {
-    ZunResult Load(const char *path);
+    // Reads the stage's scripts and its timeline from assets/ecl/ecldataN.lua. There is no binary
+    // ECL file any more: the subroutines are Lua functions and the timeline is a Lua table, both
+    // produced by tools/transcribe_stages.py from the original archive.
+    ZunResult Load(i32 stage);
     void Unload();
+    void SetTimeline(i32 idx, EclTimelineInstr *data)
+    {
+        this->timelineData[idx] = data;
+    }
 
     // Whether the last conditional jump was taken.
     //
@@ -401,13 +406,12 @@ struct EclManager
     static void EndSpellcard();
     ZunResult RunEcl(Enemy *enemy);
 
-    EclRawHeader *eclFile;
-    EclTimelineInstr *timelinePtr[16];
-    EclRawInstr **subTable;
+    i32 timelineCount;
+    EclTimelineInstr *timelineData[16];
 
     EclTimelineInstr *GetTimeline(i32 idx)
     {
-        return this->timelinePtr[idx];
+        return this->timelineData[idx];
     }
 };
 extern EclManager g_EclManager;

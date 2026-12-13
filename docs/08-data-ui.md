@@ -76,7 +76,7 @@ TOML 读取器 `src/data/Toml.cpp` 是**为这个文件写的手写子集**：�
 - 播放：菜单选回放 → `GameManager` 以 replay 模式注册 → 加载/校验（magic/version/checksum/解压）→ 恢复机种、难度、分数、残机/Bomb/Power、rank、RNG seed、**嵌入的配置**，之后每帧用文件里的输入替换 `g_CurFrameGameInput`。
 - 保存：结算页 15 个固定槽 `replay/th7_01..15.rpy`（名字由玩家输入 8 字符）；`SaveReplay` 拒绝"嵌入配置与当前配置不一致"（非练习且难度 < Extra）和 `slowMode` 的局；`timingBad` 只在录制时让该帧被跳过，不是保存时的判据。`SaveReplay2` 用于 Phantasm 分数更新时重写已有文件。
 - 标题画面 900 帧无输入后播放 attract demo（`data/demo/demorpy{0,1,2}.rpy`）。
-- exe 身份字段写死为原版 1.00b 的 `650752` / `0xaec5445c`，`th07_0100b.ver` 只检查存在、不校验内容——这是"让原版认为回放来自原版"的兼容手段，代价是原版的 `CheckIntegrity` 等价检查被删掉了。
+- exe 身份字段写死为原版 1.00b 的 `650752` / `0xaec5445c`——这是"让原版认为回放来自原版"的兼容手段；原版的 `CheckIntegrity`/版本文件校验没有保留，`th07_0100b.ver` 也已不再加载。
 
 ### 2.3 已知问题
 

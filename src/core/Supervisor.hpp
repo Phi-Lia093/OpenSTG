@@ -248,8 +248,6 @@ struct Supervisor
     ZunBool fogEnabled;
     i32 exeChecksum;
     i32 exeSize;
-    i32 versionDataSize;
-    char *versionData;
 };
 
 extern Supervisor g_Supervisor;

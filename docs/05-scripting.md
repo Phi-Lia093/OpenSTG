@@ -93,15 +93,17 @@ AnmManager::LoadAnms(i32 anmIdx, "data/xxx.anm", spriteIdxOffset)
 
 ```
 GameManager::AddedCallback（进入关卡）
-   ├─ EclManager::Load("data/ecldataN.ecl")     ← 仍读二进制：header、子程序指针表、时间轴
+   ├─ EclManager::Load(stage) → EclScript::LoadStage(stage)
+   │     └─ 读 assets/ecl/ecldataN.lua：子程序表 + timeline 表
+   │        timeline 被解码成 EclTimelineInstr 数组，交给 EclManager 保存
    ├─ 每帧 EnemyManager::OnUpdate
    │     ├─ 每个敌人：RunEcl(enemy)
    │     │     ├─ EclScript::Run（恢复 Lua 协程）
    │     │     └─ EclManager::UpdateFrame（移动模式/射击间隔/ex 指令/插值器/符卡分数衰减）
-   │     └─ RunEclTimeline（解释二进制时间轴：刷怪、对话、BGM、相机、Boss 中断）
+   │     └─ RunEclTimeline（遍历解码后的时间轴：刷怪、对话、BGM、相机、Boss 中断）
 ```
 
-子程序体来自 `assets/ecl/ecldataN.lua`；时间轴仍来自 `th07.data/data/ecldataN.ecl`。
+子程序和时间轴现在都来自 `assets/ecl/ecldataN.lua`，运行期**不再打开 `.ecl` 二进制**。`RunEclTimeline` 的逐帧逻辑没有改：它仍按 `{time, arg0, opcode, args}` 游标前进，只是数组由 `EclScript::LoadStage` 从 Lua 表解码而来。
 
 ### 3.2 一条子程序 = 一个协程
 
@@ -111,7 +113,30 @@ GameManager::AddedCallback（进入关卡）
 - 难度掩码：`e:NAME(...)` = 全难度；`e:op(mask, 'NAME', ...)` 在 `Instruction` 里先测 `skipInstrOnDifficulty & difficultyMask`，不满足就跳过（0x01 Easy … 0x08 Lunatic）。
 - 条件：`e:JUMP_IF_*(a,b,clock,dist)` 执行后，脚本用 `if e:took_jump() then e:setClock(clock); goto J… end`。`took_jump` 读的是**每个敌人**的"上一条比较是否成立"标志（`EclManager::LastComparisonHeld`），因为一帧里可能跑多个敌人的脚本。
 
-### 3.3 调用、中断与回调
+### 3.3 时间轴（timeline）
+
+时间轴是每关的"导演脚本"：第几帧刷哪种敌人（含镜像/随机坐标）、什么时候读对话、等对话结束、给某个 Boss 设置中断、改玩家 Power、等 Boss 退场。它原本是 `.ecl` 文件里的第二段数据结构，现在被内嵌进同一个 Lua 文件：
+
+```lua
+local stage = {
+  timelines = {
+    {   -- 一个 timeline 是一串按时间排序的记录
+      { 600, 3, 2, 1135017984, -1048576000, 0, 10, -1, 500 },
+      --  ^time ^arg0 ^opcode ^参数 0..5（原始 32 位字，浮点参数是位模式）
+      { 672, 3, 2, ... },
+    },
+  },
+  [0] = function(e) ... end,
+}
+return stage
+```
+
+- 生成规则同样"不重排、不改写"：只按二进制里的顺序和参数写入；二进制记录大小可能是 8/16/32 字节，生成器只写实际存在的参数个数，运行期把其余参数补 0 并统一成 0x20 字节的记录。
+- 二进制的终止标记是 `time < 0`；Lua 表里不写这条，`LoadStage` 在解码后自动追加一条 `time = -1` 的哨兵，`RunEclTimeline` 的循环条件因此不用改。
+- `EclManager` 只保留 `timelineCount` 和 `timelineData[16]`；`EnemyManager` 的 `timelines[i].timelineInstr` 仍懒绑定，stage 切换时由 `EclManager::Unload` 释放、重新加载时重建。
+- 原 `subTable`（子程序指针表）已无用：`curInstr` 在脚本路径上从不被读取，`CallEclSub`/`EnterSub` 现在把它置空。
+
+### 3.4 调用、中断与回调
 
 | 机制 | 实现 |
 | --- | --- |
@@ -123,11 +148,11 @@ GameManager::AddedCallback（进入关卡）
 
 `EclScript` 里的几个设计注释值得读：周期回调必须"挂起调用者"而不是并行跑（否则四面 Boss 会重复同一弹幕）；回调不能有自己的上下文（插值器/动画槽属于敌人，搬走会让 Boss 战失控）；`SET_EX_INS` 的指令在 Lua 路径上是栈局部量，所以要把原始指令字节复制到敌人身上（否则读到已释放的栈，二面三符崩溃）。
 
-### 3.4 ex 指令
+### 3.5 ex 指令
 
 `EnemyEclInstr.cpp` 的 `g_EclExInstr[24]` 是一组"每帧例程"：`RUN_EX_INS` 执行一次，`SET_EX_INS` 安装为每帧回调。它们负责妖梦减速、爱丽丝弹幕转向、幽幽子蝴蝶、激光反射、屏幕震动等 24 种特殊行为，通过 `EclManager::UpdateFrame` 每帧调用。索引 3 是刻意的 no-op。
 
-### 3.5 RNG 确定性
+### 3.6 RNG 确定性
 
 所有随机数（ANM 的 `RAND`、ECL 的 `RAND`/`RAND_FLOAT`/`RNG` 变量、子弹/特效/物品、屏幕震动）都来自同一个 `g_Rng`，算法是原版的：
 
@@ -146,12 +171,14 @@ seed = (((t & 0xC000) >> 14) + t*4) & 0xFFFF
 | --- | --- |
 | 读 ECL 二进制、按 `enum EclOpcode` 取名 | `test/ecl_to_lua_flow.py`（`read_sub`/`opcode_names`） |
 | 一条指令一行、跳转 → `goto` + 标签、条件 → `took_jump`、难度 → `op` | `test/ecl_transcribe.py` |
-| 批量写 `assets/ecl/ecldataN.lua` | `tools/transcribe_stages.py` |
+| 批量写 `assets/ecl/ecldataN.lua`（子程序 + timeline） | `tools/transcribe_stages.py` |
 | 与原解释器逐指令对比 | `test/check_transcription.py` + `test/host/`（headless harness） |
 
 旧 `ECL.md` 记录的比对结果：第 2–6 面、Extra、Phantasm 分别有 38/34/55/49/34/75/96 个子程序指令序列完全一致，剩余差异被归为"刷怪首帧位置、不累积的 1 帧时钟抖动、覆盖范围"，没有"谁开了对方没开的弹幕"；第 1 面靠实际通关验证。基于这个证据删除了二进制解释器循环。
 
 **但该验证无法在当前树复现**：`check_transcription.py` 依赖 `.tools/headless/headless.exe`、`.tools/ecl-vm-test/driver.exe`、`test/vm/ecl_runner.lua`（已删除/未提供），`test/host/main.cpp` include 了不存在的 `script/EclDebug.hpp`，CMake 也没有 headless 目标。
+
+时间轴加入后新增了一层**无头校验**（不启动游戏）：用独立编译的 Lua 解释器 `dofile` 每个 `assets/ecl/ecldataN.lua`，统计子程序数、timeline 数和每条记录，再与 `.tools/th07.archive/ecldataN.ecl` 的二进制逐字段比对。当前 8 关共 2494 条记录全部一致；这个校验脚本只放在 `build/` 下临时使用，不进入仓库或生产构建。
 
 ### 4.2 ANM（不可复现）
 
@@ -162,13 +189,13 @@ seed = (((t & 0xC000) >> 14) + t*4) & 0xFFFF
 | 数据 | 状态 |
 | --- | --- |
 | 敌机**子程序** | 全部 Lua（762 个），解释器循环已删 |
-| 敌机**时间轴**（刷怪/对话/BGM/相机/Boss 中断） | **仍从 `ecldataN.ecl` 读取并由 `EnemyManager::RunEclTimeline` 解释** |
-| ECL 头/子程序指针表 | 仍从二进制读（`CallEclSub` 需要） |
+| 敌机**时间轴** | 已内嵌进 `assets/ecl/ecldataN.lua`，运行期不读 `.ecl` |
+| ECL 头/子程序指针表 | 不再需要；`ecldataN.ecl` 已从 `th07.data/` 裁剪掉 |
 | ANM `.anm` | 运行期不读 |
 | `.std` 关卡对象 | 仍二进制，`Stage.cpp` 里的第三套 VM |
-| `.sht` 机体参数 | 仍二进制 |
+| `.sht` 机体参数 | 已转 TOML（`assets/sht/`），运行期不读 |
 
-所以"ECL 已全部 Lua 化"的说法**只对子程序成立**。删掉 `.ecl` 二进制之前，必须先把时间轴也转写（或让时间轴数据改由 `std`/资产描述提供）。
+至此 ECL 的两部分（子程序与时间轴）与 SHT 机体数据都已离开二进制；`.ecl`/`.sht` 只作为转换脚本的输入存在于 `.tools/th07.archive/`，不进入运行目录。`.std` 仍是原版字节码，属于后续可选的现代化目标。
 
 ## 6. 其它已知问题
 

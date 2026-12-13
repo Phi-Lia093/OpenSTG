@@ -475,7 +475,9 @@ int EnterSub(lua_State *L)
     // against to decide whether the script it holds is still the enemy's -- a callee's number there
     // makes the caller look like some other script and the caller is thrown away.
     g_callStacks[g_current].push_back(subId);
-    g_current->currentContext.curInstr = g_EclManager.subTable[subId];
+    // There is no binary subroutine table to point into any more. The cursor is part of the
+    // original context layout but nothing on the script path reads it.
+    g_current->currentContext.curInstr = NULL;
     g_current->currentContext.time.current = 0;
     g_current->currentContext.waitTimer = 0;
     g_current->currentContext.eclContextArgs.globalVars = g_GlobalEclVars;
@@ -526,6 +528,97 @@ void Drop(Enemy *enemy)
     g_callStacks.erase(enemy);
 }
 } // namespace
+
+bool LoadStage(i32 stage)
+{
+    if (!Available())
+    {
+        return false;
+    }
+
+    const int table = StageTable(stage);
+    if (!table)
+    {
+        return false;
+    }
+
+    // A stage reload replaces whatever the previous stage left behind.
+    g_EclManager.Unload();
+
+    lua_rawgeti(g_state, LUA_REGISTRYINDEX, table);
+    lua_getfield(g_state, -1, "timelines");
+    if (!lua_istable(g_state, -1))
+    {
+        lua_pop(g_state, 2);
+        return true;
+    }
+
+    // Read one integer out of the table on top of the stack.
+    auto field = [](int index) -> lua_Integer
+    {
+        lua_geti(g_state, -1, index);
+        const lua_Integer value = lua_tointeger(g_state, -1);
+        lua_pop(g_state, 1);
+        return value;
+    };
+
+    i32 count = (i32)lua_rawlen(g_state, -1);
+    if (count > (i32)ARRAY_SIZE_SIGNED(g_EclManager.timelineData))
+    {
+        count = (i32)ARRAY_SIZE_SIGNED(g_EclManager.timelineData);
+    }
+
+    for (i32 t = 0; t < count; t++)
+    {
+        lua_geti(g_state, -1, t + 1);
+        if (!lua_istable(g_state, -1))
+        {
+            lua_pop(g_state, 1);
+            continue;
+        }
+
+        // One row per record: { time, arg0, opcode, args... }. The rows are decoded into the same
+        // 0x20-byte record the per-frame driver has always walked, so the driver does not change.
+        const i32 rows = (i32)lua_rawlen(g_state, -1);
+        EclTimelineInstr *timeline = new EclTimelineInstr[rows + 1];
+        memset(timeline, 0, sizeof(EclTimelineInstr) * (rows + 1));
+
+        for (i32 r = 0; r < rows; r++)
+        {
+            lua_geti(g_state, -1, r + 1);
+            if (!lua_istable(g_state, -1))
+            {
+                lua_pop(g_state, 1);
+                continue;
+            }
+
+            EclTimelineInstr &instr = timeline[r];
+            instr.time = (i16)field(1);
+            instr.arg0 = (i16)field(2);
+            instr.opcode = (i16)field(3);
+            instr.size = (i16)sizeof(EclTimelineInstr);
+
+            const i32 words = (i32)lua_rawlen(g_state, -1) - 3;
+            for (i32 w = 0; w < words && w < (i32)ARRAY_SIZE_SIGNED(instr.args.args); w++)
+            {
+                instr.args.args[w].i = (i32)field(4 + (int)w);
+            }
+            lua_pop(g_state, 1);
+        }
+
+        // The binary stream ends with a negative time; the generated table leaves that marker out
+        // because the end of the array already says it. Put it back so the driver's loop is unchanged.
+        timeline[rows].time = -1;
+        timeline[rows].size = (i16)sizeof(EclTimelineInstr);
+
+        g_EclManager.SetTimeline(t, timeline);
+        lua_pop(g_state, 1);
+    }
+
+    g_EclManager.timelineCount = count;
+    lua_pop(g_state, 2);
+    return true;
+}
 
 bool Available()
 {

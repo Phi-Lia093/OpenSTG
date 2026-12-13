@@ -24,6 +24,10 @@ namespace EclScript
 // Reads the environment once. False means nothing will ever run through Lua.
 bool Available();
 
+// Loads a stage's table: its subroutines and its timeline. The timeline is decoded out of the Lua
+// table into the flat instruction array the per-frame driver walks, so EnemyManager keeps its shape.
+bool LoadStage(i32 stage);
+
 // Whether this enemy's current subroutine should run through Lua.
 bool Wants(Enemy *enemy);
 

@@ -743,7 +743,7 @@ if (g_Supervisor.curState != SUPERVISOR_STATE_NEXT_STAGE)
         return ZUN_ERROR;
     }
 
-    if (g_EclManager.Load(g_EclPaths[arg->currentStage]) != ZUN_SUCCESS)
+    if (g_EclManager.Load(arg->currentStage) != ZUN_SUCCESS)
     {
         g_GameErrorContext.Log("error : 敵頭脳の初期化に失敗しました\n");
         return ZUN_ERROR;

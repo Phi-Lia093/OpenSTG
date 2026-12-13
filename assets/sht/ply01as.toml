@@ -1,0 +1,524 @@
+# Player shot data, converted from ply01as.sht.
+#
+# One [[level]] per power threshold and one [[entry]] per bullet fired at that level.
+# Callback fields are indices into the function tables in src/game/Player.cpp.
+
+initial_bombs = 2
+initial_respawn_timer = 8
+hitbox_radius = 2.20000005
+grab_item_radius = 2.5
+item_collect_speed = 10
+item_collect_radius = 28
+cherry_penalty_multiplier = 0.5
+poc_y = 156
+speed = 5
+speed_focus = 2
+speed_diagonal = 3.53553391
+speed_diagonal_focus = 1.41421354
+
+[[level]]
+required_power = 8
+
+[[level]]
+required_power = 16
+
+[[level]]
+required_power = 32
+
+[[level]]
+required_power = 48
+
+[[level]]
+required_power = 64
+
+[[level]]
+required_power = 80
+
+[[level]]
+required_power = 96
+
+[[level]]
+required_power = 128
+
+[[level]]
+required_power = 999
+
+[[entry]]
+level = 0
+fire_interval = 5
+fire_offset = 0
+offset_x = 0
+offset_y = -8
+hitbox_x = 12
+hitbox_y = 24
+angle = -1.57079637
+speed = 12
+damage = 40
+option = 0
+bullet_state2 = 0
+anm_file_idx = 1088
+sound_idx = 0
+fire_callback = 0
+update_callback = 0
+draw_callback = 0
+hit_callback = 0
+
+[[entry]]
+level = 0
+fire_interval = 30
+fire_offset = 0
+offset_x = 0
+offset_y = 0
+hitbox_x = 12
+hitbox_y = 48
+angle = -1.57079637
+speed = -2
+damage = 64
+option = 0
+bullet_state2 = 3
+anm_file_idx = 1093
+sound_idx = -1
+fire_callback = 1
+update_callback = 3
+draw_callback = 0
+hit_callback = 1
+
+[[entry]]
+level = 1
+fire_interval = 5
+fire_offset = 0
+offset_x = 0
+offset_y = -8
+hitbox_x = 12
+hitbox_y = 24
+angle = -1.57079637
+speed = 12
+damage = 40
+option = 0
+bullet_state2 = 0
+anm_file_idx = 1088
+sound_idx = 0
+fire_callback = 0
+update_callback = 0
+draw_callback = 0
+hit_callback = 0
+
+[[entry]]
+level = 1
+fire_interval = 30
+fire_offset = 0
+offset_x = 0
+offset_y = 0
+hitbox_x = 12
+hitbox_y = 48
+angle = -1.57079637
+speed = -2
+damage = 64
+option = 0
+bullet_state2 = 3
+anm_file_idx = 1093
+sound_idx = -1
+fire_callback = 1
+update_callback = 3
+draw_callback = 0
+hit_callback = 1
+
+[[entry]]
+level = 2
+fire_interval = 5
+fire_offset = 0
+offset_x = 0
+offset_y = -8
+hitbox_x = 12
+hitbox_y = 24
+angle = -1.57079637
+speed = 12
+damage = 40
+option = 0
+bullet_state2 = 0
+anm_file_idx = 1088
+sound_idx = 0
+fire_callback = 0
+update_callback = 0
+draw_callback = 0
+hit_callback = 0
+
+[[entry]]
+level = 2
+fire_interval = 15
+fire_offset = 0
+offset_x = 0
+offset_y = 0
+hitbox_x = 12
+hitbox_y = 48
+angle = -1.57079637
+speed = -2
+damage = 64
+option = 0
+bullet_state2 = 3
+anm_file_idx = 1093
+sound_idx = -1
+fire_callback = 1
+update_callback = 3
+draw_callback = 0
+hit_callback = 1
+
+[[entry]]
+level = 3
+fire_interval = 5
+fire_offset = 0
+offset_x = 0
+offset_y = -8
+hitbox_x = 12
+hitbox_y = 24
+angle = -1.57079637
+speed = 12
+damage = 40
+option = 0
+bullet_state2 = 0
+anm_file_idx = 1088
+sound_idx = 0
+fire_callback = 0
+update_callback = 0
+draw_callback = 0
+hit_callback = 0
+
+[[entry]]
+level = 3
+fire_interval = 15
+fire_offset = 0
+offset_x = 0
+offset_y = 0
+hitbox_x = 16
+hitbox_y = 48
+angle = -1.57079637
+speed = -2
+damage = 64
+option = 0
+bullet_state2 = 3
+anm_file_idx = 1094
+sound_idx = -1
+fire_callback = 1
+update_callback = 3
+draw_callback = 0
+hit_callback = 1
+
+[[entry]]
+level = 4
+fire_interval = 5
+fire_offset = 0
+offset_x = 0
+offset_y = -8
+hitbox_x = 12
+hitbox_y = 24
+angle = -1.57079637
+speed = 12
+damage = 32
+option = 0
+bullet_state2 = 0
+anm_file_idx = 1088
+sound_idx = 0
+fire_callback = 0
+update_callback = 0
+draw_callback = 0
+hit_callback = 0
+
+[[entry]]
+level = 4
+fire_interval = 10
+fire_offset = 0
+offset_x = 0
+offset_y = 0
+hitbox_x = 16
+hitbox_y = 48
+angle = -1.57079637
+speed = -2
+damage = 48
+option = 0
+bullet_state2 = 3
+anm_file_idx = 1094
+sound_idx = -1
+fire_callback = 1
+update_callback = 3
+draw_callback = 0
+hit_callback = 1
+
+[[entry]]
+level = 5
+fire_interval = 5
+fire_offset = 0
+offset_x = -8
+offset_y = -8
+hitbox_x = 12
+hitbox_y = 24
+angle = -1.57079637
+speed = 12
+damage = 21
+option = 0
+bullet_state2 = 0
+anm_file_idx = 1088
+sound_idx = 0
+fire_callback = 0
+update_callback = 0
+draw_callback = 0
+hit_callback = 0
+
+[[entry]]
+level = 5
+fire_interval = 5
+fire_offset = 0
+offset_x = 8
+offset_y = -8
+hitbox_x = 12
+hitbox_y = 24
+angle = -1.57079637
+speed = 12
+damage = 21
+option = 0
+bullet_state2 = 0
+anm_file_idx = 1088
+sound_idx = -1
+fire_callback = 0
+update_callback = 0
+draw_callback = 0
+hit_callback = 0
+
+[[entry]]
+level = 5
+fire_interval = 10
+fire_offset = 0
+offset_x = 0
+offset_y = 0
+hitbox_x = 24
+hitbox_y = 48
+angle = -1.57079637
+speed = -2
+damage = 36
+option = 0
+bullet_state2 = 3
+anm_file_idx = 1095
+sound_idx = -1
+fire_callback = 1
+update_callback = 3
+draw_callback = 0
+hit_callback = 1
+
+[[entry]]
+level = 6
+fire_interval = 5
+fire_offset = 0
+offset_x = -8
+offset_y = -8
+hitbox_x = 12
+hitbox_y = 24
+angle = -1.57079637
+speed = 12
+damage = 21
+option = 0
+bullet_state2 = 0
+anm_file_idx = 1088
+sound_idx = 0
+fire_callback = 0
+update_callback = 0
+draw_callback = 0
+hit_callback = 0
+
+[[entry]]
+level = 6
+fire_interval = 5
+fire_offset = 0
+offset_x = 8
+offset_y = -8
+hitbox_x = 12
+hitbox_y = 24
+angle = -1.57079637
+speed = 12
+damage = 21
+option = 0
+bullet_state2 = 0
+anm_file_idx = 1088
+sound_idx = -1
+fire_callback = 0
+update_callback = 0
+draw_callback = 0
+hit_callback = 0
+
+[[entry]]
+level = 6
+fire_interval = 5
+fire_offset = 0
+offset_x = 0
+offset_y = 0
+hitbox_x = 24
+hitbox_y = 48
+angle = -1.57079637
+speed = -2
+damage = 30
+option = 0
+bullet_state2 = 3
+anm_file_idx = 1095
+sound_idx = -1
+fire_callback = 1
+update_callback = 3
+draw_callback = 0
+hit_callback = 1
+
+[[entry]]
+level = 7
+fire_interval = 3
+fire_offset = 0
+offset_x = 0
+offset_y = -8
+hitbox_x = 12
+hitbox_y = 24
+angle = -1.6406095
+speed = 12
+damage = 14
+option = 0
+bullet_state2 = 0
+anm_file_idx = 1088
+sound_idx = 0
+fire_callback = 0
+update_callback = 0
+draw_callback = 0
+hit_callback = 0
+
+[[entry]]
+level = 7
+fire_interval = 5
+fire_offset = 0
+offset_x = 0
+offset_y = -8
+hitbox_x = 12
+hitbox_y = 24
+angle = -1.57079637
+speed = 12
+damage = 20
+option = 0
+bullet_state2 = 0
+anm_file_idx = 1088
+sound_idx = -1
+fire_callback = 0
+update_callback = 0
+draw_callback = 0
+hit_callback = 0
+
+[[entry]]
+level = 7
+fire_interval = 3
+fire_offset = 0
+offset_x = 0
+offset_y = -8
+hitbox_x = 12
+hitbox_y = 24
+angle = -1.50098312
+speed = 12
+damage = 14
+option = 0
+bullet_state2 = 0
+anm_file_idx = 1088
+sound_idx = -1
+fire_callback = 0
+update_callback = 0
+draw_callback = 0
+hit_callback = 0
+
+[[entry]]
+level = 7
+fire_interval = 5
+fire_offset = 0
+offset_x = 0
+offset_y = 0
+hitbox_x = 24
+hitbox_y = 48
+angle = -1.57079637
+speed = -2
+damage = 30
+option = 0
+bullet_state2 = 3
+anm_file_idx = 1095
+sound_idx = -1
+fire_callback = 1
+update_callback = 3
+draw_callback = 0
+hit_callback = 1
+
+[[entry]]
+level = 8
+fire_interval = 3
+fire_offset = 0
+offset_x = 0
+offset_y = -8
+hitbox_x = 12
+hitbox_y = 24
+angle = -1.6406095
+speed = 12
+damage = 14
+option = 0
+bullet_state2 = 0
+anm_file_idx = 1088
+sound_idx = 0
+fire_callback = 0
+update_callback = 0
+draw_callback = 0
+hit_callback = 0
+
+[[entry]]
+level = 8
+fire_interval = 5
+fire_offset = 0
+offset_x = 0
+offset_y = -8
+hitbox_x = 12
+hitbox_y = 24
+angle = -1.57079637
+speed = 12
+damage = 21
+option = 0
+bullet_state2 = 0
+anm_file_idx = 1088
+sound_idx = -1
+fire_callback = 0
+update_callback = 0
+draw_callback = 0
+hit_callback = 0
+
+[[entry]]
+level = 8
+fire_interval = 3
+fire_offset = 0
+offset_x = 0
+offset_y = -8
+hitbox_x = 12
+hitbox_y = 24
+angle = -1.50098312
+speed = 12
+damage = 14
+option = 0
+bullet_state2 = 0
+anm_file_idx = 1088
+sound_idx = -1
+fire_callback = 0
+update_callback = 0
+draw_callback = 0
+hit_callback = 0
+
+[[entry]]
+level = 8
+fire_interval = 5
+fire_offset = 0
+offset_x = 0
+offset_y = 0
+hitbox_x = 32
+hitbox_y = 64
+angle = -1.57079637
+speed = -2
+damage = 30
+option = 0
+bullet_state2 = 3
+anm_file_idx = 1096
+sound_idx = -1
+fire_callback = 1
+update_callback = 3
+draw_callback = 0
+hit_callback = 1

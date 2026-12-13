@@ -6,12 +6,23 @@
 # build/run/ holds everything the executable needs at runtime:
 #
 #   th07.exe        the program
-#   th07.data/      the game's data, assets/ copied over the extracted archive
-#   assets/         the converted content, read in preference to th07.data/
+#   th07.data/      the original data that is still read, and nothing else
+#   assets/         the converted content, which AssetStore reads first
 #   thbgm.dat       the music stream, copied unchanged
 #
-# assets/ wins over the archive for every file it provides, which is what lets a converted
-# file replace an extracted one without a build change.
+# The original formats the project has replaced are not copied into th07.data/ any more:
+#
+#   *.anm          animations are assets/anm/<name>/animation.lua + textures
+#   ecldataN.ecl   subroutines and timelines are assets/ecl/ecldataN.lua
+#   *.sht          player shot data is assets/sht/<name>.toml
+#   thbgm.fmt      the track table is assets/audio/bgm.toml
+#   se_*.wav       the effects are packed into assets/audio/se.pcm + se.toml
+#   *.mid          the music is carried as assets/audio/midi/*.mid
+#   musiccmt.txt   carried in assets/ as the Shift-JIS original until i18n
+#   *.ver          no longer read; the version check was removed
+#
+# What remains is what the game still opens: the version file, the stage/message/ending
+# scripts, the shot data, the JPEGs, the music comments and the attract-mode replays.
 #
 # The archive is read from .tools/th07.archive/, which tools/build.sh unpacks from
 # .tools/th07.dat. An existing th07.data/ is rebuilt from it every time, so a stale copy of
@@ -45,21 +56,33 @@ rm -rf "$DATA"
 mkdir -p "$DATA"
 cp -r "$ARCHIVE"/. "$DATA"/
 
-echo "== assets over the archive"
-if [ -d "$ROOT/assets" ]; then
-  # Markdown documents the repository, not the game.
-  ( cd "$ROOT/assets" && find . -type f ! -name '*.md' -print0 ) |
-    while IFS= read -r -d '' rel; do
-      mkdir -p "$DATA/$(dirname "$rel")"
-      cp -f "$ROOT/assets/$rel" "$DATA/$rel"
-    done
-fi
+echo "== pruning formats the assets replaced"
+(
+  cd "$DATA"
+  rm -f -- *.anm ecldata*.ecl *.sht thbgm.fmt se_*.wav *.mid musiccmt.txt *.ver
+)
+
+echo "== checking what the game still needs"
+for required in msg1.dat stage1.std end00.end th07logo.jpg; do
+  if [ ! -f "$DATA/$required" ]; then
+    echo "missing required data file: $required"
+    exit 1
+  fi
+done
 
 echo "== assets beside the executable"
 rm -rf "$RUN/assets"
 if [ -d "$ROOT/assets" ]; then
   cp -r "$ROOT/assets" "$RUN/assets"
+  # Markdown documents the repository, not the game.
+  find "$RUN/assets" -name '*.md' -delete
 fi
+for required_asset in sht/ply00a.toml musiccmt.txt ecl/ecldata1.lua anm/ascii/animation.lua; do
+  if [ ! -f "$RUN/assets/$required_asset" ]; then
+    echo "missing required asset: $required_asset"
+    exit 1
+  fi
+done
 
 echo "== music"
 if [ -f "$ROOT/.tools/thbgm.dat" ]; then
@@ -70,4 +93,5 @@ echo
 echo "== result"
 echo "files in th07.data: $(find "$DATA" -type f | wc -l)"
 echo "size of th07.data:  $(du -sh "$DATA" | cut -f1)"
+echo "files in assets/:   $(find "$RUN/assets" -type f 2>/dev/null | wc -l)"
 ls -lh "$RUN/th07.exe" "$RUN/thbgm.dat" 2>/dev/null | awk '{print $5, $9}'

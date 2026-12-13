@@ -1,10 +1,82 @@
--- Stage 6 enemy scripts, transcribed from ecldata6.ecl.
+-- Stage 6 enemy scripts and timeline, transcribed from ecldata6.ecl.
 --
 -- One call per instruction, in the order the binary has them, with the arguments the
 -- binary holds. A jump is Lua's own `goto` to a label named after the offset it targets;
 -- a conditional jump is an instruction the game evaluates, and the `goto` it guards is the
 -- one written here. Nothing is folded, merged, reordered or skipped.
-return {
+--
+-- `timelines` is the stage schedule the game used to read from the binary file. Each
+-- row is { time, arg0, opcode, args... } with raw 32-bit argument words.
+local stage = {
+  timelines = {
+    {
+      { 720, 11, 0, 1134559232, 1121976320, 0, 80, 2, 1500 },
+      { 730, 11, 0, 1134034944, 1119879168, 0, 80, 0, 1500 },
+      { 740, 11, 0, 1133510656, 1117782016, 0, 80, 1, 1500 },
+      { 750, 11, 0, 1132462080, 1115684864, 0, 80, 1, 1500 },
+      { 950, 9, 0, 1115684864, 1121976320, 0, 80, 2, 1500 },
+      { 960, 9, 0, 1117782016, 1119879168, 0, 80, 0, 1500 },
+      { 970, 9, 0, 1119879168, 1117782016, 0, 80, 1, 1500 },
+      { 980, 9, 0, 1124073472, 1115684864, 0, 80, 1, 1500 },
+      { 1180, 11, 0, 1130364928, 1121976320, 0, 80, 2, 1500 },
+      { 1190, 9, 0, 1115684864, 1121976320, 0, 80, 2, 1500 },
+      { 1200, 11, 0, 1133510656, 1119879168, 0, 80, 0, 1500 },
+      { 1210, 9, 0, 1124073472, 1119879168, 0, 80, 0, 1500 },
+      { 1220, 11, 0, 1134559232, 1117782016, 0, 80, 1, 1500 },
+      { 1230, 9, 0, 1119879168, 1117782016, 0, 80, 1, 1500 },
+      { 1240, 11, 0, 1132462080, 1115684864, 0, 80, 1, 1500 },
+      { 1250, 9, 0, 1126170624, 1115684864, 0, 80, 1, 1500 },
+      { 1310, 11, 0, 1130364928, 1121976320, 0, 80, 1, 1500 },
+      { 1320, 9, 0, 1115684864, 1121976320, 0, 80, 1, 1500 },
+      { 1330, 11, 0, 1133510656, 1119879168, 0, 80, 1, 1500 },
+      { 1340, 9, 0, 1124073472, 1119879168, 0, 80, 1, 1500 },
+      { 1350, 11, 0, 1134559232, 1117782016, 0, 80, 1, 1500 },
+      { 1360, 9, 0, 1119879168, 1117782016, 0, 80, 1, 1500 },
+      { 1370, 11, 0, 1132462080, 1115684864, 0, 80, 2, 1500 },
+      { 1380, 9, 0, 1126170624, 1115684864, 0, 80, 2, 1500 },
+      { 1440, 11, 0, 1130364928, 1121976320, 0, 80, 1, 1500 },
+      { 1450, 9, 0, 1107296256, 1121976320, 0, 80, 1, 1500 },
+      { 1460, 11, 0, 1133510656, 1119879168, 0, 80, 1, 1500 },
+      { 1470, 9, 0, 1124073472, 1115684864, 0, 80, 1, 1500 },
+      { 1480, 11, 0, 1135607808, 1117782016, 0, 80, 1, 1500 },
+      { 1490, 9, 0, 1115684864, 1117782016, 0, 80, 1, 1500 },
+      { 1500, 11, 0, 1132462080, 1115684864, 0, 80, 2, 1500 },
+      { 1510, 9, 0, 1126170624, 1115684864, 0, 80, 2, 1500 },
+      { 1530, 15, 0, 1130364928, 1121976320, 0, 80, 1, 1500 },
+      { 1536, 13, 0, 1115684864, 1121976320, 0, 80, 1, 1500 },
+      { 1542, 15, 0, 1133510656, 1119879168, 0, 80, 1, 1500 },
+      { 1548, 13, 0, 1124073472, 1119879168, 0, 80, 1, 1500 },
+      { 1554, 15, 0, 1134559232, 1117782016, 0, 80, 1, 1500 },
+      { 1560, 13, 0, 1119879168, 1117782016, 0, 80, 1, 1500 },
+      { 1566, 15, 0, 1132462080, 1115684864, 0, 80, 2, 1500 },
+      { 1572, 13, 0, 1126170624, 1115684864, 0, 80, 2, 1500 },
+      { 1578, 13, 0, 1115684864, 1121976320, 0, 80, 1, 1500 },
+      { 1584, 15, 0, 1133510656, 1119879168, 0, 80, 1, 1500 },
+      { 1590, 13, 0, 1124073472, 1119879168, 0, 80, 1, 1500 },
+      { 1596, 15, 0, 1134559232, 1117782016, 0, 80, 1, 1500 },
+      { 1602, 13, 0, 1119879168, 1117782016, 0, 80, 1, 1500 },
+      { 1608, 15, 0, 1132462080, 1115684864, 0, 80, 2, 1500 },
+      { 1614, 13, 0, 1126170624, 1115684864, 0, 80, 2, 1500 },
+      { 1914, 2, 8 },
+      { 1914, 18, 0, 0, 0, 0, 1, -2, 200000 },
+      { 1915, 0, 9 },
+      { 1916, 0, 10, 0, 0 },
+      { 1917, 0, 12 },
+      { 1918, 17, 0, 0, 0, 0, 80, -2, 1500 },
+      { 2518, 0, 8 },
+      { 2519, 0, 9 },
+      { 2519, 28, 0, 0, 0, 0, 1, -2, 200000 },
+      { 2520, 0, 9 },
+      { 2521, 0, 10, 0, 0 },
+      { 2522, 0, 12 },
+      { 2642, 1, 8 },
+      { 2643, 0, 9 },
+    },
+    {
+      { 1, 1, 0, 1117782016, -1040187392, 0, 80, -1, 600 },
+    },
+  },
+
   [0] = function(e)
       e:at(0)
       e:SPAWN_ITEMS({w = 10003})
@@ -13,6 +85,7 @@ return {
       e:UNIMP()
       e:END()
   end,
+
   [1] = function(e)
       e:at(0)
       e:SET_ANM(0)
@@ -49,6 +122,7 @@ return {
       goto J328
       e:END()
   end,
+
   [2] = function(e)
       e:at(0)
       e:SET_INT({w = 10012}, {r = 10029})
@@ -64,6 +138,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [3] = function(e)
       e:at(0)
       e:SET_INT({w = 10012}, {r = 10029})
@@ -83,6 +158,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [4] = function(e)
       e:at(0)
       e:SET_ANM(31)
@@ -113,6 +189,7 @@ return {
       e:UNIMP()
       e:END()
   end,
+
   [5] = function(e)
       e:at(0)
       e:SET_PRIMARY_VM_INTERRUPT(1)
@@ -120,6 +197,7 @@ return {
       e:UNIMP()
       e:END()
   end,
+
   [6] = function(e)
       e:at(0)
       e:SET_INT({w = 10027}, 1)
@@ -128,6 +206,7 @@ return {
       e:UNIMP()
       e:END()
   end,
+
   [7] = function(e)
       e:at(0)
       e:SET_INT({w = 10027}, 1)
@@ -138,6 +217,7 @@ return {
       e:UNIMP()
       e:END()
   end,
+
   [8] = function(e)
       e:at(0)
       e:SET_ANM(30)
@@ -162,6 +242,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [9] = function(e)
       e:at(0)
       e:SUB_CALL(8)
@@ -171,6 +252,7 @@ return {
       e:SET_INT({w = 10027}, 0)
       e:END()
   end,
+
   [10] = function(e)
       e:at(0)
       e:SET_ANM(0)
@@ -202,6 +284,7 @@ return {
       end
       e:END()
   end,
+
   [11] = function(e)
       e:at(0)
       e:SUB_CALL(8)
@@ -211,6 +294,7 @@ return {
       e:SET_INT({w = 10027}, 0)
       e:END()
   end,
+
   [12] = function(e)
       e:at(0)
       e:SET_ANM(0)
@@ -242,6 +326,7 @@ return {
       end
       e:END()
   end,
+
   [13] = function(e)
       e:at(0)
       e:SUB_CALL(8)
@@ -251,6 +336,7 @@ return {
       e:SET_INT({w = 10027}, 0)
       e:END()
   end,
+
   [14] = function(e)
       e:at(0)
       e:SET_ANM(0)
@@ -282,6 +368,7 @@ return {
       end
       e:END()
   end,
+
   [15] = function(e)
       e:at(0)
       e:SUB_CALL(8)
@@ -291,6 +378,7 @@ return {
       e:SET_INT({w = 10027}, 0)
       e:END()
   end,
+
   [16] = function(e)
       e:at(0)
       e:SET_ANM(0)
@@ -322,6 +410,7 @@ return {
       end
       e:END()
   end,
+
   [17] = function(e)
       e:at(0)
       e:SET_ANM(0)
@@ -334,6 +423,7 @@ return {
       e:UNIMP()
       e:END()
   end,
+
   [18] = function(e)
       e:at(0)
       e:SET_ANM(0)
@@ -364,6 +454,7 @@ return {
       e:UNIMP()
       e:END()
   end,
+
   [19] = function(e)
       e:at(0)
       e:SET_CAN_BE_DAMAGED(1)
@@ -429,6 +520,7 @@ return {
       goto J420
       e:END()
   end,
+
   [20] = function(e)
       e:at(0)
       e:SET_ANM(135)
@@ -495,6 +587,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [21] = function(e)
       e:at(0)
       e:SET_ANM(135)
@@ -527,6 +620,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [22] = function(e)
       e:at(0)
       e:SET_ANM(133)
@@ -559,6 +653,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [23] = function(e)
       e:at(0)
       e:SET_FLOAT({w = 1176290304}, 192.0)
@@ -668,6 +763,7 @@ return {
       goto J1364
       e:END()
   end,
+
   [24] = function(e)
       e:at(0)
       e:SET_INT({w = 10037}, 4)
@@ -703,6 +799,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [25] = function(e)
       e:at(0)
       e:SET_ANM(0)
@@ -748,6 +845,7 @@ return {
       e:UNIMP()
       e:END()
   end,
+
   [26] = function(e)
       e:at(0)
       e:RUN_EX_INS(11, 0)
@@ -764,6 +862,7 @@ return {
       e:UNIMP()
       e:END()
   end,
+
   [27] = function(e)
       e:at(0)
       e:RUN_EX_INS(11, 0)
@@ -775,6 +874,7 @@ return {
       e:UNIMP()
       e:END()
   end,
+
   [28] = function(e)
       e:at(0)
       e:SET_ANM(0)
@@ -803,6 +903,7 @@ return {
       e:UNIMP()
       e:END()
   end,
+
   [29] = function(e)
       e:at(0)
       e:SET_CAN_BE_DAMAGED(1)
@@ -860,6 +961,7 @@ return {
       goto J532
       e:END()
   end,
+
   [30] = function(e)
       e:at(0)
       e:SET_INT({w = 10012}, 15)
@@ -909,6 +1011,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [31] = function(e)
       e:at(0)
       e:SET_INT({w = 10012}, 15)
@@ -959,6 +1062,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [32] = function(e)
       e:at(0)
       e:SET_INT({w = 10012}, 30)
@@ -1011,6 +1115,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [33] = function(e)
       e:at(0)
       e:SET_INT({w = 10012}, 30)
@@ -1062,6 +1167,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [34] = function(e)
       e:at(0)
       e:SET_CAN_BE_DAMAGED(1)
@@ -1123,6 +1229,7 @@ return {
       goto J680
       e:END()
   end,
+
   [35] = function(e)
       e:at(0)
       e:RAND_FLOAT_ADD({w = 1176330240}, 1135607808, -1020264448)
@@ -1138,6 +1245,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [36] = function(e)
       e:at(0)
       e:SET_CAN_BE_DAMAGED(1)
@@ -1191,6 +1299,7 @@ return {
       goto J572
       e:END()
   end,
+
   [37] = function(e)
       e:at(0)
       e:ADD({w = 10002}, {r = 10001}, 0)
@@ -1360,6 +1469,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [38] = function(e)
       e:at(0)
       e:SET_CAN_BE_DAMAGED(1)
@@ -1436,6 +1546,7 @@ return {
       goto J620
       e:END()
   end,
+
   [39] = function(e)
       e:at(0)
       e:INIT_BULLET_CMD(0, 128, 0, 60, 1, 0, 1036831949)
@@ -1444,6 +1555,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [40] = function(e)
       e:at(0)
       e:INIT_BULLET_CMD(0, 128, 0, 60, 1, 1053364187, 1036831949)
@@ -1455,6 +1567,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [41] = function(e)
       e:at(0)
       e:INIT_BULLET_CMD(0, 128, 0, 60, 1, 0, 1036831949)
@@ -1469,6 +1582,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [42] = function(e)
       e:at(0)
       e:INIT_BULLET_CMD(0, 128, 0, 60, 1, 1061752795, 1036831949)
@@ -1486,6 +1600,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [43] = function(e)
       e:at(0)
       e:SET_FLOAT({w = 1176290304}, 192.0)
@@ -1607,6 +1722,7 @@ return {
       goto J1560
       e:END()
   end,
+
   [44] = function(e)
       e:at(0)
       e:SET_BULLET_RANK_PARAMS(0, 0, 0, 0, 0, 0)
@@ -1637,6 +1753,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [45] = function(e)
       e:at(0)
       e:SET_BULLET_RANK_PARAMS(0, 0, 0, 0, 0, 0)
@@ -1656,6 +1773,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [46] = function(e)
       e:at(0)
       e:SET_BULLET_RANK_PARAMS(0, 0, 0, 0, 0, 0)
@@ -1686,6 +1804,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [47] = function(e)
       e:at(0)
       e:SET_BULLET_RANK_PARAMS(0, 0, 0, 0, 0, 0)
@@ -1705,6 +1824,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [48] = function(e)
       e:at(0)
       e:PLAY_SOUND(13)
@@ -1752,6 +1872,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [49] = function(e)
       e:at(0)
       e:PLAY_SOUND(13)
@@ -1799,6 +1920,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [50] = function(e)
       e:at(0)
       e:SET_FLOAT({w = 1176290304}, 192.0)
@@ -1914,6 +2036,7 @@ return {
       goto J1640
       e:END()
   end,
+
   [51] = function(e)
       e:at(0)
       e:SET_BULLET_RANK_PARAMS(0, 0, 0, 0, 0, 0)
@@ -2036,6 +2159,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [52] = function(e)
       e:at(0)
       e:SET_FLOAT({w = 1176290304}, 192.0)
@@ -2210,6 +2334,7 @@ return {
       goto J1860
       e:END()
   end,
+
   [53] = function(e)
       e:at(0)
       e:SET_ANM(12)
@@ -2251,6 +2376,7 @@ return {
       e:UNIMP()
       e:END()
   end,
+
   [54] = function(e)
       e:at(0)
       e:op(0x01, 'SPAWN_BULLET_PATTERN_RING_ABS', 196615, 12, 1, 1069547520, 1061997773, 1176264704, {r = 1044975579}, 512)
@@ -2261,6 +2387,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [55] = function(e)
       e:at(0)
       e:SET_FLOAT({w = 1176290304}, 192.0)
@@ -2477,6 +2604,7 @@ return {
       goto J1652
       e:END()
   end,
+
   [56] = function(e)
       e:at(0)
       e:INIT_BULLET_CMD(0, 32, 0, 120, -1, 1008981770, {r = 1176290304})
@@ -2502,6 +2630,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [57] = function(e)
       e:at(0)
       e:INIT_BULLET_CMD(0, 32, 0, 120, -1, 1012202996, {r = 1176290304})
@@ -2531,6 +2660,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [58] = function(e)
       e:at(0)
       e:END_SPELLCARD()
@@ -2750,6 +2880,7 @@ return {
       goto J2240
       e:END()
   end,
+
   [59] = function(e)
       e:at(0)
       e:INIT_BULLET_CMD(1, 8192, 1, 400, -1, -1082130432, -1082130432)
@@ -2795,6 +2926,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [60] = function(e)
       e:at(0)
       e:INIT_BULLET_CMD(0, 32, 0, 80, -1, 1017370378, {r = 1176290304})
@@ -2814,6 +2946,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [61] = function(e)
       e:at(0)
       e:RAND_ADD({w = 10000}, 4, 1)
@@ -2859,6 +2992,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [62] = function(e)
       e:at(0)
       e:SET_INT({w = 10027}, 1)
@@ -3109,6 +3243,7 @@ return {
       goto J1996
       e:END()
   end,
+
   [63] = function(e)
       e:at(0)
       e:SET_ANM(155)
@@ -3121,6 +3256,7 @@ return {
       e:UNIMP()
       e:END()
   end,
+
   [64] = function(e)
       e:at(0)
       e:INIT_BULLET_CMD(0, 32, 0, 120, -1, 1008981770, {r = 1176291328})
@@ -3139,6 +3275,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [65] = function(e)
       e:at(0)
       e:INIT_BULLET_CMD(0, 32, 0, 120, -1, 1008981770, {r = 1176291328})
@@ -3157,6 +3294,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [66] = function(e)
       e:at(0)
       e:INIT_BULLET_CMD(0, 32, 0, 120, -1, 1008981770, {r = 1176291328})
@@ -3178,6 +3316,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [67] = function(e)
       e:at(0)
       e:SET_ANM(155)
@@ -3233,6 +3372,7 @@ return {
       e:UNIMP()
       e:END()
   end,
+
   [68] = function(e)
       e:at(0)
       e:SET_ANM(155)
@@ -3288,6 +3428,7 @@ return {
       e:UNIMP()
       e:END()
   end,
+
   [69] = function(e)
       e:at(0)
       e:INIT_BULLET_CMD(0, 32, 0, 120, -1, 1008981770, {r = 1176291328})
@@ -3306,6 +3447,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [70] = function(e)
       e:at(0)
       e:SET_ANM(12)
@@ -3330,6 +3472,7 @@ return {
       e:UNIMP()
       e:END()
   end,
+
   [71] = function(e)
       e:at(0)
       e:SET_ANM(12)
@@ -3354,6 +3497,7 @@ return {
       e:UNIMP()
       e:END()
   end,
+
   [72] = function(e)
       e:at(0)
       e:REMOVE_ALL_ENEMIES()
@@ -3420,6 +3564,7 @@ return {
       e:SUB_RET()
       e:END()
   end,
+
   [73] = function(e)
       e:at(0)
       e:RUN_EX_INS(10, 2)
@@ -3487,4 +3632,7 @@ return {
       e:UNIMP()
       e:END()
   end,
+
 }
+
+return stage

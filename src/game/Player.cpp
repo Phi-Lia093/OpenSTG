@@ -9,8 +9,11 @@
 #include "game/EffectManager.hpp"
 #include "game/EnemyManager.hpp"
 #include "data/FileSystem.hpp"
+#include "data/AssetStore.hpp"
+#include "data/Toml.hpp"
 #include "game/GameManager.hpp"
 #include "core/GameWindow.hpp"
+#include "core/GameErrorContext.hpp"
 #include "ui/Gui.hpp"
 #include "core/Rng.hpp"
 #include "audio/AudioService.hpp"
@@ -18,6 +21,9 @@
 #include "core/ZunMath.hpp"
 #include "core/memory.hpp"
 #include "core/utils.hpp"
+
+#include <string>
+#include <vector>
 
 ShtFunc1 g_ShtFireFuncs[6] = {
     NULL,
@@ -2449,68 +2455,245 @@ void Player::CutChain()
     g_Player.drawChain2 = NULL;
 }
 
+namespace
+{
+// The shot data is TOML now. These read one field and say which key was wrong, so a bad asset
+// names itself instead of surfacing as a player with no bullets.
+bool ShtFloat(const Toml::Document &document, const char *key, f32 *out)
+{
+    const Toml::Value *value = document.Get(key);
+    if (!value)
+    {
+        g_GameErrorContext.Log("sht: %s is missing\n", key);
+        return false;
+    }
+    if (value->type == Toml::ValueType::Float)
+    {
+        *out = (f32)value->number;
+        return true;
+    }
+    if (value->type == Toml::ValueType::Integer)
+    {
+        // TOML writes a whole number without a decimal point; the game does not care which
+        // spelling the file uses.
+        *out = (f32)value->integer;
+        return true;
+    }
+    g_GameErrorContext.Log("sht: %s is not a number\n", key);
+    return false;
+}
+
+bool ShtInteger(const Toml::Document &document, const char *key, i32 *out)
+{
+    const Toml::Value *value = document.Get(key);
+    if (!value || value->type != Toml::ValueType::Integer)
+    {
+        g_GameErrorContext.Log("sht: %s is not an integer\n", key);
+        return false;
+    }
+    *out = (i32)value->integer;
+    return true;
+}
+} // namespace
+
 ZunResult ShtData::LoadShtData(ShtData **data, const char *shtPath)
 {
-    u8 *rawFile = FileSystem::OpenFile(shtPath, 0);
-    if (!rawFile)
+    // "data/ply00a.sht" names an asset that is now TOML: assets/sht/ply00a.toml. The path the
+    // game asks for stays the same, so the shot table in Player.cpp did not change.
+    std::string name = shtPath;
+    const size_t slash = name.find_last_of("/\\");
+    if (slash != std::string::npos)
     {
+        name.erase(0, slash + 1);
+    }
+    const size_t dot = name.find_last_of('.');
+    if (dot != std::string::npos)
+    {
+        name.erase(dot);
+    }
+    const std::string tomlPath = "sht/" + name + ".toml";
+
+    u32 size = 0;
+    u8 *bytes = AssetStore::Read(tomlPath.c_str(), &size);
+    if (!bytes)
+    {
+        g_GameErrorContext.Log("sht: %s is missing\n", tomlPath.c_str());
         return ZUN_ERROR;
     }
 
-    ShtRawData *rawData = (ShtRawData *)rawFile;
-
-    ShtData *parsed = new ShtData;
-    memcpy(parsed, rawData, offsetof(ShtRawData, levels));
-
-    parsed->levels = new ShtLevel[parsed->numLevels];
-
-    i32 totalEntries = 0;
-    for (i32 i = 0; i < parsed->numLevels; i++)
+    Toml::Document document;
+    std::string error;
+    const bool parsedOk =
+        Toml::Parse(std::string((const char *)bytes, size), document, error);
+    free(bytes);
+    if (!parsedOk)
     {
-        ShtRawEntry *re = (ShtRawEntry *)(rawFile + rawData->levels[i].entryOffset);
-        while (re->fireInterval >= 0)
-        {
-            totalEntries++;
-            re++;
-        }
-        totalEntries++;
+        g_GameErrorContext.Log("sht: %s: %s\n", tomlPath.c_str(), error.c_str());
+        return ZUN_ERROR;
     }
 
+    const std::vector<Toml::Document> *levels = document.Tables("level");
+    const std::vector<Toml::Document> *entries = document.Tables("entry");
+    if (!levels || levels->empty())
+    {
+        g_GameErrorContext.Log("sht: %s has no [[level]] tables\n", tomlPath.c_str());
+        return ZUN_ERROR;
+    }
+    const i32 numLevels = (i32)levels->size();
+    if (numLevels > 255)
+    {
+        g_GameErrorContext.Log("sht: %s has too many levels\n", tomlPath.c_str());
+        return ZUN_ERROR;
+    }
+
+    std::vector<i32> requiredPower(numLevels);
+    for (i32 i = 0; i < numLevels; i++)
+    {
+        if (!ShtInteger((*levels)[i], "required_power", &requiredPower[i]))
+        {
+            return ZUN_ERROR;
+        }
+    }
+
+    // Group entries by the level they belong to. The file keeps them in order, but reading the
+    // number makes a reordered or incomplete file a reported error rather than a shifted table.
+    std::vector<std::vector<ShtEntry>> perLevel(numLevels);
+    if (entries)
+    {
+        for (const Toml::Document &entry : *entries)
+        {
+            i32 level = 0;
+            if (!ShtInteger(entry, "level", &level))
+            {
+                return ZUN_ERROR;
+            }
+            if (level < 0 || level >= numLevels)
+            {
+                g_GameErrorContext.Log("sht: %s: entry level %d out of range\n",
+                                       tomlPath.c_str(), level);
+                return ZUN_ERROR;
+            }
+
+            ShtEntry parsed{};
+            i32 value = 0;
+            if (!ShtInteger(entry, "fire_interval", &value))
+            {
+                return ZUN_ERROR;
+            }
+            parsed.fireInterval = (i16)value;
+            if (!ShtInteger(entry, "fire_offset", &value))
+            {
+                return ZUN_ERROR;
+            }
+            parsed.fireOffset = (i16)value;
+            if (!ShtFloat(entry, "offset_x", &parsed.offset.x) ||
+                !ShtFloat(entry, "offset_y", &parsed.offset.y) ||
+                !ShtFloat(entry, "hitbox_x", &parsed.hitboxSize.x) ||
+                !ShtFloat(entry, "hitbox_y", &parsed.hitboxSize.y) ||
+                !ShtFloat(entry, "angle", &parsed.angle) ||
+                !ShtFloat(entry, "speed", &parsed.speed))
+            {
+                return ZUN_ERROR;
+            }
+            if (!ShtInteger(entry, "damage", &value))
+            {
+                return ZUN_ERROR;
+            }
+            parsed.damage = (i16)value;
+            if (!ShtInteger(entry, "option", &value))
+            {
+                return ZUN_ERROR;
+            }
+            parsed.option = (i8)value;
+            if (!ShtInteger(entry, "bullet_state2", &value))
+            {
+                return ZUN_ERROR;
+            }
+            parsed.bulletState2 = (i8)value;
+            if (!ShtInteger(entry, "anm_file_idx", &value))
+            {
+                return ZUN_ERROR;
+            }
+            parsed.anmFileIdx = (i16)value;
+            if (!ShtInteger(entry, "sound_idx", &value))
+            {
+                return ZUN_ERROR;
+            }
+            parsed.soundIdx = (i16)value;
+
+            i32 callback = 0;
+            if (!ShtInteger(entry, "fire_callback", &callback))
+            {
+                return ZUN_ERROR;
+            }
+            parsed.fireCallback =
+                callback >= 0 && callback < 6 ? g_ShtFireFuncs[callback] : NULL;
+            if (!ShtInteger(entry, "update_callback", &callback))
+            {
+                return ZUN_ERROR;
+            }
+            parsed.updateCallback =
+                callback >= 0 && callback < 6 ? g_ShtUpdateFuncs[callback] : NULL;
+            if (!ShtInteger(entry, "draw_callback", &callback))
+            {
+                return ZUN_ERROR;
+            }
+            parsed.drawCallback =
+                callback >= 0 && callback < 2 ? g_ShtDrawFuncs[callback] : NULL;
+            if (!ShtInteger(entry, "hit_callback", &callback))
+            {
+                return ZUN_ERROR;
+            }
+            parsed.hitCallback = callback >= 0 && callback < 4 ? g_ShtHitFuncs[callback] : NULL;
+
+            perLevel[level].push_back(parsed);
+        }
+    }
+
+    i32 totalEntries = 0;
+    for (const auto &level : perLevel)
+    {
+        totalEntries += (i32)level.size() + 1; // + the fireInterval = -1 terminator
+    }
+
+    ShtData *parsed = new ShtData;
+    parsed->unused = 0;
+    parsed->numLevels = (u16)numLevels;
+    parsed->levels = new ShtLevel[numLevels];
     parsed->entries = new ShtEntry[totalEntries];
 
-    i32 entryIdx = 0;
-    for (i32 i = 0; i < parsed->numLevels; i++)
+    if (!ShtFloat(document, "initial_bombs", &parsed->initialBombs) ||
+        !ShtInteger(document, "initial_respawn_timer", &parsed->initialRespawnTimer) ||
+        !ShtFloat(document, "hitbox_radius", &parsed->hitboxRadius) ||
+        !ShtFloat(document, "grab_item_radius", &parsed->grabItemRadius) ||
+        !ShtFloat(document, "item_collect_speed", &parsed->itemCollectSpeed) ||
+        !ShtFloat(document, "item_collect_radius", &parsed->itemCollectRadius) ||
+        !ShtFloat(document, "cherry_penalty_multiplier", &parsed->cherryPenaltyMultiplier) ||
+        !ShtFloat(document, "poc_y", &parsed->pocY) ||
+        !ShtFloat(document, "speed", &parsed->speed) ||
+        !ShtFloat(document, "speed_focus", &parsed->speedFocus) ||
+        !ShtFloat(document, "speed_diagonal", &parsed->speedDiagonal) ||
+        !ShtFloat(document, "speed_diagonal_focus", &parsed->speedDiagonalFocus))
     {
-        parsed->levels[i].requiredPower = rawData->levels[i].requiredPower;
-        parsed->levels[i].entry = &parsed->entries[entryIdx];
+        delete[] parsed->levels;
+        delete[] parsed->entries;
+        delete parsed;
+        return ZUN_ERROR;
+    }
 
-        ShtRawEntry *re = (ShtRawEntry *)(rawFile + rawData->levels[i].entryOffset);
-        while (re->fireInterval >= 0)
+    i32 entryIdx = 0;
+    for (i32 i = 0; i < numLevels; i++)
+    {
+        parsed->levels[i].requiredPower = requiredPower[i];
+        parsed->levels[i].entry = &parsed->entries[entryIdx];
+        for (const ShtEntry &entry : perLevel[i])
         {
-            ShtEntry *e = &parsed->entries[entryIdx++];
-            e->fireInterval = re->fireInterval;
-            e->fireOffset = re->fireOffset;
-            e->offset = re->offset;
-            e->hitboxSize = re->hitboxSize;
-            e->angle = re->angle;
-            e->speed = re->speed;
-            e->damage = re->damage;
-            e->option = re->option;
-            e->bulletState2 = re->bulletState2;
-            e->anmFileIdx = re->anmFileIdx;
-            e->soundIdx = re->soundIdx;
-            e->fireCallback = re->fireCallback < 6 ? g_ShtFireFuncs[re->fireCallback] : NULL;
-            e->updateCallback =
-                re->updateCallback < 6 ? g_ShtUpdateFuncs[re->updateCallback] : NULL;
-            e->drawCallback = re->drawCallback < 2 ? g_ShtDrawFuncs[re->drawCallback] : NULL;
-            e->hitCallback = re->hitCallback < 4 ? g_ShtHitFuncs[re->hitCallback] : NULL;
-            re++;
+            parsed->entries[entryIdx++] = entry;
         }
         parsed->entries[entryIdx].fireInterval = -1;
         entryIdx++;
     }
 
-    free(rawFile);
     *data = parsed;
     return ZUN_SUCCESS;
 }

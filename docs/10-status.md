@@ -1,0 +1,135 @@
+# 10 · 完成度、已知问题与后续建议
+
+本章把前面各章的结论汇总成"现在到哪一步了、哪里会出问题、接下来做什么"。
+
+## 1. 完成度矩阵
+
+评价分两栏：**功能**（游戏能不能玩、行为是否完整）与**现代化**（是否还依赖 2003 年的格式/平台代码）。
+
+| 子系统 | 功能 | 现代化 | 备注 / 证据 |
+| --- | --- | --- | --- |
+| 启动/主循环/状态机 | ✅ 完整 | ✅ SDL3 回调式 | `main.cpp`、`Supervisor`、`GameWindow` |
+| 窗口/输入 | ✅ 键盘完整 | ✅（手柄移除） | 键位走 TOML；方向键/菜单共用动作；失焦自动暂停 |
+| 渲染 | ✅ 全部画面 | ✅ OpenGL 3.3 + 着色器模拟 D3D8 | 分辨率无关；见 [06](06-render.md) |
+| 文本 | ✅ 对话/HUD/菜单 | ✅ SDL_ttf 烘焙 + 点阵字 | 字体嵌 exe；SJIS 运行时转换 |
+| 音频 | ✅ SE + 流式 + MIDI | ✅ SDL3 后端 | 无设备静音启动；见 [07](07-audio.md) |
+| 配置 | ✅ | ✅ TOML | 无旧 `th07.cfg` 迁移；写回非原子 |
+| 资源容器 | ✅ 散文件 | ✅（ZIP 预留未实现） | `assets/` 优先，`th07.data/` 兜底 |
+| ANM 动画 | ✅ 全部动画可跑 | ✅ PNG + Lua（运行期不读 `.anm`） | **条件跳转未分支**（2 个动画、5 处） |
+| ECL 敌机 | ✅ 8 关 | ◐ 子程序全 Lua；**时间轴仍二进制** | 见 §3.2 |
+| `.std` 关卡 | ✅ | ❌ 仍是字节码解释器 | `Stage.cpp` 第三套 VM |
+| `.sht` 机体 | ✅ | ❌ 仍是二进制 | 数据驱动，不急着改 |
+| 回放 | ✅ 录制/播放/演示 | ◐ 原版格式，但配置结构偏移破坏跨版本兼容 | 见 §3.3 |
+| `score.dat` | ✅ | ◐ 原版二进制格式 | LZSS + XOR + 校验和 |
+| 主菜单/选项 | ✅ | ◐ 键位菜单被移除 | 改窗口/位深会退出而非重启 |
+| 结算/ED/音乐室 | ✅ | ✅ | 音乐室无解锁机制 |
+| i18n | ❌ | ❌ | 仍是 Shift-JIS 字面量 + 转换 |
+| 调试/验证工具 | ◐ 文档完整 | ❌ 多数不可复现 | headless harness / ANM 验证工具缺失 |
+
+**结论**：作为"游戏"它已经完整（旧文档称移植基底已验证可玩，本工程在其上做了现代化）；作为"持续演进的现代代码库"，剩下的硬骨头是 **ECL 时间轴**、**i18n**、**可复现的验证链**，以及一批结构/工具债。
+
+## 2. 验证状态说明
+
+- 【源码可确认】数据结构、调用关系、脚本/资产格式、构建脚本行为——这些在源码里可以直接核对。
+- 【构建/启动已验证】x86-64 全流程构建成功（49 个源文件、静态链接 exe、`build/run` 组装），启动冒烟 10 秒进程存活、窗口标题正确、生成 `th07.toml`/`log.txt`。细节见 [03-build.md](03-build.md) §6。
+- 【旧文档证据】"移植基底已验证可玩"、"ECL 逐指令比对通过"——来自被删除的设计文档（`0088d9a:docs/*`）和提交历史，无法在当前树复现。
+- 【仍需运行时确认】完整通关、画面/声音实际效果、回放跨版本行为、ANM 条件跳转的可见影响大小——尚未逐项实测。
+
+## 3. 已知问题（按影响排序）
+
+### 3.1 P0：构建环境（已解决）
+
+本轮已把构建切到 x86-64 并完成环境准备，以下均已就绪：
+
+1. 安装 UCRT64 工具链、SDL3 静态包、**原生** UCRT64 CMake/Ninja（`mingw-w64-ucrt-x86_64-{gcc,sdl3,cmake,ninja}`）。
+2. `tools/fetch_sources.sh` 通过 `C:\msys64\home\PhiLia093\.ssh` 的 key 拉取 SDL_image/SDL_ttf+FreeType/lua/thtk。
+3. `tools/build.sh --deps` 生成 `.tools/static/{libSDL3_image.a,libSDL3_ttf.a,libfreetype.a,liblua54.a}` 与 `.tools/thtk-bin/thdat.exe`。
+4. `tools/build.sh` 构建 `build/x64/th07.exe` 并组装 `build/run/`。
+
+遗留的环境注意事项：必须使用**原生 UCRT64 CMake**（MSYS 的 `/usr/bin/cmake` 会把系统识别成 MSYS，导致 FreeType 走 Unix 分支而失败）；升级 SDL3 包后建议一并重跑 `--deps`。
+
+### 3.2 P1：正确性 / 数据兼容
+
+| 问题 | 影响 | 位置 |
+| --- | --- | --- |
+| **ANM 条件跳转未被 Lua 分支** | `stg1enm` 的死亡贴图四选一、`etama` 的两处随机分支退化为固定分支；不影响流程/碰撞 | `assets/anm/stg1enm/animation.lua:320,324,328`、`assets/anm/etama/animation.lua:754,1104`；运行时见 `AnmScript.cpp` 忽略 `OpResult::Restart` |
+| **`GameConfiguration` 字段偏移与原版不同** | 回放内嵌配置错位：原版回放的 `slowMode` 会被读成 `effectQuality`、原版 `shotSlow`（默认 1）被当作 `slowMode` 导致回放被拒；本工程回放也会被原版拒绝 | `Supervisor.hpp:106-155` |
+| **ECL 时间轴仍依赖二进制 `.ecl`** | "移除 `.ecl`"这一目标未达成；缺 `.ecl` 无法进关 | `EclManager::Load`、`EnemyManager::RunEclTimeline` |
+| `e:OP141` 无名 | 每次执行记一条错误日志并 no-op（18 处调用）；行为接近原版但不可观测 | 资产 + `EclScript` 名字表 |
+| **配置写在只读目录会启动失败**；写回非原子 | 绿色版通常没问题；崩溃可能损坏配置 | `FileSystem`、`Supervisor::LoadConfig` |
+| **音频双重重采样** | 48 kHz 设备上音高/速度约偏 8.8% | `AudioService::RenderFrames` + `SDLBackend` |
+| BGM 循环越界 | 循环接缝可能带出下一轨开头（最多约 0.37 s） | `BgmStream::Refill` |
+| 回放校验无边界检查 | 构造的 `.rpy` 可越界读写 | `ReplayManager::ValidateReplayData` |
+
+### 3.3 P2：健壮性 / 行为细节
+
+- 音频线程内存分配（`Mixer::Render`、`MidiSynth::Mix`）；跨线程状态非原子。
+- MIDI：循环点按硬编码 120 BPM 计算；鼓通道未初始化打击乐；`MUSIC_OFF` 不停 MIDI；`FadeOutMusic` 的 MIDI 分支为空。
+- 设置项无效：`play_sounds`、`preload_bgm`；`SetVolumes` 无调用者；`frameskip` 只影响 FPS 显示；`use_16bit_textures`/`force_back_buffer_clear`/`force_reference_render` 等只记录。
+- 全新运行 RNG 种子恒为 0（`TH07_DEBUG_RNG` 不存在）；同版本内自洽，但不复现原版随机序列。
+- `ZunTimer::Increment` 在 `forceIntegerTimer` 下会多走一格，且该标志永不清除（妖梦减速结束后计时器永久加速一倍）——旧文档未记录，属潜在 bug。
+- GL 状态缓存按 20 字节 stride 冲突（`RenderVertexInfo` vs `VertexDiffuseXyzrhw`）；`Draw3` + `noVertexBuffers` 的纹理因子陈旧。
+- Lua 状态从不关闭；一次完整游玩累积最多 63 个 ANM 状态。
+- `AssetStore`：ZIP 未实现；`Exists/List` 不看 `assets/`；`assets/` 中的空文件会阻止回退。
+- 死代码：`TH07_HEADLESS` 分支、`EclHost.hpp`、`Stage::DrawColoredQuad`、`MainMenu::UpdateMenuDigits`、`isTimeStopped` 路径、`ZUN_RESTART_*` 协议、多个 `unused_*`。
+- `.sht`/模板/时间轴的若干数组访问无边界检查（出厂数据安全）。
+
+### 3.4 P3：构建系统与文档债
+
+本轮已清理：MSVC/i686 两套脚本、图标与 RC、失效的 ANM 转换工具、过期测试脚本、`extract_assets.py`、`embed_binary.py` 的 i386 假设均已处理（见 [03-build.md](03-build.md) §7）。
+
+仍然存在的：
+
+- `docs/` 在 HEAD 被删除（本套文档已重建）；`assets/README.md` 里 `docs/ANM_TEXT_DESIGN.md`、`docs/ECL.md` 链接悬空。
+- `assets/README.md` 过时：说 `ecldata2..8.ecl` "未转换"（实际 `.lua` 都在）、说第 1 面 35/36 子程序手写（文件里没有对应痕迹）、描述的 `e:compare/e:only/e:jumped` API 是已废弃方案。
+- `test/` 的 headless 对比链不可复现（缺 `.tools/headless/`、`test/vm/`、`EclDebug.hpp`）。
+- exe 没有图标/版本资源——这是清理后的**有意取舍**，不是缺陷。
+- SDL3 直接用 pacman 静态包，与源码构建的 SDL_image/SDL_ttf 之间存在版本耦合：包升级后需 `--deps` 重编。
+- `build_sdl_extras.sh` 对 vendored FreeType 的安装位置做了兼容处理（SDL_ttf 未安装时从构建树复制），属于对上游行为的补丁。
+
+## 4. 旧文档勘误（相对当前 HEAD）
+
+恢复的旧文档仍有参考价值，但以下内容已经过时，本套文档已按源码修正：
+
+| 旧文档说法 | 当前实际 |
+| --- | --- |
+| 音频后端是 `WasapiBackend`（独占优先） | HEAD 换成了 SDL3 音频后端（`backend/SDLBackend.cpp`），WASAPI 后端已删除 |
+| 字体放在 Windows 资源段，用 `FindResourceW` 读 | 字体改成 COFF 目标文件（`th07_font` 符号）嵌入 `.rdata`；图标/RC 分支已在本轮清理中移除 |
+| ECL：二进制解释器已移除，游戏运行 Lua | 子程序确实 Lua 了，但 `.ecl` 仍被加载并解释**时间轴**、保留子程序指针表 |
+| ROADMAP 表格里 Stage 7（ECL）"Planned" | 已基本完成（子程序全转写，解释器循环删除） |
+| `TH07_ANM_DEBUG`/`TH07_ANM_LUA_OFF` 等调试开关 | 已移除；只有 `TH07_RENDER_SCALE` 仍有效 |
+| `Lzss` 用于读 `.anm` | ANM 已不读二进制；LZSS 仍被回放/`score.dat` 使用 |
+| `assets/README.md`：ECL 2–8 未转换、35/36 手写、`e:compare` API | 均已过时，见 §3.4 |
+| `docs/` 存在 | HEAD 已删除，需从 `0088d9a` 恢复 |
+
+## 5. 建议的后续路线
+
+按"先让东西可运行、再修正确性、最后做长期改造"排序：
+
+1. **环境与基线**（已完成构建）：按 [03-build.md](03-build.md) 装 UCRT64 依赖、`bash tools/build.sh --deps`、跑 `build/run/th07.exe`；下一步是完整跑一关并录一段回放作为回归基线。
+2. **修 3 个高价值小问题**（1–2 天）：
+   - ANM 条件跳转：给运行时加 `took_jump` 等价查询，生成器补分支与目标标签（影响面小、可对照原版动画）。
+   - 回放配置结构：要么把 `GameConfiguration` 恢复到原版偏移（把 `resolution` 移出该结构）、要么在回放读写时做一次转换；同时给 `ValidateReplayData` 加长度/偏移检查。
+   - 音频双重采样：只保留一层重采样（推荐让设备接受 44.1k，否则 mixer 不重采样、交给 SDL）。
+3. **决定 ECL 时间轴的归宿**（数天）：a) 把 `RunEclTimeline` 用的数据也转成 Lua/TOML；b) 或接受"时间轴永远是二进制"并写进文档、移除 `assets/README` 的误导。前者才能最终删掉 `.ecl` 依赖。
+4. **恢复可验证的回归链**：重建 headless harness（原解释器已删，可改为"录制基线 + 重放比对"，或从 git 历史恢复旧 harness 以验证历史数据），至少让 ECL/ANM 的修改有自动化判据。
+5. **i18n**（规划中的最大工程）：抽取所有 Shift-JIS 用户可见串（菜单、对话、ED、符卡名）到带 id 的表，替换 `sj2utf8` 运行时转换，支持多语言；注意日文换行/字宽与字体覆盖。
+6. **清理与结构**（长期）：合并两套日志、去掉 `TH07_HEADLESS`/`EclHost` 等死代码、把 `AsciiManager` 三职拆分、把 `Gui` 的对话 VM 独立、把 `render/` 对 `script/` 的顶点类型依赖解开。
+
+## 6. 想深入某一部分时从哪开始
+
+| 想知道 | 先看 |
+| --- | --- |
+| 一帧是怎么跑起来的 | `src/core/GameWindow.cpp` 的 `Render()` → `src/core/Chain.cpp` → `src/core/Supervisor.cpp` 的 `OnUpdate` |
+| 菜单怎么切换 | `Supervisor::OnUpdate` 的状态 switch + `MainMenu.cpp` |
+| 一个敌机为什么这么动 | `assets/ecl/ecldataN.lua`（Lua）→ `EclScript.cpp` → `EclManager::ExecuteInstruction` → `BulletManager`/`EnemyManager` |
+| 一个动画怎么播 | `assets/anm/<name>/animation.lua` → `AnmScript.cpp` → `AnmOp.cpp` → `AnmManager` 绘制 |
+| 画面怎么画出来 | `src/render/GL.cpp` 的 shader 与 `SwapBuffers`；`ZunGraphics.hpp` 对照 D3D8 概念 |
+| 配置/存档/回放 | `src/data/ConfigFile.cpp`、`ReplayManager.cpp`、`ResultScreen.cpp` 的 `score.dat` 部分 |
+| 构建/依赖怎么工作 | `CMakeLists.txt`、`tools/build.sh`、`tools/build_sdl_extras.sh`、[03](03-build.md) |
+
+## 7. 结语
+
+这个仓库最特别的地方在于它同时是三种东西：一个**能玩的游戏**、一个**反编译重建的档案**、一个**正在进行中的现代化改造**。三者互相约束——"保持行为一致"让重构必须可验证，"可验证"又依赖原版格式与数据。读代码时如果看到奇怪的 `goto`、`unused_*`、重复函数，先假设它是刻意的；本套文档里标注的"已知问题"与"刻意的遗留"要分开对待。
+
+最后提醒：本套文档的前九章是**源码阅读的产物**；构建/启动部分已在 2026-12 实测（x86-64）。建议后续把 §2 里标为【仍需运行时确认】的条目逐条实测，并把结果补回本文档。

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build thdat, the archive extractor, as a 32-bit Windows binary.
+# Build thdat, the archive extractor, as a 64-bit Windows binary.
 #
 #   bash tools/build_thdat.sh
 #
@@ -21,7 +21,14 @@ TK=$ROOT/.tools/src/thtk
 OUT=$ROOT/.tools/thtk-bin
 BUILD=$ROOT/.tools/thtk-build
 
-export PATH=/mingw32/bin:/usr/bin:$PATH
+case "${MSYSTEM:-}" in
+  UCRT64)  PREFIX=/ucrt64 ;;
+  MINGW64) PREFIX=/mingw64 ;;
+  *)       PREFIX=/ucrt64 ;;
+esac
+export PATH=$PREFIX/bin:/usr/bin:$PATH
+
+CC=${CC:-gcc}
 
 if [ ! -f "$TK/thdat/thdat.c" ]; then
   echo "missing thtk source: $TK"
@@ -34,7 +41,6 @@ mkdir -p "$OUT" "$BUILD"
 
 cp "$ROOT/tools/thtk_config.h" "$BUILD/config.h"
 
-CC=i686-w64-mingw32-gcc
 CFLAGS="-O2 -std=gnu11 -w -D_GNU_SOURCE \
   -include $ROOT/tools/thtk_mingw_compat.h \
   -I$BUILD -I$TK/util -I$TK/thtk -I$TK"

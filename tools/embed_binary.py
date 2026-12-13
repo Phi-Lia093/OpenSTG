@@ -1,16 +1,17 @@
 """Put a binary file into the executable as data, through an object file rather than a resource.
 
-A resource script is a Windows feature: the same file would have to be embedded three different ways for
-three platforms, and the data would be reachable only through the Windows API. An object file with the
-bytes in a data section is what every linker already understands, and the code that reads it is one
-`extern` array on every platform.
+A resource script is a Windows feature: the same file would have to be embedded three different
+ways for three platforms, and the data would be reachable only through the Windows API. An object
+file with the bytes in a data section is what every linker already understands, and the code that
+reads it is one `extern` array on every platform.
 
 This writes a COFF object for the target the game is built for. The bytes are in `.rdata`, with
-`soundfont_data` and `soundfont_data_end` naming its extent.
+two external symbols naming its extent.
 
     python tools/embed_binary.py <input> <output.obj> [symbol]
 
-The object is 32-bit x86, which is what this build is.
+The object is 64-bit x86 (AMD64), which is what this build is. On that architecture C symbols
+carry no leading underscore, so the symbols are emitted with the names the C++ code declares.
 """
 
 import struct
@@ -18,8 +19,9 @@ import sys
 from pathlib import Path
 
 # COFF, as every Windows linker reads it.
-IMAGE_FILE_MACHINE_I386 = 0x014C
-SECTION_CHARACTERISTICS = 0x40000040  # initialized data, readable
+IMAGE_FILE_MACHINE_AMD64 = 0x8664
+# Initialized data, readable. ALIGN_16BYTES is spelled in bits 20-23 of the characteristics.
+SECTION_CHARACTERISTICS = 0x40000040 | 0x00500000  # initialized data, readable, 16-byte aligned
 SYMBOL_EXTERNAL = 2
 
 HEADER_SIZE = 20
@@ -32,12 +34,12 @@ def align(value: int, boundary: int) -> int:
 
 
 def build(data: bytes, symbol: str) -> bytes:
-    # The linker prefixes external C symbols with an underscore on this architecture.
-    start_name = f"_{symbol}"
-    end_name = f"_{symbol}_end"
+    # AMD64 COFF external C symbols are not prefixed with an underscore.
+    start_name = symbol
+    end_name = f"{symbol}_end"
 
     section = b".rdata\x00\x00"
-    raw_size = align(len(data), 4)
+    raw_size = align(len(data), 16)
     payload = data + b"\x00" * (raw_size - len(data))
 
     # The symbol table follows the section data; the string table follows the symbol table.
@@ -59,7 +61,7 @@ def build(data: bytes, symbol: str) -> bytes:
 
     header = struct.pack(
         "<HHIIIHH",
-        IMAGE_FILE_MACHINE_I386,
+        IMAGE_FILE_MACHINE_AMD64,
         1,               # sections
         0,               # timestamp
         symbol_table_offset,

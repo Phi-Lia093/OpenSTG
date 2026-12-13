@@ -1,33 +1,39 @@
 #!/bin/bash
-# Build th07 for 32-bit Windows with MinGW, and assemble build/run/.
+# Build th07 for 64-bit Windows and assemble build/run/.
 #
-#   bash tools/build_mingw32.sh              # configure + build + assemble
-#   bash tools/build_mingw32.sh --deps       # also rebuild SDL, Lua and thdat first
-#   bash tools/build_mingw32.sh --clean      # wipe build/mingw32 first
+#   bash tools/build.sh              # configure + build + extract + assemble
+#   bash tools/build.sh --deps       # also rebuild SDL_image, SDL_ttf, Lua and thdat
+#   bash tools/build.sh --clean      # wipe build/x64 first
 #
-# Run this from an MSYS2 MINGW32 shell (or with /mingw32/bin ahead of /usr/bin, which this
-# script arranges itself). It produces build/run/ containing the executable and the data it
-# reads.
+# Run this from an MSYS2 UCRT64 shell (or with /ucrt64/bin ahead of /usr/bin, which this
+# script arranges itself).
 #
-# Why 32-bit, and why these pieces:
+# What has to exist before the build:
 #
-#   * MSYS2's mingw32 repository has no SDL3 at all, and upstream ships no prebuilt 32-bit
-#     package, so SDL3/SDL3_image/SDL3_ttf are built from source by .tools/build_sdl32.sh.
-#   * Lua is not packaged for mingw32 either; .tools/build_lua32.sh compiles it.
-#   * The game data lives in th07.dat, which .tools/thdat.exe unpacks. thdat is built from
-#     the thtk sources by .tools/build_thdat.sh.
+#   * MSYS2 UCRT64 gcc:          pacman -S --needed mingw-w64-ucrt-x86_64-gcc
+#   * SDL3 static archive:       pacman -S --needed mingw-w64-ucrt-x86_64-sdl3
+#   * the local static archives  .tools/static (built by --deps from .tools/src)
+#   * the game's original data   .tools/th07.dat
+#   * a native Windows Python    found automatically, or set TH07_PYTHON
 #
 # The program in src/ contains no Windows API: window, input, files, audio and the OpenGL
 # entry points all come from SDL. The one platform-dependent line is the calling convention
-# in src/render/GL.hpp, which is a declaration and not a call into the OS.
+# declaration in src/render/GL.hpp; it is a declaration, not a call into the OS.
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 
-export PATH=/mingw32/bin:/usr/bin:$PATH
+case "${MSYSTEM:-}" in
+  UCRT64)  PREFIX=/ucrt64 ;;
+  MINGW64) PREFIX=/mingw64 ;;
+  *)       PREFIX=/ucrt64 ;;
+esac
+PREFIX_WIN=$(cygpath -m "$PREFIX")
 
-BUILD=$ROOT/build/mingw32
+export PATH=$PREFIX/bin:/usr/bin:$PATH
+
+BUILD=$ROOT/build/x64
 STAGE=$ROOT/.tools/static
 TOOLS=$ROOT/.tools
 
@@ -61,24 +67,37 @@ for arg in "$@"; do
   esac
 done
 
+for tool in cmake ninja gcc g++; do
+  if ! command -v "$tool" > /dev/null 2>&1; then
+    echo "missing tool: $tool (run this from an MSYS2 UCRT64 shell)"
+    exit 1
+  fi
+done
+
+if [ ! -f "$PREFIX/lib/libSDL3.a" ]; then
+  echo "missing SDL3 static archive: $PREFIX/lib/libSDL3.a"
+  echo "Run: pacman -S --needed mingw-w64-ucrt-x86_64-sdl3"
+  exit 1
+fi
+
 if [ "$DO_DEPS" = 1 ]; then
   echo "########## dependencies ##########"
-  bash "$ROOT/tools/build_sdl32.sh"
-  bash "$ROOT/tools/build_lua32.sh"
+  bash "$ROOT/tools/build_sdl_extras.sh"
+  bash "$ROOT/tools/build_lua.sh"
   bash "$ROOT/tools/build_thdat.sh"
 fi
 
-for f in "$STAGE/lib/libSDL3.a" "$STAGE/lib/libSDL3_image.a" \
-         "$STAGE/lib/libSDL3_ttf.a" "$STAGE/lib/liblua54.a"; do
+for f in "$STAGE/lib/libSDL3_image.a" "$STAGE/lib/libSDL3_ttf.a" \
+         "$STAGE/lib/libfreetype.a" "$STAGE/lib/liblua54.a"; do
   if [ ! -f "$f" ]; then
     echo "missing static library: $f"
-    echo "Run: bash tools/build_mingw32.sh --deps"
+    echo "Run: bash tools/build.sh --deps"
     exit 1
   fi
 done
 if [ ! -f "$TOOLS/thtk-bin/thdat.exe" ]; then
   echo "missing thdat: $TOOLS/thtk-bin/thdat.exe"
-  echo "Run: bash tools/build_mingw32.sh --deps"
+  echo "Run: bash tools/build.sh --deps"
   exit 1
 fi
 
@@ -89,7 +108,9 @@ fi
 echo "########## configure ##########"
 cmake -S "$ROOT" -B "$BUILD" -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_CXX_COMPILER=i686-w64-mingw32-g++ \
+  -DCMAKE_C_COMPILER="$PREFIX_WIN/bin/gcc.exe" \
+  -DCMAKE_CXX_COMPILER="$PREFIX_WIN/bin/g++.exe" \
+  -DCMAKE_PREFIX_PATH="$PREFIX_WIN" \
   -DPython3_EXECUTABLE="$PYTHON_EXE"
 
 echo "########## build ##########"

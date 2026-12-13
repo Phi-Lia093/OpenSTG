@@ -13,7 +13,7 @@
 # assets/ wins over the archive for every file it provides, which is what lets a converted
 # file replace an extracted one without a build change.
 #
-# The archive is read from .tools/th07.archive/, which tools/build_mingw32.sh unpacks from
+# The archive is read from .tools/th07.archive/, which tools/build.sh unpacks from
 # .tools/th07.dat. An existing th07.data/ is rebuilt from it every time, so a stale copy of
 # a file from an earlier extraction cannot survive.
 set -euo pipefail
@@ -23,7 +23,7 @@ RUN=$ROOT/build/run
 ARCHIVE=$ROOT/.tools/th07.archive
 DATA=$RUN/th07.data
 
-EXE=${1:-$ROOT/build/mingw32/th07.exe}
+EXE=${1:-$ROOT/build/x64/th07.exe}
 
 if [ ! -f "$EXE" ]; then
   echo "missing executable: $EXE"
@@ -31,7 +31,7 @@ if [ ! -f "$EXE" ]; then
 fi
 if [ ! -d "$ARCHIVE" ]; then
   echo "missing extracted archive: $ARCHIVE"
-  echo "Run: bash tools/build_mingw32.sh"
+  echo "Run: bash tools/build.sh"
   exit 1
 fi
 

@@ -29,19 +29,20 @@
 | [02-架构与运行流程](02-architecture.md) | 分层结构、`Chain` 回调链、`Supervisor` 状态机、固定步长主循环与插值、模块交互 |
 | [03-构建系统与依赖](03-build.md) | 两套工具链、依赖精确版本、从零构建步骤、产物与运行目录、本机现状与缺口 |
 | [04-资源与数据管线](04-assets.md) | `th07.dat`/`thbgm.dat`、thdat 提取、`th07.data/` 与 `assets/` 覆盖模型、运行时文件清单、一次性转换工具 |
-| [05-脚本系统（ANM/ECL）](05-scripting.md) | 动画与敌机脚本如何变成 Lua、Lua 5.4 嵌入方式、转录规则、Host API、验证方法与已知缺口 |
+| [05-脚本系统（ANM/ECL）](05-scripting.md) | ANM 现代化与 ECL Lua 的迁移历史、运行时加载、验证方法与已知缺口 |
 | [06-渲染与图形](06-render.md) | D3D8 风格 `ZunGraphics` 接口、GL 3.3 实现、着色器、FBO 缩放、状态缓存、文本两条路径、截图 |
 | [07-音频](07-audio.md) | `AudioService`/`Mixer`/`BgmStream`/`MidiSynth`、SDL 后端、`se.pcm`/`bgm.toml`、音乐模式与缺陷 |
 | [08-数据层与界面](08-data-ui.md) | TOML 配置、回放 `.rpy`、`FileSystem`/`AssetStore`、各界面与状态流转、HUD 与文字系统 |
 | [09-游戏逻辑](09-gameplay.md) | `GameManager`、`Player`、`EnemyManager`、`BulletManager`、`ItemManager`、`EffectManager`、`Stage`、`BombData` |
 | [10-完成度与问题清单](10-status.md) | 按子系统的完成度矩阵、已验证证据、已知缺陷（按影响排序）、文档勘误、后续建议 |
 | [11-回放与成绩文本格式](11-replay-score-design.md) | `.rpy` 与 `score.toml` 的 schema、编解码模块、demo 转换与无头验证 |
-| [12-ANM 动画现代化计划](12-anm-modern-plan.md) | 63 个动画/984 条 stream 的语义调研、声明式超集 schema、转换与迁移计划（未实现） |
+| [12-ANM 动画现代化计划](12-anm-modern-plan.md) | 63 个动画/984 条 stream 的语义调研、声明式 schema、转换/迁移记录与验证结果（已实现） |
+| [dev/ANM 动画手册](dev/anm/README.md) | 面向开发者的从零教程、JSON 格式参考、运行时/状态机、配方、接入与排错 |
 
 ## 阅读约定
 
 - **证据等级**：`[源码]` 表示可直接在源码/资产中核对；`[旧文档]` 表示依据被删除的设计文档（见下）或提交历史；`[推断]` 表示需要构建运行才能最终确认。正文中不逐条标注时，以"代码可查证"为默认。
-- 路径写法：源码用 `src/xxx.cpp`，资产用 `assets/anm/<name>/animation.lua`，构建产物用 `build/run/`。
+- 路径写法：源码用 `src/xxx.cpp`，资产用 `assets/anm/<name>/animation.json`，构建产物用 `build/run/`。
 - 行号引用形如 `src/main.cpp:37`，对应 HEAD `79aedd5`。
 
 ## 关于"旧文档"

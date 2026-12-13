@@ -4,6 +4,9 @@
 > 运行时只走 `AnmModern`；原始 `animation.lua` 已移到本地 `.tools/anm_lua_source/`，只作为
 > `tools/convert_anm.py` 的转换输入，不再进入仓库或运行目录。
 > 默认状态逐帧对比 **3936 组全部一致**；interrupt 场景 **3477 组全部一致**。
+
+> 想直接动手写动画，不必从这篇开始：面向开发者的从零教程和格式手册在
+> [docs/dev/anm/README.md](dev/anm/README.md)。
 > interrupt 状态仍有少量 `text` 的瞬时可见性差异待修正。
 > 目标不是把 Lua 函数改写成“更好看的 Lua”，而是让 ANM 数据变成**声明式时间轴/状态配置**，
 > 由新的运行时直接解释，不再有 `s:OPCODE(...)`、`goto`、coroutine 和字节码解释器。

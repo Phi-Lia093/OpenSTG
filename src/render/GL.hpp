@@ -404,7 +404,7 @@ class GLGraphics : public ZunGraphics
     // whatever this is: they are normalised by the viewport and land in whatever the buffer holds,
     // so making the buffer larger refines the picture rather than changing the layout.
     //
-    // TH07_RENDER_SCALE sets it as a multiple of 640x480. 1 is the original size.
+    // The configured resolution sets it as a multiple of 640x480. 1 is the original size.
     i32 renderWidth = 640;
     i32 renderHeight = 480;
 

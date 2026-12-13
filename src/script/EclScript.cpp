@@ -307,7 +307,7 @@ int Instruction(lua_State *L)
     instr->size = (i16)(sizeof(EclRawInstr) + kept * sizeof(AnyArg));
 
 
-    // Every instruction, with every argument, while TH07_ECL_TRACE is set.
+    // Every instruction, with every argument, in the debug trace.
     //
     // A script that runs correctly and leaves the screen wrong has to be told apart from a game that
     // performs an instruction differently from the one that was asked for. The two views of each

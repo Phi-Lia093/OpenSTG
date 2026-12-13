@@ -8,7 +8,6 @@
 #include "core/Supervisor.hpp"
 #include "render/ZunGraphics.hpp"
 #include "core/inttypes.hpp"
-#include "support/sj2utf8/sj2utf8.h"
 
 static TTF_Font *g_Font = nullptr;
 
@@ -260,23 +259,9 @@ void TextHelper::RenderTextToTextureBold(i32 xPos, i32 yPos, i32 spriteWidth, i3
     TTF_SetFontSize(g_Font, fontSize);
 
     char *convStr = string;
-    bool needsFree = false;
-    if (!IsUtf8(string))
-    {
-        std::string tmp = sj2utf8(string);
-        if (!tmp.empty())
-        {
-            convStr = SDL_strdup(tmp.c_str());
-            needsFree = true;
-        }
-    }
 
     SDL_Color white = {255, 255, 255, 255};
     SDL_Surface *textSurf = TTF_RenderText_Blended(g_Font, convStr, 0, white);
-    if (needsFree)
-    {
-        SDL_free(convStr);
-    }
     if (!textSurf)
     {
         return;

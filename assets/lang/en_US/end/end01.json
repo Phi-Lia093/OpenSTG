@@ -1,0 +1,475 @@
+{
+  "format": "th07-end/1",
+  "events": [
+    {
+      "op": "music",
+      "path": "bgm/th07_14.mid"
+    },
+    {
+      "op": "delays",
+      "line_delay": 70,
+      "top_delay": 12
+    },
+    {
+      "op": "background",
+      "path": "image/end00.png"
+    },
+    {
+      "op": "fade",
+      "mode": 2,
+      "frames": 30000
+    },
+    {
+      "op": "wait",
+      "frames": 120,
+      "min_frames": 120
+    },
+    {
+      "op": "fade",
+      "mode": 2,
+      "frames": 180
+    },
+    {
+      "op": "wait",
+      "frames": 180,
+      "min_frames": 180
+    },
+    {
+      "op": "text_color",
+      "value": 15790320
+    },
+    {
+      "op": "text",
+      "text": "    This is the Hakurei Shrine, located at the edge of Gensokyo."
+    },
+    {
+      "op": "text",
+      "text": "    In the end, the Saigyou Ayakashi blossomed, but not fully."
+    },
+    {
+      "op": "text",
+      "text": "    The seal on it didn't break, so as always, everyone was"
+    },
+    {
+      "op": "text",
+      "text": "    greeted by the arrival of spring."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790320
+    },
+    {
+      "op": "text",
+      "text": "    Upon her return, the shrine's maiden went"
+    },
+    {
+      "op": "text",
+      "text": "    to check on the backyard."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790320
+    },
+    {
+      "op": "text",
+      "text": "    No sign of the long winter was to be found."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "background",
+      "path": "image/end06.png"
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "  Reimu: Wow, the snow sure melted quickly."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text",
+      "text": "  Reimu: Maybe I should tidy up the garden a little."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "  Reimu: ... hmm, isn't this a little too warm for spring?"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "   ????: That's because an entire winter's worth of spring"
+    },
+    {
+      "op": "text",
+      "text": "         was released all at once."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "  Reimu: Was that supposed to make sense?"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "background",
+      "path": "image/end07.png"
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": " Yuyuko: By the way, this garden is pathetic."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "  Reimu: Shut up, this is what a shrine should be like."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "  Youmu: If the Saigyouji garden was this tiny, I'd have it easy..."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": " Yuyuko: I'd go mad if I had to live in such a lowly place."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "  Reimu: Why did you come here, anyway?"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": " Yuyuko: Until the barrier between this world and the Netherworld"
+    },
+    {
+      "op": "text",
+      "text": "         is repaired, there's a fine line between here and there."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": "  Youmu: So we came to enjoy ourselves for a bit."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "  Reimu: Please fix the border as soon as possible,"
+    },
+    {
+      "op": "text",
+      "text": "         it's dangerous."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": "  Youmu: You're the one who tore it open."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "background",
+      "path": "image/end08.png"
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "  Youmu: Speaking of barriers, the one here is incredibly strong..."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "  Reimu: That's what prevents people from coming and going as"
+    },
+    {
+      "op": "text",
+      "text": "         they please. Don't get too close, it's dangerous for you."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "  Reimu: Or rather, I should say that the Netherworld's barrier"
+    },
+    {
+      "op": "text",
+      "text": "         ought to be this strong."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": " Yuyuko: I don't think even SHE can form such a strong barrier."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "  Reimu: She? Who is \"she\"?"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": " Yuyuko: The one I asked to affect repairs"
+    },
+    {
+      "op": "text",
+      "text": "         to the Netherworld's barrier."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "  Reimu: Hey, if it's fixed while you're here,"
+    },
+    {
+      "op": "text",
+      "text": "         would you be able to return home?"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "  Youmu: That won't be a problem, we can fly over it."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "  Reimu: ... What a worthless barrier."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790320
+    },
+    {
+      "op": "text",
+      "text": "    There are many borders in Gensokyo. Most of them, however,"
+    },
+    {
+      "op": "text",
+      "text": "    are too vague to work properly. Perhaps the only one"
+    },
+    {
+      "op": "text",
+      "text": "    that actually works is the one at the Hakurei Shrine."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "    Ending No.5"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "music_fade",
+      "value": 5
+    },
+    {
+      "op": "fade",
+      "mode": 3,
+      "frames": 240
+    },
+    {
+      "op": "wait",
+      "frames": 240,
+      "min_frames": 240
+    },
+    {
+      "op": "load",
+      "path": "end/staff00.json"
+    },
+    {
+      "op": "end"
+    }
+  ]
+}

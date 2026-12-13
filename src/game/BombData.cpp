@@ -1,4 +1,5 @@
 #include "game/BombData.hpp"
+#include "core/Localization.hpp"
 
 #include "script/AnmIdx.hpp"
 #include "script/AnmManager.hpp"
@@ -124,7 +125,7 @@ void BombData::BombReimuACalc(Player *player)
 
     if (bombInfo->bombTimer.HasTicked() && bombInfo->bombTimer == 0)
     {
-        g_Gui.ShowBombNamePortrait(ANM_SPRITE_FACE_PORTRAIT_ARRAY + 1, "霊符「夢想封印　散」");
+        g_Gui.ShowBombNamePortrait(ANM_SPRITE_FACE_PORTRAIT_ARRAY + 1, Loc::Get("bomb.reimu_a").c_str());
         bombInfo->bombDuration = 140;
         player->invulnerabilityTimer = 200;
         SpawnBombInvulnEffect(player);
@@ -297,7 +298,7 @@ void BombData::BombReimuACalcFocus(Player *player)
 
     if (bombInfo->bombTimer.HasTicked() && bombInfo->bombTimer == 0)
     {
-        g_Gui.ShowBombNamePortrait(ANM_SPRITE_FACE_PORTRAIT_ARRAY + 1, "霊符「夢想封印　集」");
+        g_Gui.ShowBombNamePortrait(ANM_SPRITE_FACE_PORTRAIT_ARRAY + 1, Loc::Get("bomb.reimu_b").c_str());
         bombInfo->bombDuration = 300;
         player->invulnerabilityTimer = 360;
         SpawnBombInvulnEffect(player);
@@ -477,7 +478,7 @@ void BombData::BombReimuBCalc(Player *player)
     if (player->bombInfo.bombTimer.HasTicked() && player->bombInfo.bombTimer == 0)
     {
         g_ItemManager.RemoveAllItems();
-        g_Gui.ShowBombNamePortrait(ANM_SPRITE_FACE_PORTRAIT_ARRAY + 1, "夢符「封魔陣」");
+        g_Gui.ShowBombNamePortrait(ANM_SPRITE_FACE_PORTRAIT_ARRAY + 1, Loc::Get("bomb.reimu_focus").c_str());
         player->bombInfo.bombDuration = 140;
         player->invulnerabilityTimer = 200;
         SpawnBombInvulnEffect(player);
@@ -577,7 +578,7 @@ void BombData::BombReimuBCalcFocus(Player *player)
     if (player->bombInfo.bombTimer.HasTicked() && player->bombInfo.bombTimer == 0)
     {
         g_ItemManager.RemoveAllItems();
-        g_Gui.ShowBombNamePortrait(ANM_SPRITE_FACE_PORTRAIT_ARRAY + 1, "夢符「二重結界」");
+        g_Gui.ShowBombNamePortrait(ANM_SPRITE_FACE_PORTRAIT_ARRAY + 1, Loc::Get("bomb.reimu_focus_b").c_str());
         player->bombInfo.bombDuration = 190;
         player->invulnerabilityTimer = 250;
         SpawnBombInvulnEffect(player);
@@ -648,7 +649,7 @@ void BombData::BombMarisaACalc(Player *player)
     {
         g_ItemManager.RemoveAllItems();
         g_Gui.ShowBombNamePortrait(ANM_SPRITE_FACE_PORTRAIT_ARRAY + 3,
-                                   "魔符「スターダストレヴァリエ」");
+                                   Loc::Get("bomb.marisa_a").c_str());
         player->bombInfo.bombDuration = 200;
         player->invulnerabilityTimer = 250;
         SpawnBombInvulnEffect(player);
@@ -753,7 +754,7 @@ void BombData::BombMarisaACalcFocus(Player *player)
     if (player->bombInfo.bombTimer.HasTicked() && player->bombInfo.bombTimer == 0)
     {
         g_ItemManager.RemoveAllItems();
-        g_Gui.ShowBombNamePortrait(ANM_SPRITE_FACE_PORTRAIT_ARRAY + 2, "魔符「ミルキーウェイ」");
+        g_Gui.ShowBombNamePortrait(ANM_SPRITE_FACE_PORTRAIT_ARRAY + 2, Loc::Get("bomb.marisa_b").c_str());
         player->bombInfo.bombDuration = 260;
         player->invulnerabilityTimer = 310;
         SpawnBombInvulnEffect(player);
@@ -898,7 +899,7 @@ void BombData::BombMarisaBCalc(Player *player)
         g_ItemManager.RemoveAllItems();
         player->bombStartPos = player->pos;
         g_Gui.ShowBombNamePortrait(ANM_SPRITE_FACE_PORTRAIT_ARRAY + 1,
-                                   "恋符「ノンディレクショナルレーザー」");
+                                   Loc::Get("bomb.marisa_focus").c_str());
         player->bombInfo.bombDuration = 300;
         player->invulnerabilityTimer = 300;
         SpawnBombInvulnEffect(player);
@@ -1010,7 +1011,7 @@ void BombData::BombMarisaBCalcFocus(Player *player)
     if (player->bombInfo.bombTimer.HasTicked() && player->bombInfo.bombTimer == 0)
     {
         g_ItemManager.RemoveAllItems();
-        g_Gui.ShowBombNamePortrait(ANM_SPRITE_FACE_PORTRAIT_ARRAY + 2, "恋符「マスタースパーク」");
+        g_Gui.ShowBombNamePortrait(ANM_SPRITE_FACE_PORTRAIT_ARRAY + 2, Loc::Get("bomb.marisa_focus_b").c_str());
         player->bombInfo.bombDuration = 340;
         player->invulnerabilityTimer = 390;
         SpawnBombInvulnEffect(player);
@@ -1101,7 +1102,7 @@ void BombData::BombSakuyaACalc(Player *player)
     {
         g_ItemManager.RemoveAllItems();
         g_Gui.ShowBombNamePortrait(ANM_SPRITE_FACE_PORTRAIT_ARRAY + 1,
-                                   "幻符「インディスクリミネイト」");
+                                   Loc::Get("bomb.sakuya_a").c_str());
         player->bombInfo.bombDuration = 160;
         player->invulnerabilityTimer = 210;
         SpawnBombInvulnEffect(player);
@@ -1221,7 +1222,7 @@ void BombData::BombSakuyaACalcFocus(Player *player)
     if (player->GetBombTimer()->HasTickedAndIsEq(0))
     {
         g_ItemManager.RemoveAllItems();
-        g_Gui.ShowBombNamePortrait(ANM_SPRITE_FACE_PORTRAIT_ARRAY + 1, "幻符「殺人ドール」");
+        g_Gui.ShowBombNamePortrait(ANM_SPRITE_FACE_PORTRAIT_ARRAY + 1, Loc::Get("bomb.sakuya_a_b").c_str());
         player->bombInfo.bombDuration = 250;
         player->invulnerabilityTimer = 290;
         SpawnBombInvulnEffect(player);
@@ -1371,7 +1372,7 @@ void BombData::BombSakuyaBCalc(Player *player)
     {
         g_ItemManager.RemoveAllItems();
         g_Gui.ShowBombNamePortrait(ANM_SPRITE_FACE_PORTRAIT_ARRAY + 3,
-                                   "時符「パーフェクトスクウェア」");
+                                   Loc::Get("bomb.sakuya_b").c_str());
         player->bombInfo.bombDuration = 160;
         player->invulnerabilityTimer = 260;
         SpawnBombInvulnEffect(player);
@@ -1491,7 +1492,7 @@ void BombData::BombSakuyaBCalcFocus(Player *player)
     {
         g_ItemManager.RemoveAllItems();
         g_Gui.ShowBombNamePortrait(ANM_SPRITE_FACE_PORTRAIT_ARRAY + 3,
-                                   "時符「プライベートスクウェア」");
+                                   Loc::Get("bomb.sakuya_b_b").c_str());
         player->bombInfo.bombDuration = 300;
         player->invulnerabilityTimer = 420;
         SpawnBombInvulnEffect(player);

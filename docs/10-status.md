@@ -71,7 +71,7 @@
 - GL 状态缓存按 20 字节 stride 冲突（`RenderVertexInfo` vs `VertexDiffuseXyzrhw`）；`Draw3` + `noVertexBuffers` 的纹理因子陈旧。
 - Lua 状态从不关闭；一次完整游玩累积最多 63 个 ANM 状态。
 - `AssetStore`：ZIP 未实现；`Exists/List` 不看 `assets/`；`assets/` 中的空文件会阻止回退。
-- 死代码：`TH07_HEADLESS` 分支、`EclHost.hpp`、`Stage::DrawColoredQuad`、`MainMenu::UpdateMenuDigits`、`isTimeStopped` 路径、`ZUN_RESTART_*` 协议、多个 `unused_*`。
+- 死代码：`EclHost.hpp`、`Stage::DrawColoredQuad`、`MainMenu::UpdateMenuDigits`、`isTimeStopped` 路径、`ZUN_RESTART_*` 协议、多个 `unused_*`。
 - 时间轴/模板的若干数组访问无边界检查（出厂数据安全）；`.sht` 的 TOML 读取已做 level 范围与回调索引检查。
 
 ### 3.4 P3：构建系统与文档债
@@ -96,7 +96,7 @@
 | 字体放在 Windows 资源段，用 `FindResourceW` 读 | 字体改成 COFF 目标文件（`th07_font` 符号）嵌入 `.rdata`；图标/RC 分支已在本轮清理中移除 |
 | ECL：二进制解释器已移除，游戏运行 Lua | 子程序与时间轴现已全部转写进 `assets/ecl/`，运行期不再读 `.ecl` |
 | ROADMAP 表格里 Stage 7（ECL）"Planned" | 已完成：子程序 + 时间轴转写，二进制解释器与 `.ecl` 读取都删除 |
-| `TH07_ANM_DEBUG`/`TH07_ANM_LUA_OFF` 等调试开关 | 已移除；只有 `TH07_RENDER_SCALE` 仍有效 |
+| `TH07_ANM_DEBUG`/`TH07_ANM_LUA_OFF` 等调试开关 | 已移除；窗口尺寸/语言都走 `th07.toml` |
 | `Lzss` 用于读 `.anm` | ANM 已不读二进制；LZSS 也不再被回放/成绩档使用（文本格式），代码留待清理 |
 | `assets/README.md`：ECL 2–8 未转换、35/36 手写、`e:compare` API | 均已过时，见 §3.4 |
 | `docs/` 存在 | HEAD 已删除，需从 `0088d9a` 恢复 |
@@ -113,7 +113,7 @@
 4. **`.sht` 射击数据**（已完成）：已转成 `assets/sht/*.toml`，加载器改为 `Toml`；原 `.sht` 已从运行数据裁剪。MSG/END 也已转成 `assets/msg/`、`assets/end/` 的 JSON；剩余的原版数据主要是仍需 Shift-JIS 路径的文本资源和配置/回放格式。
 5. **恢复可验证的回归链**：重建 headless harness（原解释器已删，可改为"录制基线 + 重放比对"，或从 git 历史恢复旧 harness 以验证历史数据），至少让 ECL/ANM 的修改有自动化判据。
 6. **i18n**（规划中的最大工程）：抽取所有 Shift-JIS 用户可见串（菜单、对话、ED、符卡名、音乐室评语）到带 id 的表；`musiccmt.txt` 的 UTF-8 需求会推动 `TrackDescriptor` 扩容与解析器边界检查。
-7. **清理与结构**（长期）：合并两套日志、去掉 `TH07_HEADLESS`/`EclHost` 等死代码、把 `AsciiManager` 三职拆分、把 `Gui` 的对话 VM 独立、把 `render/` 对 `script/` 的顶点类型依赖解开。
+7. **清理与结构**（长期）：合并两套日志、去掉 `EclHost` 等死代码、把 `AsciiManager` 三职拆分、把 `Gui` 的对话 VM 独立、把 `render/` 对 `script/` 的顶点类型依赖解开。
 
 ## 6. 想深入某一部分时从哪开始
 

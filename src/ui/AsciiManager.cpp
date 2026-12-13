@@ -166,12 +166,12 @@ void AsciiManager::InitializeOtherVms()
 ZunResult AsciiManager::AddedCallback(AsciiManager *arg)
 {
     memset(arg, 0, sizeof(AsciiManager));
-    if (g_AnmManager->LoadAnms(ANM_FILE_ASCII, "data/ascii.anm", ANM_OFFSET_ASCII) != ZUN_SUCCESS)
+    if (g_AnmManager->LoadAnms(ANM_FILE_ASCII, "anm/ascii", ANM_OFFSET_ASCII) != ZUN_SUCCESS)
     {
         return ZUN_ERROR;
     }
 
-    if (g_AnmManager->LoadAnms(ANM_FILE_CAPTURE, "data/capture.anm", ANM_OFFSET_CAPTURE) !=
+    if (g_AnmManager->LoadAnms(ANM_FILE_CAPTURE, "anm/capture", ANM_OFFSET_CAPTURE) !=
         ZUN_SUCCESS)
     {
         return ZUN_ERROR;

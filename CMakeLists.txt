@@ -34,6 +34,7 @@ set(SOURCES
     src/core/Chain.cpp
     src/core/Controller.cpp
     src/core/GameErrorContext.cpp
+    src/core/Localization.cpp
     src/core/Log.cpp
     src/core/GameWindow.cpp
     src/core/Rng.cpp
@@ -67,8 +68,6 @@ set(SOURCES
     src/script/EclScript.cpp
     src/script/EnemyEclInstr.cpp
     src/support/Lzss.cpp
-    src/support/sj2utf8/sj2utf8.cpp
-    src/support/sj2utf8/utf8tosjis.cpp
     src/ui/AsciiManager.cpp
     src/ui/Ending.cpp
     src/ui/EndModern.cpp

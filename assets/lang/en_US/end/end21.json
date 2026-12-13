@@ -12,7 +12,7 @@
     },
     {
       "op": "background",
-      "path": "data/end/end09.jpg"
+      "path": "image/end00.png"
     },
     {
       "op": "fade",
@@ -40,11 +40,481 @@
     },
     {
       "op": "text",
-      "text": "　　白玉楼は、僅かに春の終わりを告げようとしていた。"
+      "text": "    This is the Hakurei Shrine, located at the edge of Gensokyo."
     },
     {
       "op": "text",
-      "text": "　　結局、西行妖は開花はしたが、満開に到る事は無かった。"
+      "text": "    In the end, the Saigyou Ayakashi blossomed, but not fully."
+    },
+    {
+      "op": "text",
+      "text": "    The seal on it didn't break, so as always, everyone was"
+    },
+    {
+      "op": "text",
+      "text": "    greeted by the arrival of spring."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text",
+      "text": "    At her mistress' insistence, Sakuya decided to take her out"
+    },
+    {
+      "op": "text",
+      "text": "    for a flower viewing. In all of Gensokyo, no place is better"
+    },
+    {
+      "op": "text",
+      "text": "    than this shrine for a soothing view of cherry blossoms."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693152
+    },
+    {
+      "op": "background",
+      "path": "image/end19.png"
+    },
+    {
+      "op": "text",
+      "text": " Sakuya: Mistress, we're almost there."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "Remilia: Perhaps it's because they were delayed,"
+    },
+    {
+      "op": "text",
+      "text": "         but this year's cherries are brilliant."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693152
+    },
+    {
+      "op": "text",
+      "text": " Sakuya: I got to appreciate these cherries a little before you."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "Remilia: You have good eyes, Sakuya."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693152
+    },
+    {
+      "op": "text",
+      "text": " Sakuya: That's not quite what I meant..."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "background",
+      "path": "image/end20.png"
+    },
+    {
+      "op": "text",
+      "text": " Yuyuko: Oh, are you also here to admire the cherry blossoms?"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693152
+    },
+    {
+      "op": "text",
+      "text": " Sakuya: Er, why are you here?"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "Remilia: Who's that?"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693152
+    },
+    {
+      "op": "text",
+      "text": " Sakuya: A corpse and a half-corpse."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "  Youmu: \"Ghosts\", we are called."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": " Yuyuko: The cherries here are most splendid"
+    },
+    {
+      "op": "text",
+      "text": "         at this time of the year,"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "         It'd be foolish not to come for a flower viewing."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693152
+    },
+    {
+      "op": "text",
+      "text": " Sakuya: Well yes. We're here for flower viewing as well."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693152
+    },
+    {
+      "op": "text",
+      "text": " Sakuya: So, whatever happened to the cherries in your garden?"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": " Yuyuko: The Saigyou Ayakashi didn't fully blossom after all,"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "         but that doesn't matter to me anymore."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": " Yuyuko: I'm more interested in bothering Youmu now."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "Remilia: Oh, that sounds fun."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "background",
+      "path": "image/end21.png"
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "  Reimu: Geez, don't just invite yourselves into my garden!"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": " Sakuya: That sounds mean."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "  Youmu: You're so mean."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "  Reimu: ... Ignoring me is meaner."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": " Yuyuko: By the way, I wouldn't recommend standing under that tree."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "  Reimu: What?"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": " Yuyuko: Whoever's buried there has been"
+    },
+    {
+      "op": "text",
+      "text": "         decaying for the past 50 years."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "  Youmu: Still ripening."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "  Reimu: Oh, geez..."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693152
+    },
+    {
+      "op": "text",
+      "text": " Sakuya: Never mind that, I brought sweets and drinks with me."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "  Reimu: Well fine then."
+    },
+    {
+      "op": "text",
+      "text": "         As long as Sakuya does the cleaning."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693152
+    },
+    {
+      "op": "text",
+      "text": " Sakuya: I agreed to no such thing."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "         Fortunately, we have someone here more suited to that job."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": " Yuyuko: Yeah, we do."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "  Youmu: ... (sigh)"
     },
     {
       "op": "reset_wait",
@@ -57,303 +527,15 @@
     },
     {
       "op": "text",
-      "text": "　　時折吹く春の風は、桜を散らせはしないかと、安らかな眠りを"
+      "text": "    At that moment, the cherry blossoms surrounding Reimu"
     },
     {
       "op": "text",
-      "text": "　　妨げるのであった。"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "background",
-      "path": "data/end/end10.jpg"
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
+      "text": "    seemed to redden. Perhaps it was because the sun was"
     },
     {
       "op": "text",
-      "text": "　幽々子「うふぇ～」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　幽々子「春風の　花を散らすと　見る夢は"
-    },
-    {
-      "op": "text",
-      "text": "　　　　　さめても胸の　さわぐなりけり、と」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15790288
-    },
-    {
-      "op": "text",
-      "text": "　妖夢　「あら、目が覚めましたか」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　幽々子「不吉な夢を見たわよ"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　　　　　春風が桜を散らすの。それも黒い風が。」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15790288
-    },
-    {
-      "op": "text",
-      "text": "　妖夢　「黒い春風？」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15790288
-    },
-    {
-      "op": "text",
-      "text": "　妖夢　「それなら、あいつの事じゃないかしら」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "background",
-      "path": "data/end/end11.jpg"
-    },
-    {
-      "op": "text_color",
-      "value": 13693168
-    },
-    {
-      "op": "text",
-      "text": "　魔理沙「おはよう、お寝覚め宜しい様で」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　幽々子「ああ、まだいたの"
-    },
-    {
-      "op": "text",
-      "text": "　　　　　もう下界も春だし、帰ったらどうかしら？」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13693168
-    },
-    {
-      "op": "text",
-      "text": "　魔理沙「はっきり言うな"
-    },
-    {
-      "op": "text",
-      "text": "　　　　　珍しい人間のお客様だぜ」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15790288
-    },
-    {
-      "op": "text",
-      "text": "　妖夢　「あなたがいると桜が散るらしいの」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13693168
-    },
-    {
-      "op": "text",
-      "text": "　魔理沙「それは私が居なくても散るな"
-    },
-    {
-      "op": "text",
-      "text": "　　　　　きっと」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15790288
-    },
-    {
-      "op": "text",
-      "text": "　妖夢　「それとも、あなたが散った花びらの掃除を"
-    },
-    {
-      "op": "text",
-      "text": "　　　　　してくれる？」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "background",
-      "path": "data/end/end12.jpg"
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　幽々子「あら、黒いの帰れば桜は散らないわ。妖夢。」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13693168
-    },
-    {
-      "op": "text",
-      "text": "　魔理沙「散るぜ、きっと」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　幽々子「なんなら、試してみる？」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13693168
-    },
-    {
-      "op": "text",
-      "text": "　魔理沙「私が帰ったら、誰が確認取るんだ？」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　幽々子「私に決まってるわよ」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13693168
-    },
-    {
-      "op": "text",
-      "text": "　魔理沙「そんな賭け、成立しないな」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　幽々子「誰も賭けるなんて言っていないわよ。"
+      "text": "    approaching the horizon..."
     },
     {
       "op": "wait",
@@ -362,132 +544,7 @@
     },
     {
       "op": "text",
-      "text": "　　　　　帰れと言っているのよ」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　幽々子「あなたが帰らなければ散るし、"
-    },
-    {
-      "op": "text",
-      "text": "　　　　　あなたが帰れば確認は出来ない」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　幽々子「あなたは詰んでいるのよ」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13693168
-    },
-    {
-      "op": "text",
-      "text": "　魔理沙「誰が賭けるなんていった？」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　幽々子「さぁ」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13693168
-    },
-    {
-      "op": "text",
-      "text": "　魔理沙「それに詰んでなんかいない"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text",
-      "text": "　　　　　私が残って、桜を散らせなければいいんだろ？」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　幽々子「全ては、帰れと言っているのよ」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15790320
-    },
-    {
-      "op": "text",
-      "text": "　　桜の花は、人の一生に似ている"
-    },
-    {
-      "op": "text",
-      "text": "　　例え風が吹いても、さほど散る時期に大きな影響は無い"
-    },
-    {
-      "op": "text",
-      "text": "　　魔理沙は、花は、咲きすぎるから散るのだと思った"
-    },
-    {
-      "op": "text",
-      "text": "　　"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text",
-      "text": "　　ＥＮＤＩＮＧ　Ｎｏ．６"
+      "text": "    Ending No.9"
     },
     {
       "op": "reset_wait",
@@ -510,7 +567,7 @@
     },
     {
       "op": "load",
-      "path": "data/staff00.end"
+      "path": "end/staff00.json"
     },
     {
       "op": "end"

@@ -105,9 +105,9 @@ bash tools/build.sh --deps
          -DCMAKE_PREFIX_PATH=/ucrt64 \
          -DPython3_EXECUTABLE=<原生python>
    ```
-6. 构建：生成 `build/x64/generated/{soundfont.o,th07_font.o}`（**AMD64 COFF**，`.rdata`，符号 `soundfont_data`/`th07_font` 及 `_end`），编译 53 个源文件，链接 `build/x64/th07.exe`。
+6. 构建：生成 `build/x64/generated/{soundfont.o,th07_font.o}`（**AMD64 COFF**，`.rdata`，符号 `soundfont_data`/`th07_font` 及 `_end`），编译 52 个源文件，链接 `build/x64/th07.exe`。
 7. 解包：`.tools/th07.archive/` 不存在时执行 `thdat -x 7 .tools/th07.dat`。
-8. `tools/assemble_run.sh build/x64/th07.exe` 组装 `build/run/`：从归档重建 `th07.data/`，裁掉已被 `assets/` 取代的原版格式（`.anm`/`*.std`/`msg*.dat`/`*.end`/`ecldata*.ecl`/`*.sht`/`demorpy*.rpy`/`*.jpg`/`thbgm.fmt`/`se_*.wav`/`*.mid`/`musiccmt.txt`/`*.ver`），再把 `assets/` 放到 exe 旁。
+8. `tools/assemble_run.sh build/x64/th07.exe` 组装 `build/run/`：不再生成 `th07.data/`，只把 `assets/` 放到 exe 旁；所有原版格式均已由 `assets/` 取代。
 
 ## 4. 产物与运行目录
 
@@ -115,8 +115,7 @@ bash tools/build.sh --deps
 build/x64/th07.exe          # 中间产物（约 23 MB）
 build/run/                  # 可运行目录（自包含）
   th07.exe                  # 静态链接的最终程序
-  th07.data/                # 目录仍存在，但当前为空（所有原版数据都已被 assets 取代）
-assets/                   # 运行目录只保留 267 文件（ANM 原 Lua 源归档在本机 .tools/）
+assets/                   # 运行目录只保留 290 文件（含 lang/ 的 jp_JP/en_US）
   thbgm.dat                 # 444 MB 流式音乐（原样复制）
   th07.toml                 # 首次运行生成
 log.txt / score.toml / replay/ / snapshot/  # 运行时生成
@@ -155,8 +154,8 @@ log.txt / score.toml / replay/ / snapshot/  # 运行时生成
 | `tools/build_sdl_extras.sh` | ✅ `libSDL3_image.a`（194 KB）、`libSDL3_ttf.a`（1.2 MB）、`libfreetype.a`（1.0 MB） |
 | `tools/build_lua.sh` | ✅ `liblua54.a`（374 KB，33 个对象） |
 | `tools/build_thdat.sh` | ✅ `thdat.exe`（369 KB），`thdat -l 7 th07.dat` 正常列出归档 |
-| `tools/build.sh` | ✅ 53 个源文件编译（仅 `ResultScreen.cpp` 的 multichar 警告），链接成功，`th07.exe` 24,013,339 B |
-| `assemble_run.sh` | ✅ `th07.data` 空目录，`assets/` 267 文件（含 ANM/STD/MSG/END JSON）、`thbgm.dat` 就位 |
+| `tools/build.sh` | ✅ 52 个源文件编译（仅 `ResultScreen.cpp` 的 multichar 警告），链接成功，`th07.exe` 24,005,362 B |
+| `assemble_run.sh` | ✅ 不再生成 `th07.data`；`assets/` 290 文件（含 lang/）、`thbgm.dat` 就位 |
 | ECL 资产无头校验 | ✅ 独立 Lua 解释器加载 8 个 `ecldataN.lua`；子程序数与 2494 条 timeline 记录逐字段等于归档二进制 |
 | SHT TOML 无头校验 | ✅ 用游戏自己的 `Toml` 读取器解析 12 个 `assets/sht/*.toml`，等级/条目/回调索引逐字段等于归档 `.sht` |
 | 回放文本无头校验 | ✅ `ReplayFormat` 解码 3 个 demo，元数据/帧数/输入字节/FPS 字节与归档一致，且 encode→decode 往返一致 |

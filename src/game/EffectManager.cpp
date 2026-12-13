@@ -472,12 +472,6 @@ i32 EffectManager::UpdateNoOp(Effect *effect)
 }
 
 
-#if defined(TH07_HEADLESS)
-Effect *EffectManager::SpawnEffect(i32 effectId, ZunVec3 *pos, i32 numParticles, u32 color)
-{
-    return nullptr;
-}
-#else
 Effect *EffectManager::SpawnEffect(i32 effectId, ZunVec3 *pos, i32 numParticles, u32 color)
 {
     i32 i;
@@ -540,7 +534,6 @@ Effect *EffectManager::SpawnEffect(i32 effectId, ZunVec3 *pos, i32 numParticles,
 
     return i >= MAX_NORMAL_EFFECTS ? &this->effects[MAX_EFFECTS] : effect;
 }
-#endif
 
 
 Effect *EffectManager::SpawnMovingParticles(i32 effectId, ZunVec3 *pos, ZunVec3 *velocity,
@@ -845,7 +838,7 @@ ZunResult EffectManager::AddedCallback(EffectManager *arg)
     case DUMMYSTAGE:
     case STAGE1:
         g_Stage.numSpellcardVms = 1;
-        if (g_AnmManager->LoadAnms(ANM_FILE_EFFECTS, "data/eff01.anm", ANM_OFFSET_EFFECTS) !=
+        if (g_AnmManager->LoadAnms(ANM_FILE_EFFECTS, "anm/eff01", ANM_OFFSET_EFFECTS) !=
             ZUN_SUCCESS)
         {
             return ZUN_ERROR;
@@ -853,7 +846,7 @@ ZunResult EffectManager::AddedCallback(EffectManager *arg)
         break;
     case STAGE2:
         g_Stage.numSpellcardVms = 1;
-        if (g_AnmManager->LoadAnms(ANM_FILE_EFFECTS, "data/eff02.anm", ANM_OFFSET_EFFECTS) !=
+        if (g_AnmManager->LoadAnms(ANM_FILE_EFFECTS, "anm/eff02", ANM_OFFSET_EFFECTS) !=
             ZUN_SUCCESS)
         {
             return ZUN_ERROR;
@@ -861,7 +854,7 @@ ZunResult EffectManager::AddedCallback(EffectManager *arg)
         break;
     case STAGE3:
         g_Stage.numSpellcardVms = 1;
-        if (g_AnmManager->LoadAnms(ANM_FILE_EFFECTS, "data/eff03.anm", ANM_OFFSET_EFFECTS) !=
+        if (g_AnmManager->LoadAnms(ANM_FILE_EFFECTS, "anm/eff03", ANM_OFFSET_EFFECTS) !=
             ZUN_SUCCESS)
         {
             return ZUN_ERROR;
@@ -869,12 +862,12 @@ ZunResult EffectManager::AddedCallback(EffectManager *arg)
         break;
     case STAGE4:
         g_Stage.numSpellcardVms = 2;
-        if (g_AnmManager->LoadAnms(ANM_FILE_EFFECTS, "data/eff04.anm", ANM_OFFSET_EFFECTS) !=
+        if (g_AnmManager->LoadAnms(ANM_FILE_EFFECTS, "anm/eff04", ANM_OFFSET_EFFECTS) !=
             ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
-        if (g_AnmManager->LoadAnms(ANM_FILE_EFFECTS2, "data/eff04b.anm", ANM_OFFSET_EFFECTS2) !=
+        if (g_AnmManager->LoadAnms(ANM_FILE_EFFECTS2, "anm/eff04b", ANM_OFFSET_EFFECTS2) !=
             ZUN_SUCCESS)
         {
             return ZUN_ERROR;
@@ -882,7 +875,7 @@ ZunResult EffectManager::AddedCallback(EffectManager *arg)
         break;
     case STAGE5:
         g_Stage.numSpellcardVms = 2;
-        if (g_AnmManager->LoadAnms(ANM_FILE_EFFECTS, "data/eff05.anm", ANM_OFFSET_EFFECTS) !=
+        if (g_AnmManager->LoadAnms(ANM_FILE_EFFECTS, "anm/eff05", ANM_OFFSET_EFFECTS) !=
             ZUN_SUCCESS)
         {
             return ZUN_ERROR;
@@ -890,12 +883,12 @@ ZunResult EffectManager::AddedCallback(EffectManager *arg)
         break;
     case STAGE6:
         g_Stage.numSpellcardVms = 2;
-        if (g_AnmManager->LoadAnms(ANM_FILE_EFFECTS, "data/eff05.anm", ANM_OFFSET_EFFECTS) !=
+        if (g_AnmManager->LoadAnms(ANM_FILE_EFFECTS, "anm/eff05", ANM_OFFSET_EFFECTS) !=
             ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
-        if (g_AnmManager->LoadAnms(ANM_FILE_EFFECTS3, "data/eff06.anm", ANM_OFFSET_EFFECTS3) !=
+        if (g_AnmManager->LoadAnms(ANM_FILE_EFFECTS3, "anm/eff06", ANM_OFFSET_EFFECTS3) !=
             ZUN_SUCCESS)
         {
             return ZUN_ERROR;
@@ -903,12 +896,12 @@ ZunResult EffectManager::AddedCallback(EffectManager *arg)
         break;
     case EXTRASTAGE:
         g_Stage.numSpellcardVms = 1;
-        if (g_AnmManager->LoadAnms(ANM_FILE_EFFECTS, "data/eff02.anm", ANM_OFFSET_EFFECTS) !=
+        if (g_AnmManager->LoadAnms(ANM_FILE_EFFECTS, "anm/eff02", ANM_OFFSET_EFFECTS) !=
             ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
-        if (g_AnmManager->LoadAnms(ANM_FILE_EFFECTS2, "data/eff07.anm", ANM_OFFSET_EFFECTS2) !=
+        if (g_AnmManager->LoadAnms(ANM_FILE_EFFECTS2, "anm/eff07", ANM_OFFSET_EFFECTS2) !=
             ZUN_SUCCESS)
         {
             return ZUN_ERROR;
@@ -916,12 +909,12 @@ ZunResult EffectManager::AddedCallback(EffectManager *arg)
         break;
     case PHANTASMSTAGE:
         g_Stage.numSpellcardVms = 2;
-        if (g_AnmManager->LoadAnms(ANM_FILE_EFFECTS, "data/eff07.anm", ANM_OFFSET_EFFECTS) !=
+        if (g_AnmManager->LoadAnms(ANM_FILE_EFFECTS, "anm/eff07", ANM_OFFSET_EFFECTS) !=
             ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
-        if (g_AnmManager->LoadAnms(ANM_FILE_EFFECTS3, "data/eff08.anm", ANM_OFFSET_EFFECTS3) !=
+        if (g_AnmManager->LoadAnms(ANM_FILE_EFFECTS3, "anm/eff08", ANM_OFFSET_EFFECTS3) !=
             ZUN_SUCCESS)
         {
             return ZUN_ERROR;

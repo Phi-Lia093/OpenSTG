@@ -14,6 +14,7 @@
 #include "core/Controller.hpp"
 #include "data/FileSystem.hpp"
 #include "core/GameErrorContext.hpp"
+#include "core/Localization.hpp"
 #include "game/GameManager.hpp"
 #include "ui/ScreenEffect.hpp"
 #include "audio/AudioService.hpp"
@@ -21,21 +22,12 @@
 #include "core/Supervisor.hpp"
 
 // The window size the configuration asks for, as a multiple of the game's 640x480.
-//
-// TH07_RENDER_SCALE overrides it, which is what makes a size testable without editing the
-// configuration between runs. The configuration is the normal way to choose.
 i32 GameRenderScale()
 {
     // Must match kResolutionNames in ConfigFile.cpp: the entry's width divided by 640.
     static const i32 multiples[] = {1, 2, 3, 4, 6};
 
     static const i32 scale = [] {
-        const char *value = SDL_getenv("TH07_RENDER_SCALE");
-        if (value)
-        {
-            const i32 asked = (i32)atoi(value);
-            return asked < 1 ? 1 : (asked > 8 ? 8 : asked);
-        }
         const i32 chosen = g_Supervisor.cfg.resolution;
         const i32 count = (i32)(sizeof(multiples) / sizeof(multiples[0]));
         if (chosen < 0 || chosen >= count)
@@ -195,7 +187,7 @@ ZunResult GameWindow::InitInterface()
         }
     }
 
-    g_GameErrorContext.Fatal("Direct3D オブジェクトは何故か作成出来なかった\n");
+    g_GameErrorContext.Fatal("Failed to create the Direct3D object\n");
     return ZUN_ERROR;
 }
 
@@ -206,7 +198,7 @@ ZunResult GameWindow::CreateGameWindow()
 
     if (!SDL_Init(SDL_INIT_VIDEO))
     {
-        g_GameErrorContext.Fatal("Direct3D オブジェクトは何故か作成出来なかった\n");
+        g_GameErrorContext.Fatal("Failed to create the Direct3D object\n");
         return ZUN_ERROR;
     }
 
@@ -217,8 +209,7 @@ ZunResult GameWindow::CreateGameWindow()
         return ZUN_ERROR;
     }
 
-    SDL_SetStringProperty(props, SDL_PROP_WINDOW_CREATE_TITLE_STRING,
-                          "東方妖々夢　〜 Perfect Cherry Blossom. ver 1.00b");
+    SDL_SetStringProperty(props, SDL_PROP_WINDOW_CREATE_TITLE_STRING, "OpenSTG");
     SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_OPENGL_BOOLEAN, true);
     if (!g_Supervisor.cfg.windowed)
     {

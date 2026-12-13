@@ -17,8 +17,6 @@ struct Enemy;
 // interpreter uses, so the 159 cases were not written a second time and cannot disagree with
 // themselves.
 //
-// TH07_ECL_LUA selects what runs through it -- 0 nothing, 1 every stage, N only stage N -- and
-// TH07_ECL_LUA_SKIP leaves individual subroutines on the binary path.
 namespace EclScript
 {
 // Reads the environment once. False means nothing will ever run through Lua.

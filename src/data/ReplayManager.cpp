@@ -504,7 +504,6 @@ void ReplayManager::SaveReplay(const char *filename, char *replayName)
     }
     if (filename)
     {
-        Supervisor::DebugPrint("info : Replay File write %s\n", filename);
         StopRecording();
 
         i = g_GameManager.currentStage - 1;
@@ -571,8 +570,6 @@ void ReplayManager::SaveReplay(const char *filename, char *replayName)
         {
             SDL_WriteIO(file, text.data(), text.size());
             SDL_CloseIO(file);
-            Supervisor::DebugPrint("info : replay written (%d bytes of text)\n",
-                                   (i32)text.size());
         }
     }
 SKIP_WRITE:
@@ -607,7 +604,6 @@ void ReplayManager::SaveReplay2(const char *filename)
     }
     if (filename)
     {
-        Supervisor::DebugPrint("info : Replay File rewrite %s\n", filename);
         i = g_GameManager.currentStage - 1;
         if (i >= REPLAY_STAGE_COUNT) // PHANTASMSTAGE
         {
@@ -645,8 +641,6 @@ void ReplayManager::SaveReplay2(const char *filename)
         {
             SDL_WriteIO(file, text.data(), text.size());
             SDL_CloseIO(file);
-            Supervisor::DebugPrint("info : replay rewritten (%d bytes of text)\n",
-                                   (i32)text.size());
         }
     }
 SKIP_WRITE:

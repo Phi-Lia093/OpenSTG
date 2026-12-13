@@ -13,14 +13,14 @@
 #include "core/Supervisor.hpp"
 
 const char *g_BadEndingPaths[3] = {
-    "data/end00b.end",
-    "data/end10b.end",
-    "data/end20b.end",
+    "end/end00b.json",
+    "end/end10b.json",
+    "end/end20b.json",
 };
 
 const char *g_NormalEndingPaths[6] = {
-    "data/end00.end", "data/end01.end", "data/end10.end",
-    "data/end11.end", "data/end20.end", "data/end21.end",
+    "end/end00.json", "end/end01.json", "end/end10.json",
+    "end/end11.json", "end/end20.json", "end/end21.json",
 };
 
 u32 Ending::OnUpdate(Ending *arg)
@@ -167,7 +167,7 @@ ZunResult Ending::ParseEndFile()
     i32 anmScriptIdx;
     i32 i;
     i32 index;
-    char buf[68];
+    char buf[256];
 
     index = 0;
     memset(buf, 0, sizeof(buf));
@@ -383,8 +383,11 @@ ZunResult Ending::ParseEndFile()
             this->timesFileParsed++;
             goto stop;
         default:
-            buf[index] = *this->endFileDataPtr;
-            buf[index + 1] = this->endFileDataPtr[1];
+            if (index + 1 < (i32)sizeof(buf))
+            {
+                buf[index] = *this->endFileDataPtr;
+                buf[index + 1] = this->endFileDataPtr[1];
+            }
             index += 2;
             this->endFileDataPtr = this->endFileDataPtr + 2;
             break;
@@ -411,7 +414,7 @@ ZunResult Ending::LoadEnding(const char *endFilePath)
     std::string error;
     if (!EndModern::Load(endFilePath, &newEndFile, error))
     {
-        g_GameErrorContext.Log("error : エンディングファイルが読み込めません: %s\n",
+        g_GameErrorContext.Log("error : failed to load ending file: %s\n",
                                error.c_str());
         return ZUN_ERROR;
     }
@@ -436,7 +439,7 @@ ZunResult Ending::AddedCallback(Ending *arg)
 
     g_GameManager.finished = 1;
     g_Supervisor.isInEnding = TRUE;
-    g_AnmManager->LoadAnms(ANM_FILE_STAFF, "data/staff01.anm", ANM_OFFSET_STAFF);
+    g_AnmManager->LoadAnms(ANM_FILE_STAFF, "anm/staff01", ANM_OFFSET_STAFF);
     g_AnmManager->SetTexture(0);
     g_AnmManager->SetSprite(NULL);
     g_AnmManager->SetBlendMode(255);

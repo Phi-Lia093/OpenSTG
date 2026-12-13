@@ -124,7 +124,6 @@ ResultScreen(14) / ScreenEffect(15) / Replay(16,17)
 
 | 项 | 说明 |
 | --- | --- |
-| `TH07_HEADLESS` 分支 | `BulletManager`/`ItemManager`/`EffectManager` 各有一份 headless stub，构建里没有 headless 目标，是死代码（也是"同名函数出现两次"的来源） |
 | `EclHost.hpp` | 未实现的抽象，实际不使用 |
 | `isTimeStopped` | 永远 0，相关分支不可达 |
 | `Stage::DrawColoredQuad` | 声明但未定义/未使用 |

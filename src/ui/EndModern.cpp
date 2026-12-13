@@ -2,7 +2,7 @@
 
 #include "data/AssetStore.hpp"
 #include "data/Json.hpp"
-#include "support/sj2utf8/utf8tosjis.hpp"
+#include "core/Localization.hpp"
 
 #include <cstdlib>
 #include <cstdio>
@@ -164,7 +164,7 @@ bool Build(const std::string &text, std::string &out, std::string &error)
         }
         else if (op == "text")
         {
-            out += utf8ToSjis(String(event, "text"));
+            out += String(event, "text");
             out += '\0';
             out += '\n';
         }
@@ -192,7 +192,7 @@ bool Load(const char *path, char **outData, std::string &error, u32 *outSize)
     {
         name = name.substr(0, dot);
     }
-    const std::string assetPath = "end/" + name + ".json";
+    const std::string assetPath = Loc::Asset(("end/" + name + ".json").c_str());
     u32 size = 0;
     u8 *data = AssetStore::Read(assetPath.c_str(), &size);
     if (!data)

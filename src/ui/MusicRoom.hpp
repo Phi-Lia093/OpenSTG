@@ -15,9 +15,9 @@ struct TrackDescriptor
         memset(this, 0, sizeof(TrackDescriptor));
     }
 
-    char path[64];
-    char title[66];
-    char description[8][66];
+    char path[128];
+    char title[256];
+    char description[8][256];
 };
 
 struct MusicRoom

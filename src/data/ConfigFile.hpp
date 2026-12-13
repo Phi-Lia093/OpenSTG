@@ -14,6 +14,9 @@
 // The in-memory GameConfiguration is untouched -- only how it reaches disk changes.
 namespace ConfigFile
 {
+// The configured UI/asset language, or empty when the file does not name one.
+const std::string &Language();
+
 // Reads `path` into `config`. Fields absent from the file keep their current value, which
 // is how the defaults survive: the caller fills `config` with defaults first.
 //

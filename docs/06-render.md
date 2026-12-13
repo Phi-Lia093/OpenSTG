@@ -75,7 +75,7 @@ GLGraphics    （唯一实现，src/render/GL.cpp，OpenGL 3.3 core）
 
 设计目标：**游戏坐标永远是 640×480**，所有碰撞、菜单位置、脚本数值不变；只是把画面画进更大的缓冲再缩放显示。
 
-- `GameRenderScale()`（`GameWindow.cpp:27-48`）返回整数倍：`TH07_RENDER_SCALE` 环境变量优先，否则按配置里的 `resolution` 查 `{1,2,3,4,6}`，越界回退 2×；
+- `GameRenderScale()`（`GameWindow.cpp`）返回整数倍：按配置里的 `resolution` 查 `{1,2,3,4,6}`，越界回退 2×；
 - 窗口 = `640*scale × 480*scale`，FBO 同尺寸；
 - 屏幕空间顶点的 x/y 先乘 `scale` 吸附到像素网格（修复放大后瓦片接缝的浮点误差），再归一化；
 - `SetViewport` 把逻辑视口（640×480 或游戏区 384×448）按倍数映射成 `glViewport`，带 y 翻转；
@@ -111,4 +111,3 @@ GLGraphics    （唯一实现，src/render/GL.cpp，OpenGL 3.3 core）
 - **20 字节步长缓存冲突**：`RenderVertexInfo`（单位四边形）恰好也是 20 B，和 `VertexDiffuseXyzrhw` 同 stride；uniform 缓存只按 stride 判脏，理论上可能跳过 `u_ScreenSpace`/`u_UseTexture` 的更新。实际被 `ScreenEffect::DrawSquare` 先 `Flush()` 掩盖，但属于潜在 bug。
 - **未使用但已解析的 GL 函数**：`glBlendFuncSeparate`、`glGenerateMipmap`。
 - **16-bit 纹理路径是死代码**：`colorMode16bit` 只在选项里改配置，渲染层永远 RGBA32。
-- `TH07_RENDER_SCALE` 是唯一仍有效的调试环境变量（1–8 倍）。

@@ -12,7 +12,7 @@
     },
     {
       "op": "background",
-      "path": "data/end/end00.jpg"
+      "path": "image/end09.png"
     },
     {
       "op": "fade",
@@ -40,58 +40,40 @@
     },
     {
       "op": "text",
-      "text": "　　ここは博麗神社、幻想郷の境にある神社である"
+      "text": "    Spring was drawing to a close in the Hakugyokurou."
     },
     {
       "op": "text",
-      "text": "　　結局、西行妖は開花はしたが、満開に到る事は無かった。"
-    },
-    {
-      "op": "text",
-      "text": "　　封印も解けることは無く、いつも通りの春を迎えたのだ。"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text",
-      "text": "　　咲夜はお嬢様の我侭を聞き入れ、花見に出かけることにした。"
-    },
-    {
-      "op": "text",
-      "text": "　　ここの神社が、幻想郷で一番気楽に花見できる場所だった。"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
+      "text": "    In the end, the Saigyou Ayakashi blossomed, but not fully."
     },
     {
       "op": "text_color",
-      "value": 13693152
+      "value": 15790320
+    },
+    {
+      "op": "text",
+      "text": "    The Netherworld's flower viewing feast was held"
+    },
+    {
+      "op": "text",
+      "text": "    with gracious success, as it was every year..."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
     },
     {
       "op": "background",
-      "path": "data/end/end19.jpg"
-    },
-    {
-      "op": "text",
-      "text": "　咲夜　「お嬢様、もうそろそろですよ」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
+      "path": "image/end13.png"
     },
     {
       "op": "text_color",
-      "value": 13684960
+      "value": 15790288
     },
     {
       "op": "text",
-      "text": "レミリア「遅れた分もあってか、今年の桜は凄いわね」"
+      "text": "  Youmu: ... Every time."
     },
     {
       "op": "reset_wait",
@@ -100,37 +82,11 @@
     },
     {
       "op": "text_color",
-      "value": 13693152
+      "value": 15790288
     },
     {
       "op": "text",
-      "text": "　咲夜　「私はちょっと先に、花見をしてしまいましたわ」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684960
-    },
-    {
-      "op": "text",
-      "text": "レミリア「咲夜は目が良いのね」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13693152
-    },
-    {
-      "op": "text",
-      "text": "　咲夜　「いや、そういう意味じゃなくて」"
+      "text": "  Youmu: ... After these feasts."
     },
     {
       "op": "reset_wait",
@@ -139,41 +95,11 @@
     },
     {
       "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "background",
-      "path": "data/end/end20.jpg"
+      "value": 15790288
     },
     {
       "op": "text",
-      "text": "　幽々子「あれ、あなたも花見？」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13693152
-    },
-    {
-      "op": "text",
-      "text": "　咲夜　「なんで、あなたがここに居るのかしら」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684960
-    },
-    {
-      "op": "text",
-      "text": "レミリア「誰？」"
+      "text": "  Youmu: ... I'm stuck with cleanup duty."
     },
     {
       "op": "reset_wait",
@@ -182,11 +108,28 @@
     },
     {
       "op": "text_color",
-      "value": 13693152
+      "value": 15790288
     },
     {
       "op": "text",
-      "text": "　咲夜　「死体と半死体」"
+      "text": "  Youmu: ... Should I rebel?"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "   ????: Whoa, what a filthy garden."
+    },
+    {
+      "op": "text",
+      "text": "         I came all the way here just to see this, too."
     },
     {
       "op": "wait",
@@ -199,103 +142,7 @@
     },
     {
       "op": "text",
-      "text": "　妖夢　「亡霊だって」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　幽々子「ここの桜が一番普通に咲いてるし、"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text",
-      "text": "　　　　　花見しないでどうするのよ」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13693152
-    },
-    {
-      "op": "text",
-      "text": "　咲夜　「いや、私達も花見に来たんだけどね」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13693152
-    },
-    {
-      "op": "text",
-      "text": "　咲夜　「ところで、自分のところの桜はどうしたのよ」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　幽々子「結局、西行妖は満開にはならなかったけど、"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text",
-      "text": "　　　　　もうどうでも良くて」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　幽々子「今はもっぱら妖夢苛め」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684960
-    },
-    {
-      "op": "text",
-      "text": "レミリア「あら、それは楽しそう」"
+      "text": "  Youmu: We're already closed."
     },
     {
       "op": "reset_wait",
@@ -304,19 +151,15 @@
     },
     {
       "op": "background",
-      "path": "data/end/end21.jpg"
+      "path": "image/end14.png"
     },
     {
       "op": "text_color",
-      "value": 13684976
+      "value": 13693168
     },
     {
       "op": "text",
-      "text": "　霊夢　「というか、あんたら勝手に"
-    },
-    {
-      "op": "text",
-      "text": "　　　　　人の庭に入り込んで騒がない！」"
+      "text": " Marisa: As promised, I'm here for the flower viewing."
     },
     {
       "op": "wait",
@@ -325,11 +168,76 @@
     },
     {
       "op": "text_color",
-      "value": 13684960
+      "value": 13693168
     },
     {
       "op": "text",
-      "text": "　咲夜　「酷いですわ」"
+      "text": "  Reimu: Marisa was right, these cherry blossoms are wonderful."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "  Youmu: Promised?"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "  Youmu: And since when did you two become ghosts?"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "  Reimu: It's easy enough to come here without dying."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "  Youmu: Eh? But there's the barrier."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693168
+    },
+    {
+      "op": "text",
+      "text": " Marisa: It disappeared as soon as Reimu touched it."
     },
     {
       "op": "wait",
@@ -342,141 +250,11 @@
     },
     {
       "op": "text",
-      "text": "　妖夢　「酷いです」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684976
+      "text": "  Youmu: So don't touch it."
     },
     {
       "op": "text",
-      "text": "　霊夢　「無視するなんて、酷い」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　幽々子「ちなみに、そこの木の下に立たない方が"
-    },
-    {
-      "op": "text",
-      "text": "　　　　　いいわよ」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684976
-    },
-    {
-      "op": "text",
-      "text": "　霊夢　「なにが？」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　幽々子「私が見るに、５０年ものが埋まってるわ」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684960
-    },
-    {
-      "op": "text",
-      "text": "　妖夢　「熟成中」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684976
-    },
-    {
-      "op": "text",
-      "text": "　霊夢　「わぁ、もう・・・」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13693152
-    },
-    {
-      "op": "text",
-      "text": "　咲夜　「とにかく、お酒と甘い物を持ってきましたわ」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684976
-    },
-    {
-      "op": "text",
-      "text": "　霊夢　「まぁいいか"
-    },
-    {
-      "op": "text",
-      "text": "　　　　　咲夜が片付けるなら」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13693152
-    },
-    {
-      "op": "text",
-      "text": "　咲夜　「あら、そんなこと一言も発してません"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text",
-      "text": "　　　　　それにそこに適任が居ます」"
+      "text": "         That applies especially to people like her."
     },
     {
       "op": "wait",
@@ -489,7 +267,162 @@
     },
     {
       "op": "text",
-      "text": "　幽々子「居るわね」"
+      "text": "   ????: Oh? Haven't you finished cleaning yet?"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "background",
+      "path": "image/end15.png"
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": " Yuyuko: Youmu, finish cleaning as soon as possible."
+    },
+    {
+      "op": "text",
+      "text": "         We have some honoured guests today."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "  Youmu: Guests? You don't mean..."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693168
+    },
+    {
+      "op": "text",
+      "text": " Marisa: Us, of course."
+    },
+    {
+      "op": "text",
+      "text": "         Believe it."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": " Yuyuko: Ah, you're already here."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "         Welcome to the palace of death and cherry blossoms."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "  Reimu: It's nice to be invited, but..."
+    },
+    {
+      "op": "text",
+      "text": "         I didn't want to be invited by a ghost."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": " Yuyuko: Anyway, Youmu, we're hosting a flower viewing feast today."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "         Finish cleaning up already."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "         Oh yes, I've invited the Prismriver sisters as well."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693168
+    },
+    {
+      "op": "text",
+      "text": " Marisa: I've brought some Tuchigumo Sake."
+    },
+    {
+      "op": "text",
+      "text": "         C'mon, we'll be celebrating all night long."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": " Yuyuko: Wow, excellent."
+    },
+    {
+      "op": "text",
+      "text": "         That's as good as being revived!"
     },
     {
       "op": "wait",
@@ -502,7 +435,7 @@
     },
     {
       "op": "text",
-      "text": "　妖夢　「・・・はぁ」"
+      "text": "  Youmu: ... You don't say."
     },
     {
       "op": "reset_wait",
@@ -515,15 +448,19 @@
     },
     {
       "op": "text",
-      "text": "　　その時霊夢の横の桜は、少しだけ赤みを増したように見えた"
+      "text": "    No duty is emptier than cleaning up after a feast."
     },
     {
       "op": "text",
-      "text": "　　恐らく、太陽の角度が鋭角に近づいたためだろう"
+      "text": "    That, however, is merely a sign that the feast"
     },
     {
       "op": "text",
-      "text": "　　"
+      "text": "    was very enjoyable. This is why, although cleanup duty"
+    },
+    {
+      "op": "text",
+      "text": "    feels futile to Youmu, she finds it reassuring."
     },
     {
       "op": "wait",
@@ -532,7 +469,7 @@
     },
     {
       "op": "text",
-      "text": "　　ＥＮＤＩＮＧ　Ｎｏ．９"
+      "text": "    Ending No.7"
     },
     {
       "op": "reset_wait",
@@ -555,7 +492,7 @@
     },
     {
       "op": "load",
-      "path": "data/staff00.end"
+      "path": "end/staff00.json"
     },
     {
       "op": "end"

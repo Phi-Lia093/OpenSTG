@@ -1,0 +1,50 @@
+window.title	東方妖々夢　〜 Perfect Cherry Blossom.
+menu.main.start	ゲームを開始します
+menu.main.extra	エキストラステージを開始します
+menu.main.practice	ステージを選択し、練習を開始します
+menu.main.replay	リプレイを鑑賞できます
+menu.main.score	過去のスコアやスペルカードの取得歴を見られます
+menu.main.music	音楽を聴けます
+menu.main.options	各種設定できます
+menu.main.quit	いろいろと終了します
+menu.options.lives	プレイヤーの初期数を変更します。（初期設定　３）
+menu.options.colors	画面の色数を変更します。３２ＢＩＴだと最も綺麗に表示されます。
+menu.options.bgm	ＢＧＭの再生方法を変更します。（初期設定　ＷＡＶ）
+menu.options.sfx	効果音を再生するか選択します
+menu.options.window	ウィンドウかフルスクリーンか選択します
+menu.options.slow	弾が多い場面でわざと処理落ちさせます(スコア、リプレイ記録不可)
+menu.options.reset	全て初期設定にします
+menu.options.quit	おいそれと終了します
+bomb.reimu_a	霊符「夢想封印　散」
+bomb.reimu_b	霊符「夢想封印　集」
+bomb.marisa_a	魔符「スターダストレヴァリエ」
+bomb.marisa_b	魔符「ミルキーウェイ」
+bomb.reimu_focus	夢符「封魔陣」
+bomb.reimu_focus_b	夢符「二重結界」
+bomb.marisa_focus	恋符「ノンディレクショナルレーザー」
+bomb.marisa_focus_b	恋符「マスタースパーク」
+bomb.sakuya_a	幻符「インディスクリミネイト」
+bomb.sakuya_a_b	幻符「殺人ドール」
+bomb.sakuya_b	時符「パーフェクトスクウェア」
+bomb.sakuya_b_b	時符「プライベートスクウェア」
+result.character.reimu_a	博麗 霊夢 (霊)　
+result.character.reimu_b	博麗 霊夢 (夢)　
+result.character.marisa_a	霧雨 魔理沙 (魔)
+result.character.marisa_b	霧雨 魔理沙 (恋)
+result.character.sakuya_a	十六夜 咲夜 (幻)
+result.character.sakuya_b	十六夜 咲夜 (時)
+result.total_characters	全主人公合計  　
+result.total_startup_time	総起動時間   %.2d:%.2d:%.2d
+result.total_play_time	総プレイ時間 %.2d:%.2d:%.2d
+result.play_count_full	プレイ回数　　　 　Easy 　Norm 　Hard 　Luna  Extra Phants  Total
+result.play_count	プレイ回数　　　 　Easy 　Norm 　Hard 　Luna  Extra  Total
+result.clear_count_full	クリア回数  　　 %6d %6d %6d %6d %6d %6d %6d
+result.clear_count	クリア回数  　　 %6d %6d %6d %6d %6d %6d
+result.continues_full	コンティニュー   %6d %6d %6d %6d %6d %6d %6d
+result.continues	コンティニュー   %6d %6d %6d %6d %6d %6d
+result.practice_full	プラクティス　   %6d %6d %6d %6d %6d %6d %6d
+result.practice	プラクティス　   %6d %6d %6d %6d %6d %6d
+result.retries_full	リトライ回数  　 %6d %6d %6d %6d %6d %6d %6d
+result.retries	リトライ回数  　 %6d %6d %6d %6d %6d %6d
+result.spell_progress	%s %3d枚中%3d枚取得（キャラ切り替え↓↑）
+result.unknown_spell	？？？？？

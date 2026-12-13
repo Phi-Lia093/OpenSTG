@@ -1,0 +1,157 @@
+{
+  "format": "th07-end/1",
+  "events": [
+    {
+      "op": "music",
+      "path": "bgm/th07_14.mid"
+    },
+    {
+      "op": "delays",
+      "line_delay": 70,
+      "top_delay": 12
+    },
+    {
+      "op": "background",
+      "path": "image/end01.png"
+    },
+    {
+      "op": "fade",
+      "mode": 2,
+      "frames": 30000
+    },
+    {
+      "op": "wait",
+      "frames": 120,
+      "min_frames": 120
+    },
+    {
+      "op": "fade",
+      "mode": 2,
+      "frames": 180
+    },
+    {
+      "op": "wait",
+      "frames": 180,
+      "min_frames": 180
+    },
+    {
+      "op": "text_color",
+      "value": 15790320
+    },
+    {
+      "op": "text",
+      "text": "　　　　霧雨邸にて"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790320
+    },
+    {
+      "op": "text",
+      "text": "　　　　結局、西行妖は満開までは咲くことは無く、"
+    },
+    {
+      "op": "text",
+      "text": "　　　　魔理沙は、寒いままの幻想郷に戻り、"
+    },
+    {
+      "op": "text",
+      "text": "　　　　自宅で暖を取ることにした"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "　　魔理沙　「結局なに？"
+    },
+    {
+      "op": "text",
+      "text": "　　　　　　　自分の家が一番ってことか？」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text",
+      "text": "　　魔理沙　「まぁ、いいぜ"
+    },
+    {
+      "op": "text",
+      "text": "　　　　　　　死人になってからも桜に妄執するようじゃ、"
+    },
+    {
+      "op": "text",
+      "text": "　　　　　　　哀れで見てられないぜ」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790320
+    },
+    {
+      "op": "text",
+      "text": "　　　　短期間でも春を満喫してきた魔理沙は、"
+    },
+    {
+      "op": "text",
+      "text": "　　　　再び春を味わいに出発することを決意したのであった"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "　　　　ＢＡＤ　ＥＮＤＩＮＧ　Ｎｏ．２"
+    },
+    {
+      "op": "text",
+      "text": "　　　　ノーコンティニュークリアを目指そう！"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "music_fade",
+      "value": 5
+    },
+    {
+      "op": "fade",
+      "mode": 3,
+      "frames": 240
+    },
+    {
+      "op": "wait",
+      "frames": 240,
+      "min_frames": 240
+    },
+    {
+      "op": "load",
+      "path": "end/staff00.json"
+    },
+    {
+      "op": "end"
+    }
+  ]
+}

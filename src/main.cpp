@@ -39,7 +39,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv)
     // Before anything that could log: the first message names the game, and a fatal error during
     // start-up has to be able to write it.
     Log::SetLogPath(FileSystem::GetPrefPath("log.txt").c_str());
-    Log::Info("東方動作記録 --------------------------------------------- \n");
+    Log::Info("OpenSTG --------------------------------------------- \n");
 
     // Read before anything asks. Nothing else reads the environment again, so a setting that is
     // absent stays absent for the whole run.
@@ -152,7 +152,7 @@ void SDL_AppQuit(void *appstate, SDL_AppResult result)
         // The original restarted itself here, which is not possible in this model. It is reached
         // when an option that needs a restart was changed -- in practice vsync being turned on --
         // and nothing before the check that reads it needs the old setting.
-        Log::Info("再起動を要するオプションが変更されたので再起動します\n");
+        Log::Info("Restarting because an option that requires a restart changed\n");
     }
     ConfigFile::Save(FileSystem::GetPrefPath("th07.toml").c_str(), g_Supervisor.cfg);
     Log::Flush();

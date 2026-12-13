@@ -390,7 +390,7 @@ ZunResult Gui::ActualAddedCallback()
     {
         memset(this->impl, 0, sizeof(GuiImpl));
 
-        if (g_AnmManager->LoadAnms(ANM_FILE_FRONT, "data/front.anm", ANM_OFFSET_FRONT) !=
+        if (g_AnmManager->LoadAnms(ANM_FILE_FRONT, "anm/front", ANM_OFFSET_FRONT) !=
             ZUN_SUCCESS)
         {
             return ZUN_ERROR;
@@ -399,36 +399,36 @@ ZunResult Gui::ActualAddedCallback()
         switch (g_GameManager.character)
         {
         case CHAR_REIMU:
-            if (g_AnmManager->LoadAnms(ANM_FILE_FACE, "data/face_rm00.anm", ANM_OFFSET_FACE) !=
+            if (g_AnmManager->LoadAnms(ANM_FILE_FACE, "anm/face_rm00", ANM_OFFSET_FACE) !=
                 ZUN_SUCCESS)
             {
                 return ZUN_ERROR;
             }
-            if (g_AnmManager->LoadAnms(ANM_FILE_LOADING, "data/loading.anm", ANM_OFFSET_LOADING) !=
+            if (g_AnmManager->LoadAnms(ANM_FILE_LOADING, "anm/loading", ANM_OFFSET_LOADING) !=
                 ZUN_SUCCESS)
             {
                 return ZUN_ERROR;
             }
             break;
         case CHAR_MARISA:
-            if (g_AnmManager->LoadAnms(ANM_FILE_FACE, "data/face_mr00.anm", ANM_OFFSET_FACE) !=
+            if (g_AnmManager->LoadAnms(ANM_FILE_FACE, "anm/face_mr00", ANM_OFFSET_FACE) !=
                 ZUN_SUCCESS)
             {
                 return ZUN_ERROR;
             }
-            if (g_AnmManager->LoadAnms(ANM_FILE_LOADING, "data/loading2.anm", ANM_OFFSET_LOADING) !=
+            if (g_AnmManager->LoadAnms(ANM_FILE_LOADING, "anm/loading2", ANM_OFFSET_LOADING) !=
                 ZUN_SUCCESS)
             {
                 return ZUN_ERROR;
             }
             break;
         case CHAR_SAKUYA:
-            if (g_AnmManager->LoadAnms(ANM_FILE_FACE, "data/face_sk00.anm", ANM_OFFSET_FACE) !=
+            if (g_AnmManager->LoadAnms(ANM_FILE_FACE, "anm/face_sk00", ANM_OFFSET_FACE) !=
                 ZUN_SUCCESS)
             {
                 return ZUN_ERROR;
             }
-            if (g_AnmManager->LoadAnms(ANM_FILE_LOADING, "data/loading3.anm", ANM_OFFSET_LOADING) !=
+            if (g_AnmManager->LoadAnms(ANM_FILE_LOADING, "anm/loading3", ANM_OFFSET_LOADING) !=
                 ZUN_SUCCESS)
             {
                 return ZUN_ERROR;
@@ -473,136 +473,136 @@ ZunResult Gui::ActualAddedCallback()
     {
     case STAGE1:
         CopyEnemyNameTexture(ENEMY_NAME_CIRNO_MBOSS_ST1);
-        if (g_AnmManager->LoadAnms(ANM_FILE_FACE_STAGE, "data/face_01_00.anm",
+        if (g_AnmManager->LoadAnms(ANM_FILE_FACE_STAGE, "anm/face_01_00",
                                    ANM_OFFSET_FACE_STAGE) != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
-        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_TEXT, "data/std1txt.anm",
+        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_TEXT, "anm/std1txt",
                                    ANM_OFFSET_STAGE_TEXT) != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
-        if (LoadMsg("data/msg1.dat") != ZUN_SUCCESS)
+        if (LoadMsg("msg/msg1.json") != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
         break;
     case STAGE2:
         CopyEnemyNameTexture(ENEMY_NAME_CHEN_MBOSS_ST2);
-        if (g_AnmManager->LoadAnms(ANM_FILE_FACE_STAGE, "data/face_02_00.anm",
+        if (g_AnmManager->LoadAnms(ANM_FILE_FACE_STAGE, "anm/face_02_00",
                                    ANM_OFFSET_FACE_STAGE) != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
-        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_TEXT, "data/std2txt.anm",
+        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_TEXT, "anm/std2txt",
                                    ANM_OFFSET_STAGE_TEXT) != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
-        if (LoadMsg("data/msg2.dat") != ZUN_SUCCESS)
+        if (LoadMsg("msg/msg2.json") != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
         break;
     case STAGE3:
         CopyEnemyNameTexture(ENEMY_NAME_ALICE_MBOSS_ST3);
-        if (g_AnmManager->LoadAnms(ANM_FILE_FACE_STAGE, "data/face_03_00.anm",
+        if (g_AnmManager->LoadAnms(ANM_FILE_FACE_STAGE, "anm/face_03_00",
                                    ANM_OFFSET_FACE_STAGE) != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
-        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_TEXT, "data/std3txt.anm",
+        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_TEXT, "anm/std3txt",
                                    ANM_OFFSET_STAGE_TEXT) != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
-        if (LoadMsg("data/msg3.dat") != ZUN_SUCCESS)
+        if (LoadMsg("msg/msg3.json") != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
         break;
     case STAGE4:
         CopyEnemyNameTexture(ENEMY_NAME_LILY_MBOSS_ST4);
-        if (g_AnmManager->LoadAnms(ANM_FILE_FACE_STAGE, "data/face_04_00.anm",
+        if (g_AnmManager->LoadAnms(ANM_FILE_FACE_STAGE, "anm/face_04_00",
                                    ANM_OFFSET_FACE_STAGE) != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
-        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_TEXT, "data/std4txt.anm",
+        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_TEXT, "anm/std4txt",
                                    ANM_OFFSET_STAGE_TEXT) != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
-        if (LoadMsg("data/msg4.dat") != ZUN_SUCCESS)
+        if (LoadMsg("msg/msg4.json") != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
         break;
     case STAGE5:
         CopyEnemyNameTexture(ENEMY_NAME_YOUMU_MBOSS_ST5);
-        if (g_AnmManager->LoadAnms(ANM_FILE_FACE_STAGE, "data/face_05_00.anm",
+        if (g_AnmManager->LoadAnms(ANM_FILE_FACE_STAGE, "anm/face_05_00",
                                    ANM_OFFSET_FACE_STAGE) != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
-        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_TEXT, "data/std5txt.anm",
+        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_TEXT, "anm/std5txt",
                                    ANM_OFFSET_STAGE_TEXT) != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
-        if (LoadMsg("data/msg5.dat") != ZUN_SUCCESS)
+        if (LoadMsg("msg/msg5.json") != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
         break;
     case STAGE6:
         CopyEnemyNameTexture(ENEMY_NAME_YOUMU_MBOSS_ST6);
-        if (g_AnmManager->LoadAnms(ANM_FILE_FACE_STAGE, "data/face_06_00.anm",
+        if (g_AnmManager->LoadAnms(ANM_FILE_FACE_STAGE, "anm/face_06_00",
                                    ANM_OFFSET_FACE_STAGE) != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
-        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_TEXT, "data/std6txt.anm",
+        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_TEXT, "anm/std6txt",
                                    ANM_OFFSET_STAGE_TEXT) != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
-        if (LoadMsg("data/msg6.dat") != ZUN_SUCCESS)
+        if (LoadMsg("msg/msg6.json") != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
         break;
     case EXTRASTAGE:
         CopyEnemyNameTexture(ENEMY_NAME_CHEN_MBOSS_EX);
-        if (g_AnmManager->LoadAnms(ANM_FILE_FACE_STAGE, "data/face_07_00.anm",
+        if (g_AnmManager->LoadAnms(ANM_FILE_FACE_STAGE, "anm/face_07_00",
                                    ANM_OFFSET_FACE_STAGE) != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
-        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_TEXT, "data/std7txt.anm",
+        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_TEXT, "anm/std7txt",
                                    ANM_OFFSET_STAGE_TEXT) != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
-        if (LoadMsg("data/msg7.dat") != ZUN_SUCCESS)
+        if (LoadMsg("msg/msg7.json") != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
         break;
     case PHANTASMSTAGE:
         CopyEnemyNameTexture(ENEMY_NAME_RAN_MBOSS_PH);
-        if (g_AnmManager->LoadAnms(ANM_FILE_FACE_STAGE, "data/face_08_00.anm",
+        if (g_AnmManager->LoadAnms(ANM_FILE_FACE_STAGE, "anm/face_08_00",
                                    ANM_OFFSET_FACE_STAGE) != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
-        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_TEXT, "data/std8txt.anm",
+        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_TEXT, "anm/std8txt",
                                    ANM_OFFSET_STAGE_TEXT) != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
-        if (LoadMsg("data/msg8.dat") != ZUN_SUCCESS)
+        if (LoadMsg("msg/msg8.json") != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
@@ -681,7 +681,7 @@ ZunResult Gui::LoadMsg(const char *filename)
     std::string error;
     if (!MsgModern::Load(filename, &data, &size, error))
     {
-        g_GameErrorContext.Log("error : メッセージファイル %s が読み込めませんでした: %s\n",
+        g_GameErrorContext.Log("error : failed to load message file %s: %s\n",
                                filename, error.c_str());
         return ZUN_ERROR;
     }

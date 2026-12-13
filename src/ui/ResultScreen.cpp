@@ -1,4 +1,5 @@
 #include "ui/ResultScreen.hpp"
+#include "core/Localization.hpp"
 
 #include <cstdio>
 #include <filesystem>
@@ -27,11 +28,11 @@ const char *g_AlphabetList = "ABCDEFGHIJKLMNOPQRSTUVWXYZ.,:;_@abcdefghijklmnopqr
                              "*=%0123456789#!?'\"$(){}[]<>&\\|~^ --";
 
 const char *g_CharacterList[6] = {
-    "博麗 霊夢 (霊)　", "博麗 霊夢 (夢)　", "霧雨 魔理沙 (魔)",
-    "霧雨 魔理沙 (恋)", "十六夜 咲夜 (幻)", "十六夜 咲夜 (時)",
+    "result.character.reimu_a", "result.character.reimu_b", "result.character.marisa_a",
+    "result.character.marisa_b", "result.character.sakuya_a", "result.character.sakuya_b",
 };
 
-const char *g_TotalForAllProtagonists = "全主人公合計  　";
+const char *g_TotalForAllProtagonists = "result.total_characters";
 
 const char *g_CharactersAndShotTypesStrings[6] = {
     "ReimuA ", "ReimuB ", "MarisaA", "MarisaB", "SakuyaA", "SakuyaB",
@@ -820,7 +821,7 @@ u32 ResultScreen::OnUpdate(ResultScreen *arg)
         {
             arg->charUsed = arg->cursor;
             g_AnmManager->DrawStringFormat2(arg->spellcardListVms, 0xffffff, 0,
-                                            g_CharacterList[arg->charUsed]);
+                                            Loc::Get(g_CharacterList[arg->charUsed]).c_str());
             arg->spellcardListVms[0].color.bytes.a = 255;
         }
         if (arg->frameTimer < 30)
@@ -868,7 +869,7 @@ u32 ResultScreen::OnUpdate(ResultScreen *arg)
                 if (g_GameManager.catk[vmIdx].numAttemptsPerShot[SHOT_COUNT] == 0)
                 {
                     AnmManager::DrawVmTextFmt(g_AnmManager, arg->spellcardListVms + vmIdx % 10,
-                                              0xffffff, 0, "？？？？？");
+                                              0xffffff, 0, Loc::Get("result.unknown_spell").c_str());
                 }
                 else
                 {
@@ -878,8 +879,8 @@ u32 ResultScreen::OnUpdate(ResultScreen *arg)
                 arg->spellcardListVms[vmIdx % 10].color.bytes.a = 255;
             }
             AnmManager::DrawVmTextFmt(g_AnmManager, arg->spellcardListVms + 10, 0xffffff, 0,
-                                      "%s %3d枚中%3d枚取得（キャラ切り替え↓↑）",
-                                      g_CharacterList[arg->prevSpellcardListPage], SPELLCARD_COUNT,
+                                      Loc::Get("result.spell_progress").c_str(),
+                                      Loc::Get(g_CharacterList[arg->prevSpellcardListPage]).c_str(), SPELLCARD_COUNT,
                                       arg->spellsCapturedPerShot[arg->spellcardListPage]);
             arg->spellcardListVms[10].color.bytes.a = 255;
         }
@@ -973,7 +974,7 @@ ZunResult ResultScreen::HandleResultKeyboard()
             vm->pendingInterrupt = this->diffPlayed + 3;
         }
         g_AnmManager->DrawStringFormat2(this->spellcardListVms, 0xffffff, 0,
-                                        g_CharacterList[this->charUsed]);
+                                        Loc::Get(g_CharacterList[this->charUsed]).c_str());
         this->spellcardListVms[0].color.bytes.a = 255;
         this->curScore.character = (u8)this->charUsed;
         this->curScore.difficulty = (u8)this->diffPlayed;
@@ -1541,7 +1542,7 @@ i32 ResultScreen::DrawStats()
             vm = this->spellcardListVms;
             vm->pos = pos;
             g_Supervisor.UpdateStartupTime();
-            AnmManager::DrawVmTextFmt(g_AnmManager, vm, 0xffffff, 0, "総起動時間   %.2d:%.2d:%.2d",
+            AnmManager::DrawVmTextFmt(g_AnmManager, vm, 0xffffff, 0, Loc::Get("result.total_startup_time").c_str(),
                                       g_GameManager.plst.totalHours,
                                       g_GameManager.plst.totalMinutes,
                                       g_GameManager.plst.totalSeconds);
@@ -1551,7 +1552,7 @@ i32 ResultScreen::DrawStats()
             vm++;
             pos.y += 17.0f;
             vm->pos = pos;
-            AnmManager::DrawVmTextFmt(g_AnmManager, vm, 0xffffff, 0, "総プレイ時間 %.2d:%.2d:%.2d",
+            AnmManager::DrawVmTextFmt(g_AnmManager, vm, 0xffffff, 0, Loc::Get("result.total_play_time").c_str(),
                                       g_GameManager.plst.gameHours, g_GameManager.plst.gameMinutes,
                                       g_GameManager.plst.gameSeconds);
 
@@ -1562,13 +1563,13 @@ i32 ResultScreen::DrawStats()
             {
                 AnmManager::DrawVmTextFmt(
                     g_AnmManager, vm, 0xffffff, 0,
-                    "プレイ回数　　　 　Easy 　Norm 　Hard 　Luna  Extra Phants  Total");
+                    Loc::Get("result.play_count_full").c_str());
             }
             else
             {
                 AnmManager::DrawVmTextFmt(
                     g_AnmManager, vm, 0xffffff, 0,
-                    "プレイ回数　　　 　Easy 　Norm 　Hard 　Luna  Extra  Total");
+                    Loc::Get("result.play_count").c_str());
             }
 
             for (i32 i = 0; i < ARRAY_SIZE_SIGNED(g_CharacterList); i++)
@@ -1580,7 +1581,7 @@ i32 ResultScreen::DrawStats()
                 {
                     AnmManager::DrawVmTextFmt(
                         g_AnmManager, vm, 0xffffff, 0, "%s %6d %6d %6d %6d %6d %6d %6d",
-                        g_CharacterList[i],
+                        Loc::Get(g_CharacterList[i]).c_str(),
                         g_GameManager.plst.playDataByDifficulty[0].playCountPerShotType[i],
                         g_GameManager.plst.playDataByDifficulty[1].playCountPerShotType[i],
                         g_GameManager.plst.playDataByDifficulty[2].playCountPerShotType[i],
@@ -1593,7 +1594,7 @@ i32 ResultScreen::DrawStats()
                 {
                     AnmManager::DrawVmTextFmt(
                         g_AnmManager, vm, 0xffffff, 0, "%s %6d %6d %6d %6d %6d %6d",
-                        g_CharacterList[i],
+                        Loc::Get(g_CharacterList[i]).c_str(),
                         g_GameManager.plst.playDataByDifficulty[0].playCountPerShotType[i],
                         g_GameManager.plst.playDataByDifficulty[1].playCountPerShotType[i],
                         g_GameManager.plst.playDataByDifficulty[2].playCountPerShotType[i],
@@ -1610,7 +1611,7 @@ i32 ResultScreen::DrawStats()
             {
                 AnmManager::DrawVmTextFmt(
                     g_AnmManager, vm, 0xffffff, 0, "%s %6d %6d %6d %6d %6d %6d %6d",
-                    g_TotalForAllProtagonists, g_GameManager.plst.playDataByDifficulty[0].playCount,
+                    Loc::Get(g_TotalForAllProtagonists).c_str(), g_GameManager.plst.playDataByDifficulty[0].playCount,
                     g_GameManager.plst.playDataByDifficulty[1].playCount,
                     g_GameManager.plst.playDataByDifficulty[2].playCount,
                     g_GameManager.plst.playDataByDifficulty[3].playCount,
@@ -1621,7 +1622,7 @@ i32 ResultScreen::DrawStats()
             else
             {
                 AnmManager::DrawVmTextFmt(g_AnmManager, vm, 0xffffff, 0,
-                                          "%s %6d %6d %6d %6d %6d %6d", g_TotalForAllProtagonists,
+                                          "%s %6d %6d %6d %6d %6d %6d", Loc::Get(g_TotalForAllProtagonists).c_str(),
                                           g_GameManager.plst.playDataByDifficulty[0].playCount,
                                           g_GameManager.plst.playDataByDifficulty[1].playCount,
                                           g_GameManager.plst.playDataByDifficulty[2].playCount,
@@ -1644,7 +1645,7 @@ i32 ResultScreen::DrawStats()
             if (g_GameManager.HasUnlockedPhantasmAndMaxClears())
             {
                 AnmManager::DrawVmTextFmt(
-                    g_AnmManager, vm, 0xffffff, 0, "クリア回数  　　 %6d %6d %6d %6d %6d %6d %6d",
+                    g_AnmManager, vm, 0xffffff, 0, Loc::Get("result.clear_count_full").c_str(),
                     g_GameManager.plst.playDataByDifficulty[0].noContinueClearCount,
                     g_GameManager.plst.playDataByDifficulty[1].noContinueClearCount,
                     g_GameManager.plst.playDataByDifficulty[2].noContinueClearCount,
@@ -1656,7 +1657,7 @@ i32 ResultScreen::DrawStats()
             else
             {
                 AnmManager::DrawVmTextFmt(
-                    g_AnmManager, vm, 0xffffff, 0, "クリア回数  　　 %6d %6d %6d %6d %6d %6d",
+                    g_AnmManager, vm, 0xffffff, 0, Loc::Get("result.clear_count").c_str(),
                     g_GameManager.plst.playDataByDifficulty[0].noContinueClearCount,
                     g_GameManager.plst.playDataByDifficulty[1].noContinueClearCount,
                     g_GameManager.plst.playDataByDifficulty[2].noContinueClearCount,
@@ -1671,7 +1672,7 @@ i32 ResultScreen::DrawStats()
             if (g_GameManager.HasUnlockedPhantasmAndMaxClears())
             {
                 AnmManager::DrawVmTextFmt(g_AnmManager, vm, 0xffffff, 0,
-                                          "コンティニュー   %6d %6d %6d %6d %6d %6d %6d",
+                                          Loc::Get("result.continues_full").c_str(),
                                           g_GameManager.plst.playDataByDifficulty[0].continueCount,
                                           g_GameManager.plst.playDataByDifficulty[1].continueCount,
                                           g_GameManager.plst.playDataByDifficulty[2].continueCount,
@@ -1683,7 +1684,7 @@ i32 ResultScreen::DrawStats()
             else
             {
                 AnmManager::DrawVmTextFmt(g_AnmManager, vm, 0xffffff, 0,
-                                          "コンティニュー   %6d %6d %6d %6d %6d %6d",
+                                          Loc::Get("result.continues").c_str(),
                                           g_GameManager.plst.playDataByDifficulty[0].continueCount,
                                           g_GameManager.plst.playDataByDifficulty[1].continueCount,
                                           g_GameManager.plst.playDataByDifficulty[2].continueCount,
@@ -1698,7 +1699,7 @@ i32 ResultScreen::DrawStats()
             if (g_GameManager.HasUnlockedPhantasmAndMaxClears())
             {
                 AnmManager::DrawVmTextFmt(g_AnmManager, vm, 0xffffff, 0,
-                                          "プラクティス　   %6d %6d %6d %6d %6d %6d %6d",
+                                          Loc::Get("result.practice_full").c_str(),
                                           g_GameManager.plst.playDataByDifficulty[0].practiceCount,
                                           g_GameManager.plst.playDataByDifficulty[1].practiceCount,
                                           g_GameManager.plst.playDataByDifficulty[2].practiceCount,
@@ -1710,7 +1711,7 @@ i32 ResultScreen::DrawStats()
             else
             {
                 AnmManager::DrawVmTextFmt(g_AnmManager, vm, 0xffffff, 0,
-                                          "プラクティス　   %6d %6d %6d %6d %6d %6d",
+                                          Loc::Get("result.practice").c_str(),
                                           g_GameManager.plst.playDataByDifficulty[0].practiceCount,
                                           g_GameManager.plst.playDataByDifficulty[1].practiceCount,
                                           g_GameManager.plst.playDataByDifficulty[2].practiceCount,
@@ -1725,7 +1726,7 @@ i32 ResultScreen::DrawStats()
             if (g_GameManager.HasUnlockedPhantasmAndMaxClears())
             {
                 AnmManager::DrawVmTextFmt(g_AnmManager, vm, 0xffffff, 0,
-                                          "リトライ回数  　 %6d %6d %6d %6d %6d %6d %6d",
+                                          Loc::Get("result.retries_full").c_str(),
                                           g_GameManager.plst.playDataByDifficulty[0].retryCount,
                                           g_GameManager.plst.playDataByDifficulty[1].retryCount,
                                           g_GameManager.plst.playDataByDifficulty[2].retryCount,
@@ -1737,7 +1738,7 @@ i32 ResultScreen::DrawStats()
             else
             {
                 AnmManager::DrawVmTextFmt(g_AnmManager, vm, 0xffffff, 0,
-                                          "リトライ回数  　 %6d %6d %6d %6d %6d %6d",
+                                          Loc::Get("result.retries").c_str(),
                                           g_GameManager.plst.playDataByDifficulty[0].retryCount,
                                           g_GameManager.plst.playDataByDifficulty[1].retryCount,
                                           g_GameManager.plst.playDataByDifficulty[2].retryCount,
@@ -1767,7 +1768,7 @@ i32 ResultScreen::DrawStats()
              g_GameManager.plst.totalSeconds != this->lastTotalSeconds))
         {
             vm = this->spellcardListVms;
-            AnmManager::DrawVmTextFmt(g_AnmManager, vm, 0xffffff, 0, "総起動時間   %.2d:%.2d:%.2d",
+            AnmManager::DrawVmTextFmt(g_AnmManager, vm, 0xffffff, 0, Loc::Get("result.total_startup_time").c_str(),
                                       g_GameManager.plst.totalHours,
                                       g_GameManager.plst.totalMinutes,
                                       g_GameManager.plst.totalSeconds);
@@ -2300,11 +2301,11 @@ ZunResult ResultScreen::AddedCallback(ResultScreen *arg)
     }
     if (arg->resultScreenState != RESULT_STATE_INIT_PARSE_ONLY)
     {
-        if (g_AnmManager->LoadSurface(0, "data/result/result.jpg") != ZUN_SUCCESS)
+        if (g_AnmManager->LoadSurface(0, "image/result.png") != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
-        if (g_AnmManager->LoadAnms(ANM_FILE_RESULT, "data/result00.anm", ANM_OFFSET_RESULT) !=
+        if (g_AnmManager->LoadAnms(ANM_FILE_RESULT, "anm/result00", ANM_OFFSET_RESULT) !=
             ZUN_SUCCESS)
         {
             return ZUN_ERROR;
@@ -2431,7 +2432,6 @@ ZunResult ResultScreen::DeletedCallback(ResultScreen *arg)
 ZunResult ResultScreen::RegisterChain(u32 type)
 {
     ResultScreen *resultScreen = new ResultScreen;
-    Supervisor::DebugPrint("Stg.PlayTimeAll = %d\r\n", g_GameManager.totalPlayTime);
     if (type == 1)
     {
         if (!g_GameManager.practice)

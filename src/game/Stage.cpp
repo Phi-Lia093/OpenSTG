@@ -17,9 +17,9 @@
 #include "core/utils.hpp"
 
 StageAnms g_EnemyAnmStageFiles[9] = {
-    {"dummy", "dummy"},         {"data/stg1enm.anm", NULL}, {"data/stg2enm.anm", NULL},
-    {"data/stg3enm.anm", NULL}, {"data/stg4enm.anm", NULL}, {"data/stg5enm.anm", NULL},
-    {"data/stg6enm.anm", NULL}, {"data/stg7enm.anm", NULL}, {"data/stg8enm.anm", NULL},
+    {"dummy", "dummy"},         {"anm/stg1enm", NULL}, {"anm/stg2enm", NULL},
+    {"anm/stg3enm", NULL}, {"anm/stg4enm", NULL}, {"anm/stg5enm", NULL},
+    {"anm/stg6enm", NULL}, {"anm/stg7enm", NULL}, {"anm/stg8enm", NULL},
 };
 
 const char *g_StageFiles[9] = {
@@ -670,80 +670,80 @@ ZunResult Stage::AddedCallback(Stage *arg)
     switch (g_GameManager.currentStage)
     {
     case STAGE1:
-        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_BG, "data/stg1bg.anm", ANM_OFFSET_STAGE_BG) !=
+        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_BG, "anm/stg1bg", ANM_OFFSET_STAGE_BG) !=
             ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
         break;
     case STAGE2:
-        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_BG, "data/stg2bg.anm", ANM_OFFSET_STAGE_BG) !=
+        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_BG, "anm/stg2bg", ANM_OFFSET_STAGE_BG) !=
             ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
         break;
     case STAGE3:
-        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_BG, "data/stg3bg.anm", ANM_OFFSET_STAGE_BG) !=
+        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_BG, "anm/stg3bg", ANM_OFFSET_STAGE_BG) !=
             ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
         break;
     case STAGE4:
-        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_BG, "data/stg4bg.anm", ANM_OFFSET_STAGE_BG) !=
+        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_BG, "anm/stg4bg", ANM_OFFSET_STAGE_BG) !=
             ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
 
-        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE4_BG2, "data/stg4bg2.anm",
+        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE4_BG2, "anm/stg4bg2",
                                    ANM_OFFSET_STAGE4_BG2) != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
 
-        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE4_BG3, "data/stg4bg3.anm",
+        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE4_BG3, "anm/stg4bg3",
                                    ANM_OFFSET_STAGE4_BG3) != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
 
-        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE4_BG4, "data/stg4bg4.anm",
+        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE4_BG4, "anm/stg4bg4",
                                    ANM_OFFSET_STAGE4_BG4) != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
 
-        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE4_BG5, "data/stg4bg5.anm",
+        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE4_BG5, "anm/stg4bg5",
                                    ANM_OFFSET_STAGE4_BG5) != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
         break;
     case STAGE5:
-        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_BG, "data/stg5bg.anm", ANM_OFFSET_STAGE_BG) !=
+        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_BG, "anm/stg5bg", ANM_OFFSET_STAGE_BG) !=
             ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
         break;
     case STAGE6:
-        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_BG, "data/stg6bg.anm", ANM_OFFSET_STAGE_BG) !=
+        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_BG, "anm/stg6bg", ANM_OFFSET_STAGE_BG) !=
             ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
         break;
     case EXTRASTAGE:
-        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_BG, "data/stg7bg.anm", ANM_OFFSET_STAGE_BG) !=
+        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_BG, "anm/stg7bg", ANM_OFFSET_STAGE_BG) !=
             ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
         break;
     case PHANTASMSTAGE:
-        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_BG, "data/stg8bg.anm", ANM_OFFSET_STAGE_BG) !=
+        if (g_AnmManager->LoadAnms(ANM_FILE_STAGE_BG, "anm/stg8bg", ANM_OFFSET_STAGE_BG) !=
             ZUN_SUCCESS)
         {
             return ZUN_ERROR;
@@ -836,7 +836,7 @@ ZunResult Stage::LoadStageData(const char *stdPath)
     std::string stageError;
     if (!StdModern::Load(stdPath, &stageData, &stageDataSize, stageError))
     {
-        g_GameErrorContext.Log("ステージデータ %s を読み込めません: %s\n", stdPath,
+        g_GameErrorContext.Log("Failed to load stage data %s: %s\n", stdPath,
                                stageError.c_str());
         return ZUN_ERROR;
     }

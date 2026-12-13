@@ -1,0 +1,170 @@
+{
+  "format": "th07-end/1",
+  "events": [
+    {
+      "op": "music",
+      "path": "bgm/th07_14.mid"
+    },
+    {
+      "op": "delays",
+      "line_delay": 70,
+      "top_delay": 12
+    },
+    {
+      "op": "background",
+      "path": "image/end00b.png"
+    },
+    {
+      "op": "fade",
+      "mode": 2,
+      "frames": 30000
+    },
+    {
+      "op": "wait",
+      "frames": 120,
+      "min_frames": 120
+    },
+    {
+      "op": "fade",
+      "mode": 2,
+      "frames": 180
+    },
+    {
+      "op": "wait",
+      "frames": 180,
+      "min_frames": 180
+    },
+    {
+      "op": "text_color",
+      "value": 15790320
+    },
+    {
+      "op": "text",
+      "text": "　　　　雪の中の博麗神社"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790320
+    },
+    {
+      "op": "text",
+      "text": "　　　　霊夢は、命辛々冥界から舞い戻ってきた"
+    },
+    {
+      "op": "text",
+      "text": "　　　　結局、集めたなけなしの春は全て奪われてしまった"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790320
+    },
+    {
+      "op": "text",
+      "text": "　　　　が、西行妖は結局満開までは咲くことは無く、"
+    },
+    {
+      "op": "text",
+      "text": "　　　　何事も起こらなかった・・・"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "　　　霊夢　「くそ、"
+    },
+    {
+      "op": "text",
+      "text": "　　　　　　　死人が暖かい暮らしをしていて、その下で私達が"
+    },
+    {
+      "op": "text",
+      "text": "　　　　　　　こんな寒い思いをしてるなんて」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text",
+      "text": "　　　霊夢　「なんか癪だわ"
+    },
+    {
+      "op": "text",
+      "text": "　　　　　　　というか、癪だわ」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790320
+    },
+    {
+      "op": "text",
+      "text": "　　　　神社の裏の桜は、開花どころかまだ大量の雪を被っていた"
+    },
+    {
+      "op": "text",
+      "text": "　　　　その桜を見ては、再び癪な思いをする霊夢だった"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "　　　　ＢＡＤ　ＥＮＤＩＮＧ　Ｎｏ．１"
+    },
+    {
+      "op": "text",
+      "text": "　　　　ノーコンティニュークリアを目指そう！"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "music_fade",
+      "value": 5
+    },
+    {
+      "op": "fade",
+      "mode": 3,
+      "frames": 240
+    },
+    {
+      "op": "wait",
+      "frames": 240,
+      "min_frames": 240
+    },
+    {
+      "op": "load",
+      "path": "end/staff00.json"
+    },
+    {
+      "op": "end"
+    }
+  ]
+}

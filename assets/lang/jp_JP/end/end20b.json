@@ -12,7 +12,7 @@
     },
     {
       "op": "background",
-      "path": "data/end/end02b.jpg"
+      "path": "image/end02b.png"
     },
     {
       "op": "fade",
@@ -149,7 +149,7 @@
     },
     {
       "op": "load",
-      "path": "data/staff00.end"
+      "path": "end/staff00.json"
     },
     {
       "op": "end"

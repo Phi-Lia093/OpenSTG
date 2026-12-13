@@ -44,11 +44,9 @@ u8 *FileSystem::OpenFile(const char *filepath, i32 isExternalResource)
             g_GameErrorContext.Fatal("error : %s is not found in arcfile.\n", filepath);
             return NULL;
         }
-        Supervisor::DebugPrint("%s Decode ... \n", filename);
         g_LastFileSize = size;
         return buf;
     }
-    Supervisor::DebugPrint("%s Load ... \n", filepath);
     file = SDL_IOFromFile(filepath, "rb");
     if (!file)
     {
@@ -109,7 +107,6 @@ i32 FileSystem::WriteDataToFile(const char *filename, const void *out, u32 bytes
         return -2;
     }
     SDL_CloseIO(file);
-    Supervisor::DebugPrint("%s write ...\n", filename);
     return 0;
 }
 

@@ -12,7 +12,7 @@
     },
     {
       "op": "background",
-      "path": "data/end/end00b.jpg"
+      "path": "image/end00b.png"
     },
     {
       "op": "fade",
@@ -40,7 +40,7 @@
     },
     {
       "op": "text",
-      "text": "　　　　雪の中の博麗神社"
+      "text": "      The Hakurei Shrine, covered in the white of snow."
     },
     {
       "op": "reset_wait",
@@ -53,11 +53,15 @@
     },
     {
       "op": "text",
-      "text": "　　　　霊夢は、命辛々冥界から舞い戻ってきた"
+      "text": "      Fleeing from the Netherworld, Reimu barely escaped"
     },
     {
       "op": "text",
-      "text": "　　　　結局、集めたなけなしの春は全て奪われてしまった"
+      "text": "      with her life. All traces of the spring she had managed"
+    },
+    {
+      "op": "text",
+      "text": "      to gather were lost in the process."
     },
     {
       "op": "reset_wait",
@@ -70,11 +74,11 @@
     },
     {
       "op": "text",
-      "text": "　　　　が、西行妖は結局満開までは咲くことは無く、"
+      "text": "      Even so, the Saigyou Ayakashi didn't blossom,"
     },
     {
       "op": "text",
-      "text": "　　　　何事も起こらなかった・・・"
+      "text": "      and nothing remarkable happened."
     },
     {
       "op": "reset_wait",
@@ -87,15 +91,15 @@
     },
     {
       "op": "text",
-      "text": "　　　霊夢　「くそ、"
+      "text": "    Reimu: Grr..."
     },
     {
       "op": "text",
-      "text": "　　　　　　　死人が暖かい暮らしをしていて、その下で私達が"
+      "text": "           Ghosts are living in the warmth of our spring, and"
     },
     {
       "op": "text",
-      "text": "　　　　　　　こんな寒い思いをしてるなんて」"
+      "text": "           we're still stuck in this cold."
     },
     {
       "op": "reset_wait",
@@ -104,11 +108,11 @@
     },
     {
       "op": "text",
-      "text": "　　　霊夢　「なんか癪だわ"
+      "text": "    Reimu: It's kinda irritating."
     },
     {
       "op": "text",
-      "text": "　　　　　　　というか、癪だわ」"
+      "text": "           No, it's REALLY irritating."
     },
     {
       "op": "reset_wait",
@@ -121,11 +125,15 @@
     },
     {
       "op": "text",
-      "text": "　　　　神社の裏の桜は、開花どころかまだ大量の雪を被っていた"
+      "text": "      The cherry trees in the shrine's backyard found it"
     },
     {
       "op": "text",
-      "text": "　　　　その桜を見ては、再び癪な思いをする霊夢だった"
+      "text": "      impossible to blossom buried under all the snow."
+    },
+    {
+      "op": "text",
+      "text": "      The dismal sight upset Reimu more than ever."
     },
     {
       "op": "wait",
@@ -134,11 +142,11 @@
     },
     {
       "op": "text",
-      "text": "　　　　ＢＡＤ　ＥＮＤＩＮＧ　Ｎｏ．１"
+      "text": "      Bad Ending No.1"
     },
     {
       "op": "text",
-      "text": "　　　　ノーコンティニュークリアを目指そう！"
+      "text": "      Try clearing the game without continues next time!"
     },
     {
       "op": "reset_wait",
@@ -161,7 +169,7 @@
     },
     {
       "op": "load",
-      "path": "data/staff00.end"
+      "path": "end/staff00.json"
     },
     {
       "op": "end"

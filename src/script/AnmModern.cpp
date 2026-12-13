@@ -488,11 +488,9 @@ const File *LoadFile(const char *anmName)
     std::string error;
     if (!ParseFile(text, file, error))
     {
-        g_GameErrorContext.Log("アニメ %s: %s\n", anmName, error.c_str());
+        g_GameErrorContext.Log("Animation %s: %s\n", anmName, error.c_str());
         return nullptr;
     }
-    g_GameErrorContext.Log("anm %s: animation.json (%d entries)\n", anmName,
-                           (int)file.entries.size());
     auto inserted = g_files.emplace(anmName, std::move(file));
     return &inserted.first->second;
 }

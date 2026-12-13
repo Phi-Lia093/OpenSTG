@@ -7,18 +7,16 @@
 
 // Access to the game's data files.
 //
-// The original read them from a PBG4 archive. The archive is gone; assets now live either
-// as loose files in a directory next to the executable or, later, in a ZIP. Callers only
-// ever ask for a file by name, so which container is behind this does not matter to them.
+// The original PBG4 archive and its original paths are gone. All data now lives as loose
+// files under assets/ next to the executable.
 //
-// Lookup is by bare file name. The game asks for paths like "data/ascii.anm", and the
-// container holds files without the directory part, which is how the archive behaved.
+// Lookup uses the path directly, e.g. "anm/ascii/animation.json" or "std/stage1.json".
 namespace AssetStore
 {
 // Opens the asset container for this session.
 //
-// Tries, in order, a directory and then a ZIP next to the executable. Returns false when
-// neither exists, which is fatal: the game has nothing to load.
+// Requires an assets/ directory next to the executable. Returns false when it is missing or
+// empty, which is fatal: the game has nothing to load.
 bool Open();
 
 // Releases whatever Open() acquired.

@@ -2,9 +2,10 @@
 
 #include "data/AssetStore.hpp"
 #include "data/Json.hpp"
-#include "support/sj2utf8/utf8tosjis.hpp"
+#include "core/Localization.hpp"
 
 #include <cstdlib>
+#include <algorithm>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -121,11 +122,23 @@ bool Build(const std::string &text, std::vector<u8> &out, std::string &error)
                 error = "unknown msg op " + opName;
                 return false;
             }
-            const i32 argSize = Int(instruction, "arg_size", 0);
-            if (argSize < 0 || argSize > 255)
+            const i32 originalArgSize = Int(instruction, "arg_size", 0);
+            if (originalArgSize < 0 || originalArgSize > 255)
             {
                 error = "bad msg arg_size";
                 return false;
+            }
+            std::string dialogueText;
+            i32 argSize = originalArgSize;
+            if (op->opcode == 3 || op->opcode == 8)
+            {
+                dialogueText = instruction.Get("text") ? instruction.Get("text")->String("") : "";
+                argSize = (i32)std::max((size_t)originalArgSize, dialogueText.size() + 4);
+                if (argSize > 255)
+                {
+                    error = "dialogue text is too long";
+                    return false;
+                }
             }
             const size_t start = out.size();
             out.resize(start + 4 + argSize, 0);
@@ -148,17 +161,9 @@ bool Build(const std::string &text, std::vector<u8> &out, std::string &error)
                     error = "dialogue arg_size < 4";
                     return false;
                 }
-                const std::string utf8 =
-                    instruction.Get("text") ? instruction.Get("text")->String("") : "";
-                const std::string sjis = utf8ToSjis(utf8);
-                if (sjis.size() > (size_t)argSize - 4)
-                {
-                    error = "dialogue text no longer fits its arg_size";
-                    return false;
-                }
                 WriteI16(out, start + 4, (i16)Int(instruction, "color", 0));
                 WriteI16(out, start + 6, (i16)Int(instruction, "line", 0));
-                memcpy(out.data() + start + 8, sjis.data(), sjis.size());
+                memcpy(out.data() + start + 8, dialogueText.data(), dialogueText.size());
                 break;
             }
             case 4:
@@ -199,7 +204,7 @@ bool Load(const char *path, u8 **outData, u32 *outSize, std::string &error)
     {
         name = name.substr(0, dot);
     }
-    const std::string assetPath = "msg/" + name + ".json";
+    const std::string assetPath = Loc::Asset(("msg/" + name + ".json").c_str());
     u32 size = 0;
     u8 *data = AssetStore::Read(assetPath.c_str(), &size);
     if (!data)

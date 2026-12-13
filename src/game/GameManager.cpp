@@ -1,4 +1,4 @@
-﻿#include "game/GameManager.hpp"
+#include "game/GameManager.hpp"
 
 #include <cstdio>
 
@@ -446,7 +446,7 @@ ZunResult ResultScreen::ParseScores()
     scoreDat = OpenScore(FileSystem::GetPrefPath("score.toml").c_str());
     if (!scoreDat)
     {
-        g_GameErrorContext.Log("error : スコアファイルの読み取りに失敗しました\n");
+        g_GameErrorContext.Log("error : failed to read the score file\n");
         return ZUN_ERROR;
     }
 
@@ -523,7 +523,7 @@ if (g_Supervisor.curState != SUPERVISOR_STATE_NEXT_STAGE)
         }
         if (Player::RegisterChain(0) != ZUN_SUCCESS)
         {
-            g_GameErrorContext.Log("error : プレイヤーの初期化に失敗しました\n");
+            g_GameErrorContext.Log("error : player initialization failed\n");
             return ZUN_ERROR;
         }
         if (!g_GameManager.replay)
@@ -676,7 +676,7 @@ if (g_Supervisor.curState != SUPERVISOR_STATE_NEXT_STAGE)
         arg->globals->guiScoreDifference = 0;
         if (Player::RegisterChain(0) != ZUN_SUCCESS)
         {
-            g_GameErrorContext.Log("error : プレイヤーの初期化に失敗しました\n");
+            g_GameErrorContext.Log("error : player initialization failed\n");
             return ZUN_ERROR;
         }
     }
@@ -725,13 +725,13 @@ if (g_Supervisor.curState != SUPERVISOR_STATE_NEXT_STAGE)
     arg->stageRngSeed = g_Rng.seed;
     if (Stage::RegisterChain(arg->currentStage) != ZUN_SUCCESS)
     {
-        g_GameErrorContext.Log("error : 背景データの初期化に失敗しました\n");
+        g_GameErrorContext.Log("error : background data initialization failed\n");
         return ZUN_ERROR;
     }
 
-    if (BulletManager::RegisterChain("data/etama.anm") != ZUN_SUCCESS)
+    if (BulletManager::RegisterChain("anm/etama") != ZUN_SUCCESS)
     {
-        g_GameErrorContext.Log("error : 敵弾の初期化に失敗しました\n");
+        g_GameErrorContext.Log("error : enemy bullet initialization failed\n");
         return ZUN_ERROR;
     }
 
@@ -739,25 +739,25 @@ if (g_Supervisor.curState != SUPERVISOR_STATE_NEXT_STAGE)
                                     g_EnemyAnmStageFiles[arg->currentStage].anmPath2) !=
         ZUN_SUCCESS)
     {
-        g_GameErrorContext.Log("error : 敵の初期化に失敗しました\n");
+        g_GameErrorContext.Log("error : enemy initialization failed\n");
         return ZUN_ERROR;
     }
 
     if (g_EclManager.Load(arg->currentStage) != ZUN_SUCCESS)
     {
-        g_GameErrorContext.Log("error : 敵頭脳の初期化に失敗しました\n");
+        g_GameErrorContext.Log("error : enemy brain initialization failed\n");
         return ZUN_ERROR;
     }
 
     if (EffectManager::RegisterChain() != ZUN_SUCCESS)
     {
-        g_GameErrorContext.Log("error : エフェクトの初期化に失敗しました\n");
+        g_GameErrorContext.Log("error : effect initialization failed\n");
         return ZUN_ERROR;
     }
 
     if (Gui::RegisterChain() != ZUN_SUCCESS)
     {
-        g_GameErrorContext.Log("error : 2D表示の初期化に失敗しました\n");
+        g_GameErrorContext.Log("error : 2D display initialization failed\n");
         return ZUN_ERROR;
     }
 
@@ -789,7 +789,6 @@ if (g_Supervisor.curState != SUPERVISOR_STATE_NEXT_STAGE)
     g_AsciiManager.InitializeVms();
     g_GameManager.slowModeSlowActive = 0;
     Supervisor::DrawFpsCounter(0);
-    Supervisor::DebugPrint("random seed %d %d\n", (u32)g_Rng.seed, g_Rng.GetGenCount());
     return ZUN_SUCCESS;
 }
 

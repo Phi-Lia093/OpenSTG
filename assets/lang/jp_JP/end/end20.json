@@ -12,7 +12,7 @@
     },
     {
       "op": "background",
-      "path": "data/end/end00.jpg"
+      "path": "image/end02.png"
     },
     {
       "op": "fade",
@@ -40,7 +40,361 @@
     },
     {
       "op": "text",
-      "text": "　　ここは博麗神社、幻想郷の境にある神社である"
+      "text": "　　ここは幻想郷にひっそりとかまえる洋館、紅魔館"
+    },
+    {
+      "op": "text",
+      "text": "　　自然は、春になると一斉に騒がしくなるものである"
+    },
+    {
+      "op": "text",
+      "text": "　　ここ、紅魔館も例にたがわず・・・"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "background",
+      "path": "image/end16.png"
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「お嬢様"
+    },
+    {
+      "op": "text",
+      "text": "　　　　　こんな晴れた日は、家の中で大人しくしましょうよ」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "レミリア「えー、せっかくこんなに桜が咲いてるのに」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「今日はそんなお嬢様の為に"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "　　　　　ちょっと変った趣向を用意してますわ」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "レミリア「なに？」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "background",
+      "path": "image/end17.png"
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「箱庭霊界～」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "レミリア「すごーい」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「ちなみに、霊は本物を取り寄せたわ」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "レミリア「桜の花びらも？」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「桜は模型、でも霊界の粘土で」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "レミリア「咲夜は器用ね」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693152
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「私は材料を集めただけ"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "　　　　　箱庭にしたのはパチュリー様よ"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "　　　　　私は食材にするつもりだったんだけど」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "レミリア「ふーん、パチェは器用だな」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "background",
+      "path": "image/end18.png"
+    },
+    {
+      "op": "text_color",
+      "value": 13693168
+    },
+    {
+      "op": "text",
+      "text": "パチュリー「でねレミィ、"
+    },
+    {
+      "op": "text",
+      "text": "　　　　　この桜の根の下には、ほらちゃんと」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "レミリア「わぁ、いきなり」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693168
+    },
+    {
+      "op": "text",
+      "text": "パチュリー「他にも、"
+    },
+    {
+      "op": "text",
+      "text": "　　　　　この地縛霊も本当にここから動けないし、"
+    },
+    {
+      "op": "text",
+      "text": "　　　　　さらにこの霊は十分の一スケールの怨霊なの」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "レミリア「さすがはパチェね、芸が細かいわ」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "レミリア「でも、なんで桜と霊界？」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693152
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「たまたま、巷では死人ブームだっただけですわ」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "レミリア「とにかく、小さな花見も風情があるわ"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "　　　　　あとは幽霊の生き血でもあれば最高ね」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693152
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「幽霊の生き血・・・"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "　　　　　探しておきますわ」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790320
     },
     {
       "op": "text",
@@ -61,50 +415,15 @@
     },
     {
       "op": "text",
-      "text": "　　巫女は住み慣れた我が家に戻ってくると、神社の裏の様子を"
+      "text": "　　冥界の境界が薄れると、死と生の境も曖昧なものとなった"
     },
     {
       "op": "text",
-      "text": "　　見てみる事にした。"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15790320
+      "text": "　　エントロピーの増加を早めてるだけかもしれない"
     },
     {
       "op": "text",
-      "text": "　　そこには、長かった冬の様子はすでに無かった。"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "background",
-      "path": "data/end/end06.jpg"
-    },
-    {
-      "op": "text_color",
-      "value": 13684976
-    },
-    {
-      "op": "text",
-      "text": "　霊夢　「やけにあっさり、雪が無くなったもんね。」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text",
-      "text": "　霊夢　「ちょっと庭の掃除でもした方がいいのかしら」"
+      "text": "　　"
     },
     {
       "op": "wait",
@@ -113,309 +432,7 @@
     },
     {
       "op": "text",
-      "text": "　霊夢　「・・・春というか、ちょっと暑過ぎるような」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15790288
-    },
-    {
-      "op": "text",
-      "text": "　？？　「一冬分の春が一気に流れ出たからね」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684976
-    },
-    {
-      "op": "text",
-      "text": "　霊夢　「言ってる事おかしくない？」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "background",
-      "path": "data/end/end07.jpg"
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　幽々子「それにしても、貧素な庭ですわね」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684976
-    },
-    {
-      "op": "text",
-      "text": "　霊夢　「五月蝿いなぁ、神社ってそういうもんだって」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15790288
-    },
-    {
-      "op": "text",
-      "text": "　妖夢　「西行寺家の庭もこの位なら、楽でいいのに・・・」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　幽々子「この位じゃ、狭すぎて気が狂うわ」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684976
-    },
-    {
-      "op": "text",
-      "text": "　霊夢　「何しに来たのよ」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684960
-    },
-    {
-      "op": "text",
-      "text": "　幽々子「冥界の結界を修復するまで、境が曖昧ですから」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　妖夢　「ちょっと遊びに来ただけ」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684976
-    },
-    {
-      "op": "text",
-      "text": "　霊夢　「危ないから、さっさと境界は引きなおしておいてね」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　妖夢　「あんたが、破ったんだけどね」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "background",
-      "path": "data/end/end08.jpg"
-    },
-    {
-      "op": "text_color",
-      "value": 15790288
-    },
-    {
-      "op": "text",
-      "text": "　妖夢　「それにしても、ここの境は強固だ・・・」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684976
-    },
-    {
-      "op": "text",
-      "text": "　霊夢　「だからこそ、簡単にはあっちにもこっちにも来れないの。"
-    },
-    {
-      "op": "text",
-      "text": "　　　　　あんたらも危険だから近寄らないようにね」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684976
-    },
-    {
-      "op": "text",
-      "text": "　霊夢　「というか、冥界の結界もこの位強固にしておきなさい」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　幽々子「あいつでも、これだけの結界は張れないかもしれないですわ」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684976
-    },
-    {
-      "op": "text",
-      "text": "　霊夢　「あいつって？」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　幽々子「今、冥界の結界の張り直しを依頼してるのよ」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684976
-    },
-    {
-      "op": "text",
-      "text": "　霊夢　「今、結界張られたら、あんたら帰れないんじゃない？」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15790288
-    },
-    {
-      "op": "text",
-      "text": "　妖夢　「大丈夫、私達は結界の上を飛び越えて入るから」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684976
-    },
-    {
-      "op": "text",
-      "text": "　霊夢　「・・・弱い結界」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15790320
-    },
-    {
-      "op": "text",
-      "text": "　　幻想郷には多くの境界がある。"
-    },
-    {
-      "op": "text",
-      "text": "　　でも、殆どの境は、とても曖昧模糊としていた。"
-    },
-    {
-      "op": "text",
-      "text": "　　本当の境界は、ここ博麗神社だけなのかも知れない。"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text",
-      "text": "　　ＥＮＤＩＮＧ　Ｎｏ．５"
+      "text": "　　ＥＮＤＩＮＧ　Ｎｏ．８"
     },
     {
       "op": "reset_wait",
@@ -438,7 +455,7 @@
     },
     {
       "op": "load",
-      "path": "data/staff00.end"
+      "path": "end/staff00.json"
     },
     {
       "op": "end"

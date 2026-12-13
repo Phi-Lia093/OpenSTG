@@ -6,36 +6,34 @@
 
 | 来源 | 内容 | 位置 | 是否提交进仓库 |
 | --- | --- | --- | --- |
-| **原版数据** | 归档里有 `.std`、`.sht`、`.ecl`、`.dat`、`.rpy`、`.jpg`、`.wav`、`.mid`、`.fmt`、`.ver`、`msg*.dat`、`end*.end` 等；运行期只保留还没被 `assets/` 替换的那部分 | `.tools/th07.dat`（PBG4 归档）→ 解包成 `th07.data/`，组装时裁剪 | 否（版权原因，`.gitignore` 全量忽略 `.tools/`） |
+| **原版数据** | 归档里有 `.std`、`.sht`、`.ecl`、`.dat`、`.rpy`、`.jpg`、`.wav`、`.mid`、`.fmt`、`.ver`、`msg*.dat`、`end*.end` 等；全部只作为一次性转换源 | `.tools/th07.dat`（PBG4 归档）→ `.tools/th07.archive/` | 否（版权原因，`.gitignore` 全量忽略 `.tools/`） |
 | **项目自有资产** | 转换后的动画（Lua + PNG）、ECL（Lua）、SHT（TOML）、demo 回放（TOML 文本）、音频表/包、MIDI、soundfont、音乐室评语副本 | `assets/` | 是（除了被 `.gitignore` 挡掉的原始格式） |
 | **流式音乐** | `thbgm.dat`（444 MB PCM 流） | `.tools/thbgm.dat` → 复制到可执行文件旁 | 否 |
 
-运行期**游戏数据**的读取都经过 `AssetStore`，它按 **`assets/` 优先、`th07.data/` 兜底** 的顺序解析名字。因此一个文件只要出现在 `assets/`，就自动"接管"同名的原版文件，不需要改任何构建配置。（例外：`thbgm.dat` 由 `BgmStream` 直接打开；`score.toml`、回放、`th07.toml` 通过 `FileSystem` 的外部路径直接读写，不走资产商店。）
+运行期**游戏数据**的读取都经过 `AssetStore`，现在只有 `assets/` 一个根；不再有 `th07.data/` 兜底。（例外：`thbgm.dat` 由 `BgmStream` 直接打开；`score.toml`、回放、`th07.toml` 通过 `FileSystem` 的外部路径直接读写，不走资产商店。）
 
 ## 2. 原版归档与 thdat
 
 - `th07.dat` 是 **PBG4** 归档（TH07 对应归档版本 7），约 23.8 MB。
 - 解包工具是 thtk 的 `thdat`（由 `tools/build_thdat.sh` 从源码编译成 `.tools/thtk-bin/thdat.exe`）。
-- `tools/build.sh` 在 `.tools/th07.archive/` 不存在时执行 `thdat -x 7 .tools/th07.dat`；之后 `assemble_run.sh` 每次从该目录重建 `build/run/th07.data/`。
+- `tools/build.sh` 在 `.tools/th07.archive/` 不存在时执行 `thdat -x 7 .tools/th07.dat`；这只服务于一次性转换器，运行目录不再需要该归档。
 
 解出来的文件名长这样：`data/ascii.anm`、`data/ecldata1.ecl`、`data/stage1.std`、`data/ply00a.sht`、`data/title/title00.jpg`、`data/msg1.dat`、`data/end00.end`、`th07_0100b.ver`、`thbgm.fmt` 等。原版代码用带 `data/` 前缀的名字寻址。
 
 ## 3. `assets/`：项目自有内容的覆盖层
 
-`assets/` 只放"项目拥有或已经改造完成"的内容；仍是原版二进制、且仍被游戏读取的文件留在 `th07.data/`（其余在组装时裁掉）。当前内容：
+`assets/` 只放"项目拥有或已经改造完成"的内容；所有原版格式都已转换完毕。当前内容：
 
 | 路径 | 内容 | 规模 |
 | --- | --- | --- |
 | `anm/` | 63 个动画目录：每个都有 `animation.json` + `texture_N.png` | 161 文件；101 个 entry、984 条脚本流、98 张纹理 |
 | `std/` | 8 关的声明式舞台数据：`stage1.json` … `stage8.json`（对象/四边形/实例/相机脚本/BGM 路径；不含未使用的 header 名字） | 8 文件、约 220 KB |
-| `msg/` | 8 份关卡对话：`msg1.json` … `msg8.json`（消息 → 指令/文本） | 8 文件、约 3.4 MB |
-| `end/` | 10 份 ED/staff 脚本：`end00.json` … `staff00.json`（命令 + 文本行） | 10 文件、约 74 KB |
+| `lang/` | `jp_JP/`、`en_US/`：UI 键、MSG/END、musiccmt、141 条符卡名 | 每语言 21 文件 |
 | `ecl/` | `ecldata1..8.lua`（762 个子程序 + 8 关的 timeline）+ `host.lua`（运行时 API） | 9 文件、1.32 MB |
 | `sht/` | 12 份机体射击数据 `ply*.toml`（Power 等级、弹道、回调索引） | 12 文件、约 174 KB |
 | `demo/` | 3 份 attract demo 回放，文本格式（`demorpyN.rpy`，内容 TOML） | 3 文件、约 78 KB |
 | `image/` | 31 张全屏图（标题/选择/结局/成绩/音乐室），无 alpha 的 RGB PNG | 31 文件、约 12.0 MiB |
 | `audio/` | 20 个 MIDI、`MicrosoftGSWavetableSynth.sf2`、`se.pcm`、`se.toml`、`bgm.toml` | 24 文件、10.8 MB |
-| `musiccmt.txt` | 音乐室曲名/评语；目前仍是原版 Shift-JIS 字节（见下） | 6,515 B |
 | `README.md` | 目录说明（部分内容已过时，见 [10](10-status.md)） | — |
 
 ### 3.1 覆盖模型
@@ -43,26 +41,22 @@
 `AssetStore::Read(name)`（`src/data/AssetStore.cpp`）：
 
 1. 若 exe 旁存在 `assets/`，先试 `assets/<name>`；
-2. 再试 `th07.data/<name>`；
-3. 都没有则失败（很多调用点会 `Fatal` 终止进程）。
+2. 都没有则失败（很多调用点会 `Fatal` 终止进程）。
 
 `FileSystem::OpenFile` 还有一层兜底：完整路径找不到时，用**文件名部分**（basename）再查一次 `AssetStore`。ANM/STD 现在的转换资产按名字直接读取：`AnmManager::LoadAnms("data/ascii.anm")` 实际读取 `assets/anm/ascii/animation.json`，`Stage::LoadStageData("std/stage1.json")` 读取 `assets/std/stage1.json`。
 
-两个已知的不一致：
-
-- `AssetStore::Exists()` 与 `List()` **只看 `th07.data/`**，`assets/` 独有的文件对它们不可见（目前几乎没有调用者，但语义上是个坑）。
-- `assets/` 里同名的**空文件**会阻止回退到 `th07.data/`（`Read` 先打开 `assets/` 版本，读取失败就直接返回 NULL，不再试第二个）。
+`AssetStore::Exists()` 与 `List()` 现在也基于 `assets/`；`assets/` 里同名空文件仍会阻止继续查找（`Read` 读取失败直接返回 NULL）。
 
 ### 3.2 构建期合并 vs 运行期覆盖
 
-组装（`assemble_run.sh`）不再把 `assets/` 物理覆盖进 `th07.data/`：两份内容分开放，运行期 `AssetStore` 按"`assets/` 优先、`th07.data/` 兜底"解析。`th07.data/` 每次从 `.tools/th07.archive` 重建，然后**裁剪**掉已经被 `assets/` 取代的格式：
+组装（`assemble_run.sh`）不再生成 `th07.data/`：只把 `assets/` 放到 exe 旁。以下是已经完成、从运行数据中裁掉的格式：
 
 | 裁掉 | 原因 |
 | --- | --- |
 | `*.anm` | 动画已全部是 `assets/anm/<name>/animation.json` + PNG |
 | `*.std` | 舞台数据在 `assets/std/stageN.json` |
-| `msg*.dat` | 关卡对话在 `assets/msg/msgN.json` |
-| `*.end` | ED/staff 脚本在 `assets/end/<name>.json` |
+| `msg*.dat` | 关卡对话在 `assets/lang/<locale>/msg/msgN.json` |
+| `*.end` | ED/staff 脚本在 `assets/lang/<locale>/end/<name>.json` |
 | `ecldata*.ecl` | 子程序与时间轴都在 `assets/ecl/ecldataN.lua` |
 | `*.sht` | 机体射击数据在 `assets/sht/<name>.toml` |
 | `demorpy*.rpy` | attract demo 在 `assets/demo/demorpyN.rpy`（文本回放） |
@@ -70,10 +64,9 @@
 | `thbgm.fmt` | 曲目表在 `assets/audio/bgm.toml` |
 | `se_*.wav` | 音效打包在 `assets/audio/se.pcm` + `se.toml` |
 | `*.mid` | 原版 MIDI 曲目在 `assets/audio/midi/`（项目有意携带的副本） |
-| `musiccmt.txt` | 已逐字节复制到 `assets/musiccmt.txt`（暂不转码） |
 | `*.ver` | 版本文件不再被读取；`LoadGameData` 只检查资产目录能否打开 |
 
-裁剪后 `th07.data/` 是**空目录**；`assets/` 单独放在 exe 旁。`AssetStore::Open` 已允许数据目录为空（只要 `assets/` 存在）。
+运行目录只剩 `assets/`；`AssetStore::Open` 只要求该目录存在且非空。
 
 ## 4. 原版数据里哪些必须保留
 
@@ -85,10 +78,10 @@
 | `data/*.std` | 每关背景/相机/对象脚本 | **已转 JSON**：`assets/std/stageN.json`（运行时由 `StdModern` 装载） |
 | `data/*.sht` | 玩家机体的射击参数、hitbox、Bomb 数、PoC 线等 | **已转 TOML**：`assets/sht/<name>.toml` |
 | `data/ecldataN.ecl` | 子程序与时间轴都已转写进 `assets/ecl/` | **不再需要**（组装时裁剪） |
-| `data/msg*.dat` | 关卡对话脚本（Gui 内的消息 VM） | **已转 JSON**：`assets/msg/msgN.json`（由 `MsgModern` 装载） |
+| `data/msg*.dat` | 关卡对话脚本（Gui 内的消息 VM） | **已转 JSON**：`assets/lang/<locale>/msg/msgN.json`（由 `MsgModern` 装载） |
 | `data/*.jpg` | 标题/选择/结局/成绩背景等 31 张图 | **已转 PNG**：`assets/image/<name>.png`（见下） |
-| `data/end*.end` | ED/staff 文本脚本 | **已转 JSON**：`assets/end/<name>.json`（由 `EndModern` 装载） |
-| `data/musiccmt.txt` | 音乐室曲名/评语 | 复制到 `assets/musiccmt.txt`，仍是 Shift-JIS（见 §4.2） |
+| `data/end*.end` | ED/staff 文本脚本 | **已转 JSON**：`assets/lang/<locale>/end/<name>.json`（由 `EndModern` 装载） |
+| `data/musiccmt.txt` | 音乐室曲名/评语 | 已转 UTF-8：`assets/lang/<locale>/musiccmt.txt` |
 | `data/demo/demorpy*.rpy` | 标题画面演示回放 | **已转文本**：`assets/demo/demorpyN.rpy` |
 | `thbgm.fmt` | 已被 `assets/audio/bgm.toml` 取代 | 不再需要 |
 
@@ -102,7 +95,8 @@
 
 ### 4.2 音乐室评语：暂存 Shift-JIS
 
-`musiccmt.txt` 已逐字节复制到 `assets/musiccmt.txt`（哈希与归档一致），`th07.data/` 中裁剪。之所以不直接转 UTF-8：`MusicRoom.cpp` 的解析器把每行原样拷进 `TrackDescriptor` 的固定 `char[66]` 缓冲，而评语最长一行在 UTF-8 下约 96 字节（SJIS 约 64），转换会越界。要么扩大缓冲并给解析器加边界，要么等 i18n 重写文本层；在那之前保留原字节，运行时仍走原有的 Shift-JIS 读取/渲染路径。
+`musiccmt.txt` 现按语言放在 `assets/lang/<locale>/`，日文版为 UTF-8。`MusicRoom` 的固定
+行缓冲已扩大，JIS 转换层已移除。
 
 ## 5. 动画资产格式（ANM）
 
@@ -194,8 +188,7 @@ COFF 目标文件方案的好处：不依赖 Windows 资源 API，所有工具�
 
 ```
 th07.exe
-th07.data/                 # 目录必须存在；当前为空（所有原版二进制/文本已被 assets 取代）
-assets/                    # 转换后的 anm/std/msg/end/ecl/sht/demo/image/audio + musiccmt.txt（267 个文件）
+assets/                    # 转换后的 anm/std/ecl/sht/demo/image/audio + lang/（291 个文件）
 ```
 
 可选/特性相关：
@@ -223,12 +216,12 @@ assets/                    # 转换后的 anm/std/msg/end/ecl/sht/demo/image/aud
 | `tools/convert_sht.py` | `.tools/th07.archive/*.sht` → `assets/sht/*.toml` | 一次性，产物已提交；12 个文件、9 个等级/文件 |
 | `tools/convert_demos.py` | `.tools/th07.archive/demorpy*.rpy` → `assets/demo/demorpyN.rpy`（文本回放） | 一次性，产物已提交 |
 | `tools/convert_std.py` | `.tools/th07.archive/stageN.std` → `assets/std/stageN.json`（对象/四边形/实例/脚本） | 一次性，产物已提交；8 关 |
-| `tools/convert_msg.py` | `.tools/th07.archive/msgN.dat` → `assets/msg/msgN.json`（消息/指令/文本） | 一次性，产物已提交；8 文件 |
-| `tools/convert_end.py` | `.tools/th07.archive/*.end` → `assets/end/<name>.json`（命令/文本行） | 一次性，产物已提交；10 文件 |
+| `tools/convert_msg.py` | 日文 `.tools/th07.archive/msgN.dat` → `assets/lang/jp_JP/msg/`（英文版从 `th07e.archive` 生成） | 一次性，产物已提交 |
+| `tools/convert_end.py` | 日文 `.tools/th07.archive/*.end` → `assets/lang/jp_JP/end/`（英文版从 `th07e.archive` 生成） | 一次性，产物已提交 |
 | 全屏图（无脚本） | `.tools/th07.archive/*.jpg` → `assets/image/*.png`：用 SDL_image 自带的 stb 解码成 RGB，再写无 alpha 的 PNG | 一次性，产物已提交；31 对文件逐像素哈希校验 |
 | `test/check_transcription.py` | 运行 headless 原版解释器与 Lua 转录，逐指令对比 | 说明性脚本，依赖已删除的 `.tools/headless/`、`test/vm/` |
-| `tools/pack_sfx.py` | `th07.data/se_*.wav` → `se.pcm` + `se.toml` | 一次性，产物已提交 |
-| `tools/convert_bgm_fmt.py` | `th07.data/thbgm.fmt` → `bgm.toml` | 一次性，产物已提交 |
+| `tools/pack_sfx.py` | `.tools/th07.archive/se_*.wav` → `se.pcm` + `se.toml` | 一次性，产物已提交 |
+| `tools/convert_bgm_fmt.py` | `.tools/th07.archive/thbgm.fmt` → `bgm.toml` | 一次性，产物已提交 |
 | `tools/gen_ecl_names.py` | `src/script/EclManager.hpp` 的 `enum EclOpcode` → `EclOpcodeNames.{cpp,hpp}` | 代码生成，产物已提交且参与编译 |
 
 结论：**仓库里的 `assets/` 只能当作既有源使用**；ANM 转换源在 `.tools/anm_lua_source/`，STD 转换源是 `.tools/th07.archive/*.std`，ECL/SHT/DEMO 也各有对应工具。
@@ -238,11 +231,11 @@ assets/                    # 转换后的 anm/std/msg/end/ecl/sht/demo/image/aud
 | 游戏请求的名字 | 实际读取的路径 |
 | --- | --- |
 | `data/ascii.anm` | `assets/anm/ascii/animation.json`（+ 同目录 PNG） |
-| `data/msg1.dat` | `assets/msg/msg1.json`（`MsgModern` 重建 legacy 消息布局） |
-| `data/end00.end` / `data/staff00.end` | `assets/end/end00.json` / `staff00.json`（`EndModern` 重建命令流） |
+| `data/msg1.dat` | `assets/lang/<locale>/msg/msg1.json`（`MsgModern` 重建 legacy 消息布局） |
+| `data/end00.end` / `data/staff00.end` | `assets/lang/<locale>/end/end00.json` / `staff00.json`（`EndModern` 重建命令流） |
 | `data/ecldata1.ecl` | 不再读取；子程序与时间轴都在 `assets/ecl/ecldata1.lua` |
 | `data/ply00a.sht` | `assets/sht/ply00a.toml`（`ShtData::LoadShtData` 把扩展名换成 `.toml`、前缀换成 `sht/`） |
-| `data/musiccmt.txt` | `assets/musiccmt.txt`（basename 兜底；内容仍 SJIS） |
+| `data/musiccmt.txt` | `assets/lang/<locale>/musiccmt.txt`（UTF-8） |
 | `data/title/title00.jpg`、`data/end/end00.jpg` 等 | `assets/image/<basename>.png`（`AnmManager::LoadSurface` 把 `.jpg/.jpeg` 改写成 `image/<basename>.png`；`.end` 里的路径也走这里） |
 | `data/text.anm` / `data/title01.anm` | `assets/anm/text/…`、`assets/anm/title01/…` |
 | `audio/se.toml` / `audio/se.pcm` | `assets/audio/se.toml`、`assets/audio/se.pcm` |

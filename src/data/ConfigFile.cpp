@@ -35,6 +35,16 @@ namespace ConfigFile
 {
 namespace
 {
+std::string g_language;
+}
+
+const std::string &Language()
+{
+    return g_language;
+}
+
+namespace
+{
 // --- reading --------------------------------------------------------------------
 
 // Reads an integer field, clamping into [minimum, maximum]. A missing key leaves `value`
@@ -348,6 +358,14 @@ bool LoadText(const char *text, GameConfiguration &config)
         return false;
     }
 
+    if (const Toml::Value *language = doc.Get("game.language"))
+    {
+        if (language->type == Toml::ValueType::String && !language->text.empty())
+        {
+            g_language = language->text;
+        }
+    }
+
 
     // The keyboard binding, by key name rather than scancode number: a number in a file someone
     // edits by hand says nothing, and SDL's numbers are not stable enough to be worth memorising.
@@ -442,6 +460,8 @@ std::string Serialize(const GameConfiguration &config)
     WriteString(out, "screenshot", KeyNameOf(g_KeyMapping.screenshot), "");
 
     out += "\n[game]\n";
+    WriteString(out, "language", g_language.empty() ? "jp_JP" : g_language.c_str(),
+                "jp_JP or en_US");
     WriteInt(out, "lives", config.lifeCount, "0..4");
     WriteInt(out, "bombs", config.bombCount, "0..3");
     WriteChoice(out, "default_difficulty", config.defaultDifficulty, kDifficultyNames,

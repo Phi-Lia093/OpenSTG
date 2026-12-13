@@ -1,4 +1,5 @@
 #include "script/EclManager.hpp"
+#include "core/Localization.hpp"
 #include "script/EclOpcodeNames.hpp"
 #include "script/EclScript.hpp"
 
@@ -54,7 +55,7 @@ ZunResult EclManager::Load(i32 stage)
     if (!EclScript::LoadStage(stage))
     {
         g_GameErrorContext.Log(
-            "敵データの読み込みに失敗しました、データが壊れてるか失われています\n");
+            "Failed to load enemy data; the data is missing or corrupt\n");
         return ZUN_ERROR;
     }
     return ZUN_SUCCESS;
@@ -650,15 +651,15 @@ void EclManager::BeginSpellcard(Enemy *enemy, EclRawInstr *instr)
     i32 nameCsum;
     i32 j;
     Catk *catk;
-    char spellcardName[48];
+    std::string spellcardName;
     i32 i;
 
-    memcpy(spellcardName, &instr->args[1], sizeof(spellcardName));
-    for (i = 0; i < ARRAY_SIZE(spellcardName); i++)
+    spellcardName = Loc::Spellcard(instr->args[0].us[1]);
+    if (spellcardName.empty())
     {
-        spellcardName[i] = (u8)spellcardName[i] ^ 0xaa;
+        spellcardName = "???";
     }
-    g_Gui.ShowSpellcard(instr->args[0].s[0], spellcardName);
+    g_Gui.ShowSpellcard(instr->args[0].s[0], spellcardName.c_str());
     g_BulletManager.RemoveAllBullets(ITEM_STATE_AUTOCOLLECT);
     g_Stage.spellCardState = SPELLCARD_STATE_STARTING;
     g_Stage.ticksSinceSpellcardStarted = 0;
@@ -696,7 +697,8 @@ void EclManager::BeginSpellcard(Enemy *enemy, EclRawInstr *instr)
     {
         catk = &g_GameManager.catk[g_EnemyManager.spellcardInfo.spellcardIdx];
         nameCsum = 0;
-        strcpy(catk->name, spellcardName);
+        strncpy(catk->name, spellcardName.c_str(), sizeof(catk->name) - 1);
+        catk->name[sizeof(catk->name) - 1] = '\0';
         j = (i32)strlen(catk->name);
         while (j > 0)
         {
@@ -2219,7 +2221,7 @@ ZunResult EclManager::RunEcl(Enemy *enemy)
     //
     // The whole of the loop below is skipped when it runs: the script owns the control flow the loop
     // implements, and calls back into ExecuteInstruction for what an instruction means. When there is
-    // no script -- the default, and what TH07_ECL_LUA_SKIP leaves behind -- the binary interpreter
+    // no script, the default path, the binary interpreter
     // runs exactly as it always did.
         // An interrupt that something outside the script asked for.
         //

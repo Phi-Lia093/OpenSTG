@@ -1,4 +1,5 @@
-﻿#include "ui/MainMenu.hpp"
+#include "ui/MainMenu.hpp"
+#include "core/Localization.hpp"
 
 #include <algorithm>
 #include <cstdio>
@@ -63,25 +64,25 @@ static const f32 kOptionRowY[8] = {128, 176, 192, 208, 256, 256, 320, 352};
 // replaced bound gamepad buttons, and a keyboard binding cannot be shown or chosen comfortably in
 // a list of this kind.
 const char *g_OptionsStrings[8] = {
-    "プレイヤーの初期数を変更します。（初期設定　３）",
-    "画面の色数を変更します。３２ＢＩＴだと最も綺麗に表示されます。",
-    "ＢＧＭの再生方法を変更します。（初期設定　ＷＡＶ）",
-    "効果音を再生するか選択します",
-    "ウィンドウかフルスクリーンか選択します",
-    "弾が多い場面でわざと処理落ちさせます(スコア、リプレイ記録不可)",
-    "全て初期設定にします",
-    "おいそれと終了します",
+    "menu.options.lives",
+    "menu.options.colors",
+    "menu.options.bgm",
+    "menu.options.sfx",
+    "menu.options.window",
+    "menu.options.slow",
+    "menu.options.reset",
+    "menu.options.quit",
 };
 
 const char *g_MainMenuStrings[8] = {
-    "ゲームを開始します",
-    "エキストラステージを開始します",
-    "ステージを選択し、練習を開始します",
-    "リプレイを鑑賞できます",
-    "過去のスコアやスペルカードの取得歴を見られます",
-    "音楽を聴けます",
-    "各種設定できます",
-    "いろいろと終了します",
+    "menu.main.start",
+    "menu.main.extra",
+    "menu.main.practice",
+    "menu.main.replay",
+    "menu.main.score",
+    "menu.main.music",
+    "menu.main.options",
+    "menu.main.quit",
 };
 
 u32 MainMenu::OnUpdate(MainMenu *arg)
@@ -145,7 +146,7 @@ u32 MainMenu::OnUpdatePreInput()
              this->prevMenuState == MENU_STATE_SELECT_REPLAY ||
              (this->prevMenuState == MENU_STATE_PRACTICE_SELECT_DIFFICULTY ||
               this->prevMenuState == MENU_STATE_EXTRA_SELECT_DIFFICULTY)) &&
-            g_AnmManager->LoadSurface(0, "data/title/title00.jpg") != ZUN_SUCCESS)
+            g_AnmManager->LoadSurface(0, "image/title00.png") != ZUN_SUCCESS)
         {
             return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
         }
@@ -195,7 +196,7 @@ u32 MainMenu::OnUpdatePreInput()
         for (i = 0; i < ARRAY_SIZE(g_MainMenuStrings); i++)
         {
             g_AnmManager->DrawStringFormat2(&this->descriptionVms[i], 0xfff0e0, 0x300000,
-                                            g_MainMenuStrings[i]);
+                                            Loc::Get(g_MainMenuStrings[i]).c_str());
         }
     case MENU_SUBSTATE_PREINPUT_INPUT: {
         i = MoveCursorVertical(ARRAY_SIZE_SIGNED(g_MainMenuStrings));
@@ -433,7 +434,7 @@ u32 MainMenu::OnUpdateOptionsMenu()
         for (i = 0; i < ARRAY_SIZE(g_OptionsStrings); i++)
         {
             g_AnmManager->DrawStringFormat2(&this->descriptionVms[i], 0xfff0e0, 0x300000,
-                                            g_OptionsStrings[i]);
+                                            Loc::Get(g_OptionsStrings[i]).c_str());
         }
     case MENU_SUBSTATE_SELECT_INPUT:
         break;
@@ -733,7 +734,7 @@ u32 MainMenu::OnUpdateSelectDifficulty()
             if (this->prevMenuState != MENU_STATE_NORMAL_SELECT_CHARACTER &&
                 this->prevMenuState != MENU_STATE_PRACTICE_SELECT_CHARACTER &&
                 this->prevMenuState != MENU_STATE_EXTRA_SELECT_CHARACTER &&
-                g_AnmManager->LoadSurface(0, "data/title/select00.jpg") != ZUN_SUCCESS)
+                g_AnmManager->LoadSurface(0, "image/select00.png") != ZUN_SUCCESS)
             {
                 return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
             }
@@ -1537,7 +1538,7 @@ u32 MainMenu::OnUpdateSelectReplay()
         if (this->stateTimer == 0)
         {
             if (this->prevMenuState != MENU_STATE_SELECT_REPLAY &&
-                g_AnmManager->LoadSurface(0, "data/title/select00.jpg") != ZUN_SUCCESS)
+                g_AnmManager->LoadSurface(0, "image/select00.png") != ZUN_SUCCESS)
             {
                 return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
             }
@@ -1669,7 +1670,7 @@ u32 MainMenu::OnUpdateSelectReplay()
                 this->cursor++;
                 if (this->cursor >= 7)
                 {
-                    g_GameErrorContext.Fatal("リプレイデータが異常\n");
+                    g_GameErrorContext.Fatal("Replay data is invalid\n");
                     return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
                 }
             }
@@ -2096,7 +2097,7 @@ ZunResult MainMenu::ActualAddedCallback()
     if (!g_GameManager.phantasmUnlocked && g_GameManager.HasUnlockedPhantasmAndMaxClears())
     {
         frameCount = 0;
-        g_AnmManager->LoadSurface(0, "data/title/phantasm.jpg");
+        g_AnmManager->LoadSurface(0, "image/phantasm.png");
         while (frameCount < 900)
         {
             g_AnmManager->SetVertexShader(255);
@@ -2174,7 +2175,7 @@ ZunResult MainMenu::ActualAddedCallback()
     {
         GameManager::DrawLoadingSprite();
     }
-    if (g_AnmManager->LoadAnms(ANM_FILE_TITLE, "data/title01.anm", ANM_OFFSET_TITLE) != ZUN_SUCCESS)
+    if (g_AnmManager->LoadAnms(ANM_FILE_TITLE, "anm/title01", ANM_OFFSET_TITLE) != ZUN_SUCCESS)
     {
         return ZUN_ERROR;
     }

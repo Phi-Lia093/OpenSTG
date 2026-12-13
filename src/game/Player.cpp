@@ -56,13 +56,13 @@ ShtFunc4 g_ShtHitFuncs[4] = {
 };
 
 const char *g_ShooterTable[6] = {
-    "data/ply00a.sht", "data/ply00b.sht", "data/ply01a.sht",
-    "data/ply01b.sht", "data/ply02a.sht", "data/ply02b.sht",
+    "sht/ply00a.toml", "sht/ply00b.toml", "sht/ply01a.toml",
+    "sht/ply01b.toml", "sht/ply02a.toml", "sht/ply02b.toml",
 };
 
 const char *g_ShooterTableFocus[6] = {
-    "data/ply00as.sht", "data/ply00bs.sht", "data/ply01as.sht",
-    "data/ply01bs.sht", "data/ply02as.sht", "data/ply02bs.sht",
+    "sht/ply00as.toml", "sht/ply00bs.toml", "sht/ply01as.toml",
+    "sht/ply01bs.toml", "sht/ply02as.toml", "sht/ply02bs.toml",
 };
 
 Player g_Player;
@@ -2314,21 +2314,21 @@ ZunResult Player::AddedCallback(Player *arg)
         switch (g_GameManager.character)
         {
         case CHAR_REIMU:
-            if (g_AnmManager->LoadAnms(ANM_FILE_PLAYER, "data/player00.anm", ANM_OFFSET_PLAYER) !=
+            if (g_AnmManager->LoadAnms(ANM_FILE_PLAYER, "anm/player00", ANM_OFFSET_PLAYER) !=
                 ZUN_SUCCESS)
             {
                 return ZUN_ERROR;
             }
             break;
         case CHAR_MARISA:
-            if (g_AnmManager->LoadAnms(ANM_FILE_PLAYER, "data/player01.anm", ANM_OFFSET_PLAYER) !=
+            if (g_AnmManager->LoadAnms(ANM_FILE_PLAYER, "anm/player01", ANM_OFFSET_PLAYER) !=
                 ZUN_SUCCESS)
             {
                 return ZUN_ERROR;
             }
             break;
         case CHAR_SAKUYA:
-            if (g_AnmManager->LoadAnms(ANM_FILE_PLAYER, "data/player02.anm", ANM_OFFSET_PLAYER) !=
+            if (g_AnmManager->LoadAnms(ANM_FILE_PLAYER, "anm/player02", ANM_OFFSET_PLAYER) !=
                 ZUN_SUCCESS)
             {
                 return ZUN_ERROR;
@@ -2498,7 +2498,7 @@ bool ShtInteger(const Toml::Document &document, const char *key, i32 *out)
 
 ZunResult ShtData::LoadShtData(ShtData **data, const char *shtPath)
 {
-    // "data/ply00a.sht" names an asset that is now TOML: assets/sht/ply00a.toml. The path the
+    // "sht/ply00a.toml" names an asset that is now TOML: assets/sht/ply00a.toml. The path the
     // game asks for stays the same, so the shot table in Player.cpp did not change.
     std::string name = shtPath;
     const size_t slash = name.find_last_of("/\\");

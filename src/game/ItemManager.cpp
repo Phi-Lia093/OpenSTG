@@ -49,12 +49,6 @@ Item::Item()
 }
 
 
-#if defined(TH07_HEADLESS)
-Item *ItemManager::SpawnItem(ZunVec3 *heading, i32 itemType, i32 state)
-{
-    return nullptr;
-}
-#else
 Item *ItemManager::SpawnItem(ZunVec3 *heading, i32 itemType, i32 state)
 {
     Item *item;
@@ -124,7 +118,6 @@ Item *ItemManager::SpawnItem(ZunVec3 *heading, i32 itemType, i32 state)
 
     return i < MAX_ITEMS ? item : &this->items[MAX_ITEMS];
 }
-#endif
 
 
 void ItemManager::OnUpdate()

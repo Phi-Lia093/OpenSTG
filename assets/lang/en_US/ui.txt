@@ -1,0 +1,50 @@
+window.title	Touhou youyoumu ~ Perfect Cherry Blossom. ver 1.00b
+menu.main.start	Play the game
+menu.main.extra	Play extra stage
+menu.main.practice	Choose a stage to practice
+menu.main.replay	Enjoy watching replays
+menu.main.score	View score and spell card history
+menu.main.music	Listen to music
+menu.main.options	Change various settings
+menu.main.quit	Quit the game
+menu.options.lives	Number of lives to start with. (default 3)
+menu.options.colors	Number of colors on screen. 32Bit looks better.
+menu.options.bgm	BGM playback method. (default Wav)
+menu.options.sfx	Toggle sound effects
+menu.options.window	Switch between window and fullscreen mode
+menu.options.slow	Slow down when lots of bullets on screen (no hiscore or replay)
+menu.options.reset	Restore default settings
+menu.options.quit	Quit the game
+bomb.reimu_a	Spirit Sign "Fantasy Seal -Spread-"
+bomb.reimu_b	Spirit Sign "Fantasy Seal -Concentrate-"
+bomb.marisa_a	Magic Sign "Stardust Reverie"
+bomb.marisa_b	Magic Sign "Milky Way"
+bomb.reimu_focus	Dream Sign "Evil Sealing Circle"
+bomb.reimu_focus_b	Dream Sign "Duplex Barrier"
+bomb.marisa_focus	Love Sign "Non-Directional Laser"
+bomb.marisa_focus_b	Love Sign "Master Spark"
+bomb.sakuya_a	Illusion Sign "Indiscriminate"
+bomb.sakuya_a_b	Illusion Sign "Killer Doll"
+bomb.sakuya_b	Time Sign "Perfect Square"
+bomb.sakuya_b_b	Time Sign "Private Square"
+result.character.reimu_a	Reimu Hakurei (Spirit)
+result.character.reimu_b	Reimu Hakurei (Dream)
+result.character.marisa_a	Marisa Kirisame (Magic)
+result.character.marisa_b	Marisa Kirisame (Love)
+result.character.sakuya_a	Sakuya Izayoi (Illusion)
+result.character.sakuya_b	Sakuya Izayoi (Time)
+result.total_characters	All Characters
+result.total_startup_time	Total startup time %.2d:%.2d:%.2d
+result.total_play_time	Total play time    %.2d:%.2d:%.2d
+result.play_count_full	Play count        Easy   Norm   Hard   Luna  Extra Phants  Total
+result.play_count	Play count        Easy   Norm   Hard   Luna  Extra  Total
+result.clear_count_full	Clear count       %6d %6d %6d %6d %6d %6d %6d
+result.clear_count	Clear count       %6d %6d %6d %6d %6d %6d
+result.continues_full	Continues         %6d %6d %6d %6d %6d %6d %6d
+result.continues	Continues         %6d %6d %6d %6d %6d %6d
+result.practice_full	Practice          %6d %6d %6d %6d %6d %6d %6d
+result.practice	Practice          %6d %6d %6d %6d %6d %6d
+result.retries_full	Retries           %6d %6d %6d %6d %6d %6d %6d
+result.retries	Retries           %6d %6d %6d %6d %6d %6d
+result.spell_progress	%s %3d/%3d captured (switch character Up/Down)
+result.unknown_spell	?????

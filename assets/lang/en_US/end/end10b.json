@@ -1,0 +1,161 @@
+{
+  "format": "th07-end/1",
+  "events": [
+    {
+      "op": "music",
+      "path": "bgm/th07_14.mid"
+    },
+    {
+      "op": "delays",
+      "line_delay": 70,
+      "top_delay": 12
+    },
+    {
+      "op": "background",
+      "path": "image/end01.png"
+    },
+    {
+      "op": "fade",
+      "mode": 2,
+      "frames": 30000
+    },
+    {
+      "op": "wait",
+      "frames": 120,
+      "min_frames": 120
+    },
+    {
+      "op": "fade",
+      "mode": 2,
+      "frames": 180
+    },
+    {
+      "op": "wait",
+      "frames": 180,
+      "min_frames": 180
+    },
+    {
+      "op": "text_color",
+      "value": 15790320
+    },
+    {
+      "op": "text",
+      "text": "      The Kirisame residence."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790320
+    },
+    {
+      "op": "text",
+      "text": "      In the end, the Saigyou Ayakashi didn't fully blossom."
+    },
+    {
+      "op": "text",
+      "text": "      Marisa returned to the cold of Gensokyo,"
+    },
+    {
+      "op": "text",
+      "text": "      and decided to warm herself at home."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "   Marisa: So what was the point of it all?"
+    },
+    {
+      "op": "text",
+      "text": "           Did I learn that my own home is best?"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text",
+      "text": "   Marisa: Well, fine."
+    },
+    {
+      "op": "text",
+      "text": "           Clinging to cherry blossoms even after one's death..."
+    },
+    {
+      "op": "text",
+      "text": "           That's really pathetic, isn't it."
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790320
+    },
+    {
+      "op": "text",
+      "text": "      Although it was only for a short while,"
+    },
+    {
+      "op": "text",
+      "text": "      Marisa enjoyed basking in the bounty of spring."
+    },
+    {
+      "op": "text",
+      "text": "      She will surely set out to enjoy it again."
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "      Bad Ending No.2"
+    },
+    {
+      "op": "text",
+      "text": "      Try clearing the game without continues next time!"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "music_fade",
+      "value": 5
+    },
+    {
+      "op": "fade",
+      "mode": 3,
+      "frames": 240
+    },
+    {
+      "op": "wait",
+      "frames": 240,
+      "min_frames": 240
+    },
+    {
+      "op": "load",
+      "path": "end/staff00.json"
+    },
+    {
+      "op": "end"
+    }
+  ]
+}

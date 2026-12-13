@@ -12,7 +12,7 @@
     },
     {
       "op": "background",
-      "path": "data/end/end00.jpg"
+      "path": "image/end09.png"
     },
     {
       "op": "fade",
@@ -40,375 +40,398 @@
     },
     {
       "op": "text",
-      "text": "　　ここは博麗神社、幻想郷の境にある神社である"
-    },
-    {
-      "op": "text",
-      "text": "　　巫女は住み慣れた我が家に戻ってくると、何事も無かったかの様に"
-    },
-    {
-      "op": "text",
-      "text": "　　花見の準備を始めた"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15790320
-    },
-    {
-      "op": "text",
-      "text": "　　そう、神社の裏も何事も無かったかの様に、"
-    },
-    {
-      "op": "text",
-      "text": "　　桜が満開になっていたのだった"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684976
-    },
-    {
-      "op": "background",
-      "path": "data/end/end03.jpg"
-    },
-    {
-      "op": "text",
-      "text": "　霊夢　「こうしていると、"
-    },
-    {
-      "op": "text",
-      "text": "　　　　　本当に何事も無かったかの様ね」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13693168
-    },
-    {
-      "op": "text",
-      "text": "　魔理沙「あー"
-    },
-    {
-      "op": "text",
-      "text": "　　　　　何かあったのか？」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684976
-    },
-    {
-      "op": "text",
-      "text": "　霊夢　「あんたも、たまには家を出なさいよ"
-    },
-    {
-      "op": "text",
-      "text": "　　　　　しばらく大変だったのよ"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684976
-    },
-    {
-      "op": "text",
-      "text": "　　　　　もう、割と忘れたけど」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13693168
-    },
-    {
-      "op": "text",
-      "text": "　魔理沙「あー、そうなのか？」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "background",
-      "path": "data/end/end04.jpg"
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　幽々子「そうでもないわ"
-    },
-    {
-      "op": "text",
-      "text": "　　　　　割と普通」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684976
-    },
-    {
-      "op": "text",
-      "text": "　霊夢　「亡霊がこんなとこにいて大丈夫なのか？」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　幽々子「別に、神社ったって何かあるわけじゃないし"
-    },
-    {
-      "op": "text",
-      "text": "　　　　　お寺や教会なら面倒もあるかもしれないけど・・・」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15790288
-    },
-    {
-      "op": "text",
-      "text": "　妖夢　「折角の春だもんね"
-    },
-    {
-      "op": "text",
-      "text": "　　　　　幽々子様の庭じゃなきゃ、片付けしなくてすむし」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684976
-    },
-    {
-      "op": "text",
-      "text": "　霊夢　「片付けは庭師のあなたの役。絶対。」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684976
-    },
-    {
-      "op": "text",
-      "text": "？？？？「あ、やってるやってる」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "background",
-      "path": "data/end/end05.jpg"
-    },
-    {
-      "op": "text_color",
-      "value": 13693152
-    },
-    {
-      "op": "text",
-      "text": "　咲夜　「お嬢様、夜桜の方が良かったんじゃないですか？」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684960
-    },
-    {
-      "op": "text",
-      "text": "レミリア「暗いと良く見えないじゃん」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684976
-    },
-    {
-      "op": "text",
-      "text": "　霊夢　「あ、その役の候補がもう一人現れたわ」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13693152
-    },
-    {
-      "op": "text",
-      "text": "　咲夜　「何の役？とにかく、お酒と甘い物を持ってきたわ」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684976
-    },
-    {
-      "op": "text",
-      "text": "　霊夢　「やっぱり、（妖夢を指して）お前の役」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15790288
-    },
-    {
-      "op": "text",
-      "text": "　妖夢　「えー」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15782112
-    },
-    {
-      "op": "text",
-      "text": "　幽々子「まぁ、うちの広い庭に比べれば、こんな猫の額程の庭"
-    },
-    {
-      "op": "text",
-      "text": "　　　　　なんて、手間のうちに入らないでしょ？」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15790288
-    },
-    {
-      "op": "text",
-      "text": "　妖夢　「幽々子様、殺生な～」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684976
-    },
-    {
-      "op": "text",
-      "text": "　霊夢　「何が猫の額程なのよ」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13684960
-    },
-    {
-      "op": "text",
-      "text": "レミリア「猫いらず」"
-    },
-    {
-      "op": "wait",
-      "frames": 1200,
-      "min_frames": 4
-    },
-    {
-      "op": "text_color",
-      "value": 13693168
-    },
-    {
-      "op": "text",
-      "text": "　魔理沙「・・・そのケーキは大丈夫なのか？」"
-    },
-    {
-      "op": "reset_wait",
-      "frames": 1200,
-      "min_reset": 4
-    },
-    {
-      "op": "text_color",
-      "value": 15790320
+      "text": "　　白玉楼は、僅かに春の終わりを告げようとしていた。"
     },
     {
       "op": "text",
       "text": "　　結局、西行妖は開花はしたが、満開に到る事は無かった。"
     },
     {
+      "op": "text_color",
+      "value": 15790320
+    },
+    {
       "op": "text",
-      "text": "　　封印も解けることは無く、いつも通りの春を迎えたのだ。"
+      "text": "　　冥界の花見は、それはもう幽雅に行われたのだ"
+    },
+    {
+      "op": "text",
+      "text": "　　それもこれも、毎年のこと・・・"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "background",
+      "path": "image/end13.png"
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "　妖夢　「・・・相変わらず」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "　妖夢　「・・・花見の後は」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "　妖夢　「・・・誰も片付けやしない」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "　妖夢　「・・・グレるわよ？」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "　？？　「汚い庭ね"
+    },
+    {
+      "op": "text",
+      "text": "　　　　　折角見に来たのに」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "　妖夢　「もう閉店だよ」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "background",
+      "path": "image/end14.png"
+    },
+    {
+      "op": "text_color",
+      "value": 13693168
+    },
+    {
+      "op": "text",
+      "text": "　魔理沙「約束どおり、花見に来たぜ」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693168
+    },
+    {
+      "op": "text",
+      "text": "　霊夢　「魔理沙の言うとおり、凄い桜だわ」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "　妖夢　「約束？」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "　妖夢　「それにいつからあんたら亡霊になったのよ」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "　霊夢　「死ななくても普通に入って来れたわよ」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "　妖夢　「あれ？結界は」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693168
+    },
+    {
+      "op": "text",
+      "text": "　魔理沙「霊夢が触ったら、普通に無くなったぜ」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "　妖夢　「触るな。そう言う人は」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": "　？？　「あれ、まだ片付いてないの？」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "background",
+      "path": "image/end15.png"
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": "　幽々子「妖夢、さっさと片付けておきなさい"
+    },
+    {
+      "op": "text",
+      "text": "　　　　　今日はお客様が来るの」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "　妖夢　「幽々子様、お客様って」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693168
+    },
+    {
+      "op": "text",
+      "text": "　魔理沙「私達の事だ"
+    },
+    {
+      "op": "text",
+      "text": "　　　　　おそれいったか」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": "　幽々子「あら、もう来てるじゃない"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "　　　　　ようこそ死と桜の都へ」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "　霊夢　「お呼ばれは嬉しいけど、"
+    },
+    {
+      "op": "text",
+      "text": "　　　　　亡霊にお呼ばれされたくなかったわ」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": "　幽々子「妖夢、とにかく、今日は花見よ"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "　　　　　早く庭を掃除しておきなさい"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "　　　　　あと、プリズムリバー達も呼んでおいたから」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693168
+    },
+    {
+      "op": "text",
+      "text": "　魔理沙「土蜘蛛酒を持ってきたぜ"
+    },
+    {
+      "op": "text",
+      "text": "　　　　　今夜は夜通しだ」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": "　幽々子「あら素敵"
+    },
+    {
+      "op": "text",
+      "text": "　　　　　生き返るわ～」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "　妖夢　「・・・勝手にして」"
     },
     {
       "op": "reset_wait",
@@ -421,15 +444,19 @@
     },
     {
       "op": "text",
-      "text": "　　幻想郷は、冬の事などすでに忘れているかのようだった。"
+      "text": "　　祭りの後片付けほど、虚しくなるものは無い"
     },
     {
       "op": "text",
-      "text": "　　桜にはそれだけの力があるのだ。"
+      "text": "　　でもそれは、祭りが楽しいという事なのだろう"
     },
     {
       "op": "text",
-      "text": "　　"
+      "text": "　　片付けが虚しければ、妖夢は安心するのだった"
+    },
+    {
+      "op": "text",
+      "text": "　"
     },
     {
       "op": "wait",
@@ -438,7 +465,7 @@
     },
     {
       "op": "text",
-      "text": "　　ＥＮＤＩＮＧ　Ｎｏ．４"
+      "text": "　　ＥＮＤＩＮＧ　Ｎｏ．７"
     },
     {
       "op": "reset_wait",
@@ -461,7 +488,7 @@
     },
     {
       "op": "load",
-      "path": "data/staff00.end"
+      "path": "end/staff00.json"
     },
     {
       "op": "end"

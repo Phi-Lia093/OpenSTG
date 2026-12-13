@@ -567,12 +567,6 @@ void BulletManager::RemoveBulletsInRadius(ZunVec3 *centerPos, f32 radius)
 }
 
 
-#if defined(TH07_HEADLESS)
-i32 BulletManager::SpawnBulletPattern(EnemyBulletShooter *bulletProps)
-{
-    return 0;
-}
-#else
 i32 BulletManager::SpawnBulletPattern(EnemyBulletShooter *bulletProps)
 {
     f32 angle;
@@ -603,7 +597,6 @@ stop:
     }
     return 0;
 }
-#endif
 
 
 Laser *BulletManager::SpawnLaserPattern(EnemyLaserShooter *laserShooter)
@@ -1380,7 +1373,7 @@ ZunResult BulletManager::AddedCallback(BulletManager *arg)
 
     if (IsInitialStageLoad())
     {
-        if (g_AnmManager->LoadAnms(ANM_FILE_BULLETS, "data/etama.anm", ANM_OFFSET_BULLETS) !=
+        if (g_AnmManager->LoadAnms(ANM_FILE_BULLETS, "anm/etama", ANM_OFFSET_BULLETS) !=
             ZUN_SUCCESS)
         {
             return ZUN_ERROR;

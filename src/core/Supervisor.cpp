@@ -1,4 +1,4 @@
-﻿#include "core/Supervisor.hpp"
+#include "core/Supervisor.hpp"
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_log.h>
@@ -15,6 +15,7 @@
 #include "data/ConfigFile.hpp"
 #include "data/FileSystem.hpp"
 #include "core/GameErrorContext.hpp"
+#include "core/Localization.hpp"
 #include "core/Log.hpp"
 #include "game/GameManager.hpp"
 #include "core/GameWindow.hpp"
@@ -100,8 +101,6 @@ void Supervisor::CheckTiming()
                 this->timingBadCount++;
                 this->timingSpikeAccumulator = 0;
             }
-            Supervisor::DebugPrint("alq チェック %f / %f = %f\n", timeDiff, perfDiff,
-                                   timeDiff / perfDiff);
         }
         else if (this->timingErrorCount != 0)
         {
@@ -174,7 +173,6 @@ u32 Supervisor::OnUpdate(Supervisor *arg)
     {
         arg->prevState = arg->wantedState;
         g_GameWindow.ResetAccumulator();
-        Supervisor::DebugPrint("scene %d -> %d\n", arg->wantedState, arg->curState);
         switch (arg->wantedState)
         {
         case SUPERVISOR_STATE_INIT:
@@ -391,9 +389,10 @@ ZunResult Supervisor::LoadGameData()
 {
     if (!AssetStore::Open())
     {
-        g_GameErrorContext.Fatal("error : データファイルが存在しません\n");
+        g_GameErrorContext.Fatal("error : data files are missing\n");
         return ZUN_ERROR;
     }
+    Loc::Initialize();
     return ZUN_SUCCESS;
 }
 
@@ -452,8 +451,8 @@ i32 Supervisor::CheckVSync()
         }
     }
 
-    g_GameErrorContext.Log("垂直同期が取れてないか、リフレッシュレートが高すぎます\n");
-    g_GameErrorContext.Log("強制６０フレームモードで動作します\n");
+    g_GameErrorContext.Log("Could not synchronize vertical sync; the refresh rate may be too high\n");
+    g_GameErrorContext.Log("Running in forced 60 FPS mode\n");
     g_Supervisor.vsyncDisabled = TRUE;
     return 0;
 }
@@ -473,7 +472,11 @@ ZunResult Supervisor::AddedCallback(Supervisor *arg)
     {
         return ZUN_ERROR;
     }
-    g_AnmManager->LoadSurface(0, "data/title/th07logo.jpg");
+    if (g_GameWindow.window)
+    {
+        SDL_SetWindowTitle(g_GameWindow.window, Loc::Get("window.title").c_str());
+    }
+    g_AnmManager->LoadSurface(0, "image/th07logo.png");
     g_Supervisor.isInEnding = TRUE;
     if (!g_Supervisor.vsyncDisabled)
     {
@@ -499,17 +502,16 @@ ZunResult Supervisor::AddedCallback(Supervisor *arg)
     //
     // A run that is compared with another has to draw the same numbers in the same order, and the
     // clock makes that impossible: a script that branches on a random number follows a different
-    // branch each time, and the two traces differ for a reason that is not a fault. TH07_DEBUG_RNG
-    // fixes it, so that the same stage can be run twice and compared instruction for instruction.
+    // branch each time, and the two traces differ for a reason that is not a fault.
     g_AudioService.Init();
-    if (g_AnmManager->LoadAnms(ANM_FILE_TEXT, "data/text.anm", ANM_OFFSET_TEXT) != ZUN_SUCCESS)
+    if (g_AnmManager->LoadAnms(ANM_FILE_TEXT, "anm/text", ANM_OFFSET_TEXT) != ZUN_SUCCESS)
     {
         return ZUN_ERROR;
     }
 
     if (AsciiManager::RegisterChain() != ZUN_SUCCESS)
     {
-        g_GameErrorContext.Log("error : 文字の初期化に失敗しました\n");
+        g_GameErrorContext.Log("error : text initialization failed\n");
         return ZUN_ERROR;
     }
 
@@ -824,7 +826,7 @@ ZunResult Supervisor::LoadConfig(const char *configFilename)
         SDL_CloseIO(bgm);
         if (bgmData[0] != 0x5641575a || bgmData[1] != 1 || bgmData[2] != 0x700)
         {
-            g_GameErrorContext.Fatal("BGM データのバージョンが違います\n");
+            g_GameErrorContext.Fatal("BGM data has an unsupported version\n");
             return ZUN_ERROR;
         }
         g_Supervisor.cfg.musicMode = MUSIC_WAV;
@@ -832,7 +834,6 @@ ZunResult Supervisor::LoadConfig(const char *configFilename)
     else
     {
         g_Supervisor.cfg.musicMode = MUSIC_MIDI;
-        Supervisor::DebugPrint("wave データが無いので、midi にします\n");
     }
 
     if (!ConfigFile::Load(FileSystem::GetPrefPath(configFilename).c_str(),
@@ -840,76 +841,19 @@ ZunResult Supervisor::LoadConfig(const char *configFilename)
     {
         // The file existed but could not be read. Defaults are already in place, and they
         // get written back below, so the next launch starts from a valid file.
-        g_GameErrorContext.Log("コンフィグデータが異常でしたので再初期化しました\n");
+        g_GameErrorContext.Log("Configuration data was invalid; reinitialized defaults\n");
     }
     g_Supervisor.cfg.colorAddEmulation = 1;
-    if (this->cfg.noVertexBuffers)
-    {
-        g_GameErrorContext.Log("頂点バッファの使用を抑制します\n");
-    }
-    if (this->cfg.disableFog)
-    {
-        g_GameErrorContext.Log("フォグの使用を抑制します\n");
-    }
-    if (this->cfg.use16BitTextures)
-    {
-        g_GameErrorContext.Log("16Bit のテクスチャの使用を強制します\n");
-    }
-    if (this->IsClearingBackbuffer())
-    {
-        g_GameErrorContext.Log("バックバッファの消去を強制します\n");
-    }
-    if (this->cfg.disableItemDrawAroundPlayfield)
-    {
-        g_GameErrorContext.Log("ゲーム周りのアイテムの描画を抑制します\n");
-    }
-    if (this->cfg.disableGouraud)
-    {
-        g_GameErrorContext.Log("グーローシェーディングを抑制します\n");
-    }
-    if (this->cfg.disableZBuffer)
-    {
-        g_GameErrorContext.Log("デプステストを抑制します\n");
-    }
     this->vsyncDisabled = FALSE;
     this->cfg.unused = 0;
-    if (this->cfg.disableTextureBlend)
-    {
-        g_GameErrorContext.Log("テクスチャの色合成を抑制しますn");
-    }
-    if (this->cfg.windowed)
-    {
-        g_GameErrorContext.Log("ウィンドウモードで起動します\n");
-    }
-    if (this->cfg.forceReferenceRender)
-    {
-        g_GameErrorContext.Log("リファレンスラスタライザを強制します\n");
-    }
-    if (this->cfg.disableDinput)
-    {
-        g_GameErrorContext.Log("パッド、キーボードの入力に DirectInput を使用しません\n");
-    }
-
     this->cfg.redrawEveryFrame = 1;
-    if (this->cfg.redrawEveryFrame)
-    {
-        g_GameErrorContext.Log("画面周りを毎回描画します\n");
-    }
-    if (this->cfg.preloadBgm)
-    {
-        g_GameErrorContext.Log("ＢＧＭをメモリに読み込みます\n");
-    }
-    if (this->cfg.disableVsync)
-    {
-        g_GameErrorContext.Log("垂直同期を取りません\n");
-        g_Supervisor.vsyncDisabled = TRUE;
-    }
+    g_Supervisor.vsyncDisabled = this->cfg.disableVsync ? TRUE : FALSE;
     if (!ConfigFile::Save(FileSystem::GetPrefPath(configFilename).c_str(),
                           g_Supervisor.cfg))
     {
-        g_GameErrorContext.Fatal("ファイルが書き出せません %s\n", configFilename);
-        g_GameErrorContext.Fatal("フォルダが書込み禁止属性になっているか、ディスクがいっぱいいっぱ"
-                                 "いになってませんか？\n");
+        g_GameErrorContext.Fatal("Could not write file %s\n", configFilename);
+        g_GameErrorContext.Fatal("The folder is write-protected or the disk is full"
+                                 "; check permissions and free space.\n");
         return ZUN_ERROR;
     }
 

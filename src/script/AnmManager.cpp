@@ -204,7 +204,7 @@ i32 AnmManager::LoadAnms(i32 anmIdx, const char *path, i32 spriteIdxOffset)
     const int entryCount = AnmModern::Count(this->currentAnmName);
     if (entryCount <= 0)
     {
-        g_GameErrorContext.Fatal("アニメ %s の記述が見つかりません\n", this->currentAnmName);
+        g_GameErrorContext.Fatal("Animation description not found for %s\n", this->currentAnmName);
         return ZUN_ERROR;
     }
 
@@ -245,7 +245,7 @@ i32 AnmManager::LoadAnm(i32 textureIdx, const AnmModern::EntryDesc &description,
     id = 0;
     if (textureIdx >= ARRAY_SIZE_SIGNED(this->anmFiles))
     {
-        g_GameErrorContext.Fatal("テクスチャ格納先が足りません\n");
+        g_GameErrorContext.Fatal("Not enough texture slots\n");
         return ZUN_ERROR;
     }
     ReleaseAnm(textureIdx);
@@ -267,7 +267,7 @@ i32 AnmManager::LoadAnm(i32 textureIdx, const AnmModern::EntryDesc &description,
         if (LoadTexture(textureIdx, texturePath, description.format) != ZUN_SUCCESS)
         {
             g_GameErrorContext.Fatal(
-                "テクスチャ %s が読み込めません。データが失われてるか壊れています\n",
+                "Failed to load texture %s; data is missing or corrupt\n",
                 texturePath);
             return ZUN_ERROR;
         }
@@ -304,7 +304,7 @@ i32 AnmManager::LoadAnm(i32 textureIdx, const AnmModern::EntryDesc &description,
         }
         if (rawSprite.id + spriteIdxOffset >= ARRAY_SIZE_SIGNED(this->sprites))
         {
-            g_GameErrorContext.Fatal("スプライトが格納できません。テーブルが不足しています\n");
+            g_GameErrorContext.Fatal("Could not store sprite; the sprite table is full\n");
             return ZUN_ERROR;
         }
         LoadSprite(rawSprite.id + spriteIdxOffset, &loadedSprite);
@@ -319,7 +319,7 @@ i32 AnmManager::LoadAnm(i32 textureIdx, const AnmModern::EntryDesc &description,
         const AnmModern::ScriptSlot &script = description.scripts[scriptIdx];
         if (script.index + spriteIdxOffset >= ARRAY_SIZE_SIGNED(this->sprites))
         {
-            g_GameErrorContext.Fatal("アニメが格納できません。テーブルが不足しています\n");
+            g_GameErrorContext.Fatal("Could not store animation; the animation table is full\n");
             return ZUN_ERROR;
         }
         if (id < script.index)
@@ -1743,7 +1743,7 @@ ZunResult AnmManager::LoadSurface(i32 surfaceIdx, const char *path)
     u8 *data = FileSystem::OpenFile(assetPath.c_str(), 0);
     if (!data)
     {
-        g_GameErrorContext.Fatal("%sが読み込めないです。\n", assetPath.c_str());
+        g_GameErrorContext.Fatal("Could not load %s.\n", assetPath.c_str());
         return ZUN_ERROR;
     }
 

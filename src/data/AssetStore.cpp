@@ -76,38 +76,19 @@ bool Open()
     Close();
 
     const std::string base = BasePath();
-    const std::string dataDir = base + "th07.data/";
-    const std::string zipPath = base + "th07.zip";
     const std::string assetDir = base + "assets/";
 
     std::error_code ec;
-    if (std::filesystem::is_directory(dataDir, ec))
+    if (std::filesystem::is_directory(assetDir, ec))
     {
         g_Container = Container::Directory;
-        g_Root = dataDir;
-        {
-            std::error_code assetEc;
-            if (std::filesystem::is_directory(assetDir, assetEc))
-            {
-                g_AssetRoot = assetDir;
-            }
-        }
-        CollectNames(dataDir);
-        Log::Info("assets: %zu files from %s (converted assets from %s)", g_Names.size(),
-                g_Root.c_str(), g_AssetRoot.empty() ? "(none)" : g_AssetRoot.c_str());
-        // Once every original format has a converted asset, th07.data/ can legitimately be
-        // empty; the directory still has to exist so the asset root is unambiguous.
-        return !g_Names.empty() || !g_AssetRoot.empty();
+        g_Root = assetDir;
+        CollectNames(assetDir);
+        Log::Info("assets: %zu files from %s", g_Names.size(), g_Root.c_str());
+        return !g_Names.empty();
     }
 
-    if (std::filesystem::is_regular_file(zipPath, ec))
-    {
-        // Reserved. The abstraction is in place; the reader is not.
-        Log::Info("assets: %s found, but ZIP support is not implemented", zipPath.c_str());
-        return false;
-    }
-
-    Log::Info("assets: neither th07.data/ nor th07.zip found next to the executable");
+    Log::Info("assets: %s is missing next to the executable", assetDir.c_str());
     return false;
 }
 

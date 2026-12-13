@@ -209,7 +209,7 @@ seed = (((t & 0xC000) >> 14) + t*4) & 0xFFFF
 | `e:OP141(...)` 被调用 18 次但名字表没有 141 | 资产 + `EclScript.cpp` | 每次执行记一条 "no instruction named OP141" 并当 no-op；行为上接近原版（无 case 也什么都不做），但日志/可观察性差 |
 | `EclHost.hpp` 是死接口 | `src/script/EclHost.hpp` | 有 `Request/Query/Call` 设计，但无实现、无人 include；实际 Host 是 `EclScript.cpp` + `host.lua` |
 | 无解释器回退 | `EclScript::Start` 失败时 | 缺 Lua 的敌机"站着不动"，不会退化到二进制 |
-| `TH07_ANM_DEBUG`/`TH07_ECL_TRACE`/`TH07_ANM_LUA_*` 等开关已移除 | 代码注释仍提及 | 调试时别按旧文档设环境变量；只有 `TH07_RENDER_SCALE` 仍有效 |
+| `TH07_ANM_DEBUG`/`TH07_ECL_TRACE`/`TH07_ANM_LUA_*` 等开关已移除 | 代码注释仍提及 | 调试时别按旧文档设环境变量；窗口尺寸/语言都走 `th07.toml` |
 | Lua 状态从不关闭 | `AnmScript`/`EclScript` | 一次完整游玩会累积最多 63 个 ANM 状态 + 1 个 ECL 状态；内存不回收 |
 | `Wants`/`InsideCall`/`g_jumped`/`Note` 等为死代码 | `EclScript` | 不影响运行，但注释描述的机制已不存在 |
 | `ZUN_RESTART_FRAME`/`ZUN_RESTART_LOOP` 无人比较 | `EclManager` | 旧循环的返回值协议残留；脚本路径只区分 `ZUN_ERROR` |

@@ -49,6 +49,10 @@ def parse(path: Path) -> dict:
                 if end < 0:
                     raise ValueError(f"{path.name}: unterminated path command {command}")
                 path_text = data[pos:end].decode("cp932", errors="replace")
+                if command == "b":
+                    path_text = "image/" + Path(path_text).stem + ".png"
+                elif command == "F":
+                    path_text = "end/" + Path(path_text).stem + ".json"
                 events.append({"op": PATH_COMMANDS[command], "path": path_text})
                 pos = end + 1
             elif command in NUM_COMMANDS:

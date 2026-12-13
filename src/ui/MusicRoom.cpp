@@ -1,4 +1,5 @@
 #include "ui/MusicRoom.hpp"
+#include "core/Localization.hpp"
 
 #include "script/AnmIdx.hpp"
 #include "script/AnmManager.hpp"
@@ -39,7 +40,7 @@ ZunResult MusicRoom::CheckInputEnable()
 
 i32 MusicRoom::ProcessInput()
 {
-    char descBuf[66];
+    char descBuf[256];
     i32 i;
 
     if (WAS_PRESSED_RAW(TH_BUTTON_UP))
@@ -107,7 +108,8 @@ i32 MusicRoom::ProcessInput()
         for (i = 0; i < ARRAY_SIZE_SIGNED(this->descriptionSprites); i++)
         {
             memset(descBuf, 0, sizeof(descBuf));
-            memcpy(descBuf, this->trackDescriptors[this->selectedIdx].description[i], 64);
+            memcpy(descBuf, this->trackDescriptors[this->selectedIdx].description[i],
+                   sizeof(descBuf) - 1);
             if (descBuf[0] != '\0')
             {
                 this->descriptionSprites[i].active = 1;
@@ -217,24 +219,24 @@ u32 MusicRoom::OnDraw(MusicRoom *arg)
 
 ZunResult MusicRoom::AddedCallback(MusicRoom *arg)
 {
-    char lineCharBuffer[66];
+    char lineCharBuffer[256];
     char *firstChar;
     i32 charIdx;
     char *curChar;
     i32 lineIdx;
     i32 offset;
-    if (g_AnmManager->LoadSurface(0, "data/result/music.jpg") != ZUN_SUCCESS)
+    if (g_AnmManager->LoadSurface(0, "image/music.png") != ZUN_SUCCESS)
     {
         return ZUN_ERROR;
     }
-    if (g_AnmManager->LoadAnms(ANM_FILE_MUSIC, "data/music00.anm", ANM_OFFSET_MUSIC) != ZUN_SUCCESS)
+    if (g_AnmManager->LoadAnms(ANM_FILE_MUSIC, "anm/music00", ANM_OFFSET_MUSIC) != ZUN_SUCCESS)
     {
         return ZUN_ERROR;
     }
 
     g_AnmManager->SetAnmIdxAndExecuteScript(&arg->vm[0], ANM_SCRIPT_MUSIC);
     arg->waitFramesCounter = 0;
-    curChar = (char *)FileSystem::OpenFile("data/musiccmt.txt", 0);
+    curChar = (char *)FileSystem::OpenFile(Loc::Asset("musiccmt.txt").c_str(), 0);
     firstChar = curChar;
     if ((u8 *)curChar == NULL)
     {
@@ -252,7 +254,10 @@ ZunResult MusicRoom::AddedCallback(MusicRoom *arg)
             charIdx = 0;
             while (*curChar != '\n' && *curChar != '\r')
             {
-                arg->trackDescriptors[offset].path[charIdx] = *curChar;
+                if (charIdx + 1 < (i32)sizeof(arg->trackDescriptors[offset].path))
+                {
+                    arg->trackDescriptors[offset].path[charIdx] = *curChar;
+                }
                 curChar++;
                 charIdx++;
                 if (((uintptr_t)curChar - (uintptr_t)firstChar) >= g_LastFileSize)
@@ -271,7 +276,10 @@ ZunResult MusicRoom::AddedCallback(MusicRoom *arg)
             charIdx = 0;
             while (*curChar != '\n' && *curChar != '\r')
             {
-                arg->trackDescriptors[offset].title[charIdx] = *curChar;
+                if (charIdx + 1 < (i32)sizeof(arg->trackDescriptors[offset].title))
+                {
+                    arg->trackDescriptors[offset].title[charIdx] = *curChar;
+                }
                 curChar++;
                 charIdx++;
                 if (((uintptr_t)curChar - (uintptr_t)firstChar) >= g_LastFileSize)
@@ -299,7 +307,11 @@ ZunResult MusicRoom::AddedCallback(MusicRoom *arg)
                 charIdx = 0;
                 while (*curChar != '\n' && *curChar != '\r')
                 {
-                    arg->trackDescriptors[offset].description[lineIdx][charIdx] = *curChar;
+                    if (charIdx + 1 <
+                        (i32)sizeof(arg->trackDescriptors[offset].description[lineIdx]))
+                    {
+                        arg->trackDescriptors[offset].description[lineIdx][charIdx] = *curChar;
+                    }
                     curChar++;
                     charIdx++;
                     if (((uintptr_t)curChar - (uintptr_t)firstChar) >= g_LastFileSize)
@@ -340,7 +352,8 @@ LAB_0043b195:
         g_AnmManager->SetAnmIdxAndExecuteScript(&arg->descriptionSprites[offset],
                                                 offset + ANM_SCRIPT_TEXT_MUSIC_DESC);
         memset(lineCharBuffer, 0, sizeof(lineCharBuffer));
-        memcpy(lineCharBuffer, arg->trackDescriptors[arg->selectedIdx].description[offset], 64);
+        memcpy(lineCharBuffer, arg->trackDescriptors[arg->selectedIdx].description[offset],
+               sizeof(lineCharBuffer) - 1);
         if (*lineCharBuffer != '\0')
         {
             arg->descriptionSprites[offset].active = 1;

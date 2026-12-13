@@ -1,5 +1,8 @@
 #include <SDL3/SDL.h>
 #include <cstdio>
+#include <filesystem>
+#include <process.h>
+#include <string>
 
 #define SDL_MAIN_USE_CALLBACKS
 #include <SDL3/SDL_main.h>
@@ -20,6 +23,9 @@
 #include "core/memory.hpp"
 
 static i32 renderRes = RENDER_RESULT_KEEP_RUNNING;
+static int g_argc = 0;
+static char **g_argv = nullptr;
+static std::string g_exePath;
 
 void AnmManager::TakeScreenshotIfRequested()
 {
@@ -36,6 +42,10 @@ void AnmManager::TakeScreenshotIfRequested()
 
 SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv)
 {
+    g_argc = argc;
+    g_argv = argv;
+    g_exePath = argc > 0 && argv[0] ? std::filesystem::absolute(argv[0]).string() : "";
+    g_RestartRequested = false;
     // Before anything that could log: the first message names the game, and a fatal error during
     // start-up has to be able to write it.
     Log::SetLogPath(FileSystem::GetPrefPath("log.txt").c_str());
@@ -147,13 +157,22 @@ void SDL_AppQuit(void *appstate, SDL_AppResult result)
         g_GameWindow.window = NULL;
     }
     SDL_ShowCursor();
-    if (renderRes == RENDER_RESULT_EXIT_ERROR)
+    const bool restart = g_RestartRequested || renderRes == RENDER_RESULT_EXIT_ERROR;
+    if (restart)
     {
-        // The original restarted itself here, which is not possible in this model. It is reached
-        // when an option that needs a restart was changed -- in practice vsync being turned on --
-        // and nothing before the check that reads it needs the old setting.
         Log::Info("Restarting because an option that requires a restart changed\n");
     }
     ConfigFile::Save(FileSystem::GetPrefPath("th07.toml").c_str(), g_Supervisor.cfg);
     Log::Flush();
+
+    if (restart && g_argc > 0 && g_argv && !g_exePath.empty())
+    {
+        // SDL3 calls SDL_AppInit once per process. A real restart is therefore another process:
+        // the configuration is saved above, then this executable is launched again.
+        if (_spawnv(_P_NOWAIT, g_exePath.c_str(), (const char *const *)g_argv) == -1)
+        {
+            Log::Info("failed to restart %s\n", g_exePath.c_str());
+            Log::Flush();
+        }
+    }
 }

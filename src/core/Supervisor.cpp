@@ -38,6 +38,8 @@ const KeyMapping g_DefaultKeyMapping = {
     SDL_SCANCODE_LCTRL, SDL_SCANCODE_Q,      SDL_SCANCODE_R,      SDL_SCANCODE_HOME,
 };
 
+bool g_RestartRequested = false;
+
 KeyMapping g_KeyMapping = g_DefaultKeyMapping;
 
 u16 g_CurFrameRawInput;

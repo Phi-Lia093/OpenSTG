@@ -13,6 +13,7 @@
 #include "core/Chain.hpp"
 #include "core/Controller.hpp"
 #include "data/FileSystem.hpp"
+#include "data/ConfigFile.hpp"
 #include "core/GameErrorContext.hpp"
 #include "game/GameManager.hpp"
 #include "data/ReplayManager.hpp"
@@ -688,6 +689,9 @@ skip_right_sound:
             if (this->cfg.colorMode16bit != g_Supervisor.cfg.colorMode16bit ||
                 this->cfg.windowed != g_Supervisor.cfg.windowed)
             {
+                ConfigFile::Save(FileSystem::GetPrefPath("th07.toml").c_str(),
+                                 g_Supervisor.cfg);
+                g_RestartRequested = true;
                 return CHAIN_CALLBACK_RESULT_EXIT_GAME_ERROR;
             }
             return CHAIN_CALLBACK_RESULT_CONTINUE;

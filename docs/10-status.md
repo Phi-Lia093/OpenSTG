@@ -97,7 +97,7 @@
 | ECL：二进制解释器已移除，游戏运行 Lua | 子程序与时间轴现已全部转写进 `assets/ecl/`，运行期不再读 `.ecl` |
 | ROADMAP 表格里 Stage 7（ECL）"Planned" | 已完成：子程序 + 时间轴转写，二进制解释器与 `.ecl` 读取都删除 |
 | `TH07_ANM_DEBUG`/`TH07_ANM_LUA_OFF` 等调试开关 | 已移除；窗口尺寸/语言都走 `th07.toml` |
-| `Lzss` 用于读 `.anm` | ANM 已不读二进制；LZSS 也不再被回放/成绩档使用（文本格式），代码留待清理 |
+| `Lzss` 用于读 `.anm` | 已删除 `src/support/Lzss.*`；ANM/回放/成绩都不再使用 LZSS |
 | `assets/README.md`：ECL 2–8 未转换、35/36 手写、`e:compare` API | 均已过时，见 §3.4 |
 | `docs/` 存在 | HEAD 已删除，需从 `0088d9a` 恢复 |
 

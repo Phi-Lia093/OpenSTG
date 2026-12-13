@@ -67,7 +67,6 @@ set(SOURCES
     src/script/EclManager.cpp
     src/script/EclScript.cpp
     src/script/EnemyEclInstr.cpp
-    src/support/Lzss.cpp
     src/ui/AsciiManager.cpp
     src/ui/Ending.cpp
     src/ui/EndModern.cpp

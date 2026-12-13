@@ -105,7 +105,7 @@ bash tools/build.sh --deps
          -DCMAKE_PREFIX_PATH=/ucrt64 \
          -DPython3_EXECUTABLE=<原生python>
    ```
-6. 构建：生成 `build/x64/generated/{soundfont.o,th07_font.o}`（**AMD64 COFF**，`.rdata`，符号 `soundfont_data`/`th07_font` 及 `_end`），编译 52 个源文件，链接 `build/x64/th07.exe`。
+6. 构建：生成 `build/x64/generated/{soundfont.o,th07_font.o}`（**AMD64 COFF**，`.rdata`，符号 `soundfont_data`/`th07_font` 及 `_end`），编译 51 个源文件，链接 `build/x64/th07.exe`。
 7. 解包：`.tools/th07.archive/` 不存在时执行 `thdat -x 7 .tools/th07.dat`。
 8. `tools/assemble_run.sh build/x64/th07.exe` 组装 `build/run/`：不再生成 `th07.data/`，只把 `assets/` 放到 exe 旁；所有原版格式均已由 `assets/` 取代。
 
@@ -154,7 +154,7 @@ log.txt / score.toml / replay/ / snapshot/  # 运行时生成
 | `tools/build_sdl_extras.sh` | ✅ `libSDL3_image.a`（194 KB）、`libSDL3_ttf.a`（1.2 MB）、`libfreetype.a`（1.0 MB） |
 | `tools/build_lua.sh` | ✅ `liblua54.a`（374 KB，33 个对象） |
 | `tools/build_thdat.sh` | ✅ `thdat.exe`（369 KB），`thdat -l 7 th07.dat` 正常列出归档 |
-| `tools/build.sh` | ✅ 52 个源文件编译（仅 `ResultScreen.cpp` 的 multichar 警告），链接成功，`th07.exe` 24,005,362 B |
+| `tools/build.sh` | ✅ 51 个源文件编译（仅 `ResultScreen.cpp` 的 multichar 警告），链接成功，`th07.exe` 23,999,473 B |
 | `assemble_run.sh` | ✅ 不再生成 `th07.data`；`assets/` 290 文件（含 lang/）、`thbgm.dat` 就位 |
 | ECL 资产无头校验 | ✅ 独立 Lua 解释器加载 8 个 `ecldataN.lua`；子程序数与 2494 条 timeline 记录逐字段等于归档二进制 |
 | SHT TOML 无头校验 | ✅ 用游戏自己的 `Toml` 读取器解析 12 个 `assets/sht/*.toml`，等级/条目/回调索引逐字段等于归档 `.sht` |

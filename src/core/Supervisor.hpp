@@ -251,6 +251,7 @@ struct Supervisor
 };
 
 extern Supervisor g_Supervisor;
+extern bool g_RestartRequested;
 
 #define NUKE_SUPERVISOR() memset(&g_Supervisor, -1, sizeof(g_Supervisor))
 

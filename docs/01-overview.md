@@ -48,7 +48,7 @@ src/                    游戏源码（109 文件 ≈ 4.36 万行）
   ui/                   MainMenu、Gui、AsciiManager、ResultScreen、MusicRoom、Ending…
   audio/                AudioService、Mixer、BgmStream、MidiSynth、SDLBackend、tsf.h
   data/                 AssetStore、ConfigFile、Toml、ReplayManager/ReplayFormat、ScoreFormat、FileSystem、EmbeddedAssets
-  support/              LZSS（旧格式读取/转换遗留）、Shift-JIS→UTF-8 转换表
+  support/              旧格式读取/转换遗留工具（LZSS 与 Shift-JIS 运行期代码已移除）
 assets/                 项目自有/已转换的内容（提交进仓库，优先于原版数据）
   anm/                  63 个动画目录：animation.lua + texture_N.png
   ecl/                  ecldata1..8.lua（762 个子程序 + 8 关 timeline）+ host.lua

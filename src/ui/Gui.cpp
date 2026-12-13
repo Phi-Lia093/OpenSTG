@@ -1,4 +1,5 @@
 #include "ui/Gui.hpp"
+#include "ui/MsgModern.hpp"
 
 #include <cstdio>
 
@@ -675,12 +676,17 @@ ZunResult Gui::ActualAddedCallback()
 ZunResult Gui::LoadMsg(const char *filename)
 {
     FreeMsgFile();
-    this->impl->msg.msgFile = (MsgRawHeader *)FileSystem::OpenFile(filename, 0);
-    if (!this->impl->msg.msgFile)
+    u8 *data = nullptr;
+    u32 size = 0;
+    std::string error;
+    if (!MsgModern::Load(filename, &data, &size, error))
     {
-        g_GameErrorContext.Log("error : メッセージファイル %s が読み込めませんでした\n", filename);
+        g_GameErrorContext.Log("error : メッセージファイル %s が読み込めませんでした: %s\n",
+                               filename, error.c_str());
         return ZUN_ERROR;
     }
+    this->impl->msg.msgFile = (MsgRawHeader *)data;
+    (void)size;
 
     this->impl->msg.currentMsgIdx = -1;
     this->impl->msg.curInstr = NULL;

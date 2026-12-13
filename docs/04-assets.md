@@ -27,6 +27,9 @@
 | 路径 | 内容 | 规模 |
 | --- | --- | --- |
 | `anm/` | 63 个动画目录：每个都有 `animation.json` + `texture_N.png` | 161 文件；101 个 entry、984 条脚本流、98 张纹理 |
+| `std/` | 8 关的声明式舞台数据：`stage1.json` … `stage8.json`（对象/四边形/实例/相机脚本/BGM 路径；不含未使用的 header 名字） | 8 文件、约 220 KB |
+| `msg/` | 8 份关卡对话：`msg1.json` … `msg8.json`（消息 → 指令/文本） | 8 文件、约 3.4 MB |
+| `end/` | 10 份 ED/staff 脚本：`end00.json` … `staff00.json`（命令 + 文本行） | 10 文件、约 74 KB |
 | `ecl/` | `ecldata1..8.lua`（762 个子程序 + 8 关的 timeline）+ `host.lua`（运行时 API） | 9 文件、1.32 MB |
 | `sht/` | 12 份机体射击数据 `ply*.toml`（Power 等级、弹道、回调索引） | 12 文件、约 174 KB |
 | `demo/` | 3 份 attract demo 回放，文本格式（`demorpyN.rpy`，内容 TOML） | 3 文件、约 78 KB |
@@ -43,7 +46,7 @@
 2. 再试 `th07.data/<name>`；
 3. 都没有则失败（很多调用点会 `Fatal` 终止进程）。
 
-`FileSystem::OpenFile` 还有一层兜底：完整路径找不到时，用**文件名部分**（basename）再查一次 `AssetStore`。这解决了"原版按 `data/ascii.anm` 寻址、转换后按 `anm/ascii/animation.lua` 存放"的差异——`AnmManager::LoadAnms("data/ascii.anm")` 实际读取的是 `assets/anm/ascii/animation.lua`。
+`FileSystem::OpenFile` 还有一层兜底：完整路径找不到时，用**文件名部分**（basename）再查一次 `AssetStore`。ANM/STD 现在的转换资产按名字直接读取：`AnmManager::LoadAnms("data/ascii.anm")` 实际读取 `assets/anm/ascii/animation.json`，`Stage::LoadStageData("std/stage1.json")` 读取 `assets/std/stage1.json`。
 
 两个已知的不一致：
 
@@ -56,7 +59,10 @@
 
 | 裁掉 | 原因 |
 | --- | --- |
-| `*.anm` | 动画已全部是 `assets/anm/<name>/animation.lua` + PNG |
+| `*.anm` | 动画已全部是 `assets/anm/<name>/animation.json` + PNG |
+| `*.std` | 舞台数据在 `assets/std/stageN.json` |
+| `msg*.dat` | 关卡对话在 `assets/msg/msgN.json` |
+| `*.end` | ED/staff 脚本在 `assets/end/<name>.json` |
 | `ecldata*.ecl` | 子程序与时间轴都在 `assets/ecl/ecldataN.lua` |
 | `*.sht` | 机体射击数据在 `assets/sht/<name>.toml` |
 | `demorpy*.rpy` | attract demo 在 `assets/demo/demorpyN.rpy`（文本回放） |
@@ -67,7 +73,7 @@
 | `musiccmt.txt` | 已逐字节复制到 `assets/musiccmt.txt`（暂不转码） |
 | `*.ver` | 版本文件不再被读取；`LoadGameData` 只检查资产目录能否打开 |
 
-裁剪后 `th07.data/` 只剩 **26 个文件 / 209 KB**（`.std` 8、`msg*.dat` 8、`.end` 10），`assets/` 单独放在 exe 旁。
+裁剪后 `th07.data/` 是**空目录**；`assets/` 单独放在 exe 旁。`AssetStore::Open` 已允许数据目录为空（只要 `assets/` 存在）。
 
 ## 4. 原版数据里哪些必须保留
 
@@ -76,12 +82,12 @@
 | 文件 | 用途 | 现状 |
 | --- | --- | --- |
 | `th07_0100b.ver` | 内容从未被校验；本轮确认无用途 | **已移除**（不再加载，组装时裁剪） |
-| `data/*.std` | 每关背景/相机/对象脚本（第三套字节码，**未**替换） | 必需 |
+| `data/*.std` | 每关背景/相机/对象脚本 | **已转 JSON**：`assets/std/stageN.json`（运行时由 `StdModern` 装载） |
 | `data/*.sht` | 玩家机体的射击参数、hitbox、Bomb 数、PoC 线等 | **已转 TOML**：`assets/sht/<name>.toml` |
 | `data/ecldataN.ecl` | 子程序与时间轴都已转写进 `assets/ecl/` | **不再需要**（组装时裁剪） |
-| `data/msg*.dat` | 关卡对话脚本（Gui 内的消息 VM） | 必需 |
+| `data/msg*.dat` | 关卡对话脚本（Gui 内的消息 VM） | **已转 JSON**：`assets/msg/msgN.json`（由 `MsgModern` 装载） |
 | `data/*.jpg` | 标题/选择/结局/成绩背景等 31 张图 | **已转 PNG**：`assets/image/<name>.png`（见下） |
-| `data/end*.end` | ED 文本脚本 | 必需 |
+| `data/end*.end` | ED/staff 文本脚本 | **已转 JSON**：`assets/end/<name>.json`（由 `EndModern` 装载） |
 | `data/musiccmt.txt` | 音乐室曲名/评语 | 复制到 `assets/musiccmt.txt`，仍是 Shift-JIS（见 §4.2） |
 | `data/demo/demorpy*.rpy` | 标题画面演示回放 | **已转文本**：`assets/demo/demorpyN.rpy` |
 | `thbgm.fmt` | 已被 `assets/audio/bgm.toml` 取代 | 不再需要 |
@@ -103,32 +109,20 @@
 `assets/anm/<name>/`：
 
 ```
-animation.lua      描述 + 精灵表 + 每条脚本流（Lua 函数）
+animation.json     声明式 entry + 精灵表 + clip/state/event
 texture_0.png      每个 entry 一张纹理（部分 entry 纹理为 "@"，即无图）
 texture_1.png
 ...
 ```
 
-`animation.lua` 返回以 entry 号为键的表（`0` 起）：
+`animation.json` 的 entry、sprite、clip、state、event 和所有属性的完整说明见
+[dev/anm/02-format-reference.md](dev/anm/02-format-reference.md)；从零写法见
+[dev/anm/01-getting-started.md](dev/anm/01-getting-started.md)。
 
-```lua
-return {
-  [0] = {
-    texture = "texture_0.png",
-    width = 256, height = 256, format = 3,
-    sprites = { { id = 0, rect = { 0, 0, 384, 448 } } },
-    scripts = { { index = 0, offset = 0 } },      -- index 是游戏用的全局槽号
-    labels  = { [0] = { 2, 5, 3, -1 } },          -- 中断标签表
-    [0] = function(s) ... end,                     -- 第 0 条脚本流
-    [1] = function(s) ... end,
-  },
-}
-```
-
-- 游戏**只读这些 Lua**；`AnmManager` 根据 `data/xxx.anm` 推导出 `anm/xxx/animation.lua` 再加载，二进制 `.anm` 不再被打开。
-- `sprites[].rect` 是纹理像素矩形；`scripts[].index` 是原版全局脚本槽号（可负，用于把多条流紧挨着放置）；`scripts[].offset` 只用于和原格式对比、运行时不读。
-- 纹理实际尺寸与 `width/height` 不一致时，加载器按"网格切图"换算（`cols = 实际宽 / width`），所以 PNG 可以与声明画布不同尺寸。
-- 指令细节、Host API、已知缺口见 [05-脚本系统](05-scripting.md)。
+- 游戏**只读这些 JSON**；`AnmManager` 根据 `data/xxx.anm` 推导出 `anm/xxx/animation.json` 再加载，二进制 `.anm` 不再被打开。
+- `sprites` 的矩形是纹理像素坐标；clip 的 `slot` 是原版全局脚本槽号；`clips` 数组位置就是 stream index。
+- 纹理实际尺寸与 `size` 不一致时，加载器按"网格切图"换算（`cols = 实际宽 / size[0]`），所以 PNG 可以与声明画布不同尺寸。
+- 旧 Lua 执行路径已删除；原始 `animation.lua` 只归档在本机 `.tools/anm_lua_source/`，用于 `tools/convert_anm.py`。
 
 ## 6. 敌机脚本资产格式（ECL）
 
@@ -200,9 +194,8 @@ COFF 目标文件方案的好处：不依赖 Windows 资源 API，所有工具�
 
 ```
 th07.exe
-th07.data/                 # 目录必须存在且非空；只放仍被读取的原版数据（26 个文件）
-  msg*.dat  stage*.std  *.end
-assets/                    # 转换后的 anm/ecl/sht/demo/image/audio + musiccmt.txt（241 个文件）
+th07.data/                 # 目录必须存在；当前为空（所有原版二进制/文本已被 assets 取代）
+assets/                    # 转换后的 anm/std/msg/end/ecl/sht/demo/image/audio + musiccmt.txt（267 个文件）
 ```
 
 可选/特性相关：
@@ -229,19 +222,24 @@ assets/                    # 转换后的 anm/ecl/sht/demo/image/audio + musiccm
 | `tools/transcribe_stages.py` + `test/ecl_transcribe.py` + `test/ecl_to_lua_flow.py` | `.tools/th07.archive/ecldataN.ecl` → `assets/ecl/ecldataN.lua`（子程序 + timeline） | 可用（ECL 读取器/发射器齐全），是现行 ECL 资产的来源 |
 | `tools/convert_sht.py` | `.tools/th07.archive/*.sht` → `assets/sht/*.toml` | 一次性，产物已提交；12 个文件、9 个等级/文件 |
 | `tools/convert_demos.py` | `.tools/th07.archive/demorpy*.rpy` → `assets/demo/demorpyN.rpy`（文本回放） | 一次性，产物已提交 |
+| `tools/convert_std.py` | `.tools/th07.archive/stageN.std` → `assets/std/stageN.json`（对象/四边形/实例/脚本） | 一次性，产物已提交；8 关 |
+| `tools/convert_msg.py` | `.tools/th07.archive/msgN.dat` → `assets/msg/msgN.json`（消息/指令/文本） | 一次性，产物已提交；8 文件 |
+| `tools/convert_end.py` | `.tools/th07.archive/*.end` → `assets/end/<name>.json`（命令/文本行） | 一次性，产物已提交；10 文件 |
 | 全屏图（无脚本） | `.tools/th07.archive/*.jpg` → `assets/image/*.png`：用 SDL_image 自带的 stb 解码成 RGB，再写无 alpha 的 PNG | 一次性，产物已提交；31 对文件逐像素哈希校验 |
 | `test/check_transcription.py` | 运行 headless 原版解释器与 Lua 转录，逐指令对比 | 说明性脚本，依赖已删除的 `.tools/headless/`、`test/vm/` |
 | `tools/pack_sfx.py` | `th07.data/se_*.wav` → `se.pcm` + `se.toml` | 一次性，产物已提交 |
 | `tools/convert_bgm_fmt.py` | `th07.data/thbgm.fmt` → `bgm.toml` | 一次性，产物已提交 |
 | `tools/gen_ecl_names.py` | `src/script/EclManager.hpp` 的 `enum EclOpcode` → `EclOpcodeNames.{cpp,hpp}` | 代码生成，产物已提交且参与编译 |
 
-结论：**仓库里的 `assets/` 只能当作既有源使用**；要重新生成它，需要恢复被删除的那批 ANM 转换脚本（或重写），ECL 部分则可以靠现存工具复现。
+结论：**仓库里的 `assets/` 只能当作既有源使用**；ANM 转换源在 `.tools/anm_lua_source/`，STD 转换源是 `.tools/th07.archive/*.std`，ECL/SHT/DEMO 也各有对应工具。
 
 ## 11. 名字与路径约定速查
 
 | 游戏请求的名字 | 实际读取的路径 |
 | --- | --- |
-| `data/ascii.anm` | `assets/anm/ascii/animation.lua`（+ 同目录 PNG） |
+| `data/ascii.anm` | `assets/anm/ascii/animation.json`（+ 同目录 PNG） |
+| `data/msg1.dat` | `assets/msg/msg1.json`（`MsgModern` 重建 legacy 消息布局） |
+| `data/end00.end` / `data/staff00.end` | `assets/end/end00.json` / `staff00.json`（`EndModern` 重建命令流） |
 | `data/ecldata1.ecl` | 不再读取；子程序与时间轴都在 `assets/ecl/ecldata1.lua` |
 | `data/ply00a.sht` | `assets/sht/ply00a.toml`（`ShtData::LoadShtData` 把扩展名换成 `.toml`、前缀换成 `sht/`） |
 | `data/musiccmt.txt` | `assets/musiccmt.txt`（basename 兜底；内容仍 SJIS） |
@@ -250,4 +248,4 @@ assets/                    # 转换后的 anm/ecl/sht/demo/image/audio + musiccm
 | `audio/se.toml` / `audio/se.pcm` | `assets/audio/se.toml`、`assets/audio/se.pcm` |
 | `audio/midi/th07_01.mid` | `assets/audio/midi/th07_01.mid` |
 | `bgm/th07_01`（音乐 id） | 由 `BgmStream::Find` 归一化成 `th07_01` 后查 `bgm.toml` |
-| 字节流文件（`.std` 等） | `th07.data/…`（basename 兜底） |
+| `std/stageN.json` | `assets/std/stageN.json`（`StdModern` 读取；原 `.std` 不再进入运行数据） |

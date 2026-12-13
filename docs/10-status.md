@@ -18,8 +18,10 @@
 | ANM 动画 | ✅ 全部动画可跑 | ✅ 63 个用声明式 JSON；Lua ANM 执行路径已移除 | 默认状态 3936/3936、interrupt 3477/3477 parity |
 | 全屏图 | ✅ 31 张 | ✅ RGB PNG（`assets/image/`，逐像素等于 JPEG 解码结果） | 运行期不再读 `.jpg` |
 | ECL 敌机 | ✅ 8 关 | ✅ 子程序 + 时间轴全 Lua（运行期不读 `.ecl`） | 见 [05](05-scripting.md) §3 |
-| `.std` 关卡 | ✅ | ❌ 仍是字节码解释器 | `Stage.cpp` 第三套 VM |
+| `.std` 关卡 | ✅ | ◐ 数据已转 `assets/std/stageN.json`；渲染/更新仍在 `Stage.cpp` | 旧 `.std` 不再进入运行数据 |
 | `.sht` 机体 | ✅ | ✅ 已转 TOML（`assets/sht/ply*.toml`） | 运行期不再读 `.sht` |
+| `msg*.dat` 对话 | ✅ | ✅ 已转 `assets/msg/msgN.json`（`MsgModern` 重建消息布局） | 运行期不再读 `.dat` |
+| `*.end` ED/staff | ✅ | ✅ 已转 `assets/end/*.json`（`EndModern` 重建命令流） | 运行期不再读 `.end` |
 | 回放 | ✅ 录制/播放/演示 | ✅ TOML 文本（RLE 输入）；demo 已迁移 | 见 [11](11-replay-score-design.md) |
 | `score.toml` | ✅ | ✅ 纯 TOML | 不再有 LZSS/XOR/校验和 |
 | 主菜单/选项 | ✅ | ◐ 键位菜单被移除 | 改窗口/位深会退出而非重启 |
@@ -27,7 +29,7 @@
 | i18n | ❌ | ❌ | 仍是 Shift-JIS 字面量 + 转换 |
 | 调试/验证工具 | ◐ 文档完整 | ❌ 多数不可复现 | headless harness / ANM 验证工具缺失 |
 
-**结论**：作为"游戏"它已经完整（旧文档称移植基底已验证可玩，本工程在其上做了现代化）；作为"持续演进的现代代码库"，剩下的硬骨头是 **i18n**、**可复现的验证链**、`.std` 的后续处理，以及一批结构/工具债。
+**结论**：作为"游戏"它已经完整（旧文档称移植基底已验证可玩，本工程在其上做了现代化）；作为"持续演进的现代代码库"，剩下的硬骨头是 **i18n**、**可复现的验证链**，以及一批结构/工具债。
 
 ## 2. 验证状态说明
 
@@ -107,8 +109,8 @@
 2. **修 3 个高价值小问题**（1–2 天）：
    - ANM 条件跳转：给运行时加 `took_jump` 等价查询，生成器补分支与目标标签（影响面小、可对照原版动画）。
    - 音频双重采样：只保留一层重采样（推荐让设备接受 44.1k，否则 mixer 不重采样、交给 SDL）。
-3. **ECL 时间轴**（已完成）：时间轴已内嵌进 `assets/ecl/ecldataN.lua`，`.ecl` 从运行数据中裁剪；下一步可考虑把 `.std` 也做同类转写（它是独立的 VM/数据格式）。
-4. **`.sht` 射击数据**（已完成）：已转成 `assets/sht/*.toml`，加载器改为 `Toml`；原 `.sht` 已从运行数据裁剪。剩余的原版二进制/格式是 `.std`（关卡对象 VM）、`msg*.dat`（对话 VM）、`.end` 文本脚本和仍为 Shift-JIS 的文本资源。
+3. **STD 舞台数据**（已完成）：8 关 `.std` 已转成 `assets/std/stageN.json`，`StdModern` 装载；原 `.std` 已从运行数据裁剪。
+4. **`.sht` 射击数据**（已完成）：已转成 `assets/sht/*.toml`，加载器改为 `Toml`；原 `.sht` 已从运行数据裁剪。MSG/END 也已转成 `assets/msg/`、`assets/end/` 的 JSON；剩余的原版数据主要是仍需 Shift-JIS 路径的文本资源和配置/回放格式。
 5. **恢复可验证的回归链**：重建 headless harness（原解释器已删，可改为"录制基线 + 重放比对"，或从 git 历史恢复旧 harness 以验证历史数据），至少让 ECL/ANM 的修改有自动化判据。
 6. **i18n**（规划中的最大工程）：抽取所有 Shift-JIS 用户可见串（菜单、对话、ED、符卡名、音乐室评语）到带 id 的表；`musiccmt.txt` 的 UTF-8 需求会推动 `TrackDescriptor` 扩容与解析器边界检查。
 7. **清理与结构**（长期）：合并两套日志、去掉 `TH07_HEADLESS`/`EclHost` 等死代码、把 `AsciiManager` 三职拆分、把 `Gui` 的对话 VM 独立、把 `render/` 对 `script/` 的顶点类型依赖解开。

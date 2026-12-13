@@ -16,7 +16,7 @@
 | 平台 | Windows 64 位；MSYS2 UCRT64（GCC x86-64 + 原生 CMake/Ninja） |
 | 链接 | SDL3 / SDL3_image / SDL3_ttf / FreeType / Lua 5.4 全部静态链接；可执行文件只依赖 Windows 系统 DLL |
 | 许可 | CC0 1.0（`LICENSE`；重建代码来自 some100 及贡献者，原游戏版权属上海爱丽丝幻乐团） |
-| 规模 | 116 次提交；`src/` 112 个文件约 4.4 万行；`assets/` 242 个文件约 38 MB；原版数据 `th07.dat` 23.8 MB + `thbgm.dat` 444.5 MB |
+| 规模 | 116 次提交；`src/` 119 个文件约 4.4 万行；`assets/` 268 个文件约 43 MB；原版数据 `th07.dat` 23.8 MB + `thbgm.dat` 444.5 MB |
 | 当前状态 | 游戏功能完整（标题→菜单→8 个关卡→结算/ED、音乐室、回放、存档）；现代化改造大部分完成；**已在本机完成 x86-64 构建与无头验证**（按工作约束不启动游戏窗口，详见 [03](03-build.md)） |
 
 ## 文档索引
@@ -38,6 +38,8 @@
 | [11-回放与成绩文本格式](11-replay-score-design.md) | `.rpy` 与 `score.toml` 的 schema、编解码模块、demo 转换与无头验证 |
 | [12-ANM 动画现代化计划](12-anm-modern-plan.md) | 63 个动画/984 条 stream 的语义调研、声明式 schema、转换/迁移记录与验证结果（已实现） |
 | [dev/ANM 动画手册](dev/anm/README.md) | 面向开发者的从零教程、JSON 格式参考、运行时/状态机、配方、接入与排错 |
+| [dev/STD 舞台数据](dev/std/README.md) | 8 关舞台对象/实例/相机脚本的 JSON 格式、加载与重新生成 |
+| [dev/MSG 与 END](dev/msg-end/README.md) | 关卡对话 `msgN.json` 与 ED/staff `end/*.json` 的 schema、文本编码和加载 |
 
 ## 阅读约定
 

@@ -54,6 +54,20 @@ of timeline events. It was generated from the old opcode-per-instruction Lua by
 `.tools/anm_lua_source/` for regeneration only. See
 [docs/12-anm-modern-plan.md](../docs/12-anm-modern-plan.md).
 
+## std/
+
+Eight stage JSON files generated from the original `stageN.std`: object geometry, instances,
+and the camera/fog/background script. The runtime reads `std/stageN.json`; the binary `.std`
+files are conversion inputs only and are not copied into the run directory. Format and
+workflow: [docs/dev/std/README.md](../docs/dev/std/README.md).
+
+## msg/ and end/
+
+`msg/msgN.json` holds the stage dialogue for stages 1-8; `end/*.json` holds the ED and staff
+script command/text streams. Both are JSON sources; `MsgModern`/`EndModern` rebuild the legacy
+in-memory layouts, and the original `.dat`/`.end` files are no longer copied into the run
+directory. See [docs/dev/msg-end/README.md](../docs/dev/msg-end/README.md).
+
 ## ecl/
 
 Enemy scripts, one file per stage. Each `ecldataN.lua` returns a stage table with two parts:

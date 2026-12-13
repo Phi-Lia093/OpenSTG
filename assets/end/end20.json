@@ -1,0 +1,464 @@
+{
+  "format": "th07-end/1",
+  "events": [
+    {
+      "op": "music",
+      "path": "bgm/th07_14.mid"
+    },
+    {
+      "op": "delays",
+      "line_delay": 70,
+      "top_delay": 12
+    },
+    {
+      "op": "background",
+      "path": "data/end/end02.jpg"
+    },
+    {
+      "op": "fade",
+      "mode": 2,
+      "frames": 30000
+    },
+    {
+      "op": "wait",
+      "frames": 120,
+      "min_frames": 120
+    },
+    {
+      "op": "fade",
+      "mode": 2,
+      "frames": 180
+    },
+    {
+      "op": "wait",
+      "frames": 180,
+      "min_frames": 180
+    },
+    {
+      "op": "text_color",
+      "value": 15790320
+    },
+    {
+      "op": "text",
+      "text": "　　ここは幻想郷にひっそりとかまえる洋館、紅魔館"
+    },
+    {
+      "op": "text",
+      "text": "　　自然は、春になると一斉に騒がしくなるものである"
+    },
+    {
+      "op": "text",
+      "text": "　　ここ、紅魔館も例にたがわず・・・"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "background",
+      "path": "data/end/end16.jpg"
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「お嬢様"
+    },
+    {
+      "op": "text",
+      "text": "　　　　　こんな晴れた日は、家の中で大人しくしましょうよ」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "レミリア「えー、せっかくこんなに桜が咲いてるのに」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「今日はそんなお嬢様の為に"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "　　　　　ちょっと変った趣向を用意してますわ」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "レミリア「なに？」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "background",
+      "path": "data/end/end17.jpg"
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「箱庭霊界～」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "レミリア「すごーい」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「ちなみに、霊は本物を取り寄せたわ」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "レミリア「桜の花びらも？」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「桜は模型、でも霊界の粘土で」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "レミリア「咲夜は器用ね」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693152
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「私は材料を集めただけ"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "　　　　　箱庭にしたのはパチュリー様よ"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "　　　　　私は食材にするつもりだったんだけど」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "レミリア「ふーん、パチェは器用だな」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "background",
+      "path": "data/end/end18.jpg"
+    },
+    {
+      "op": "text_color",
+      "value": 13693168
+    },
+    {
+      "op": "text",
+      "text": "パチュリー「でねレミィ、"
+    },
+    {
+      "op": "text",
+      "text": "　　　　　この桜の根の下には、ほらちゃんと」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "レミリア「わぁ、いきなり」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693168
+    },
+    {
+      "op": "text",
+      "text": "パチュリー「他にも、"
+    },
+    {
+      "op": "text",
+      "text": "　　　　　この地縛霊も本当にここから動けないし、"
+    },
+    {
+      "op": "text",
+      "text": "　　　　　さらにこの霊は十分の一スケールの怨霊なの」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "レミリア「さすがはパチェね、芸が細かいわ」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "レミリア「でも、なんで桜と霊界？」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693152
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「たまたま、巷では死人ブームだっただけですわ」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "レミリア「とにかく、小さな花見も風情があるわ"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "　　　　　あとは幽霊の生き血でもあれば最高ね」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693152
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「幽霊の生き血・・・"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "　　　　　探しておきますわ」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790320
+    },
+    {
+      "op": "text",
+      "text": "　　結局、西行妖は開花はしたが、満開に到る事は無かった。"
+    },
+    {
+      "op": "text",
+      "text": "　　封印も解けることは無く、いつも通りの春を迎えたのだ。"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790320
+    },
+    {
+      "op": "text",
+      "text": "　　冥界の境界が薄れると、死と生の境も曖昧なものとなった"
+    },
+    {
+      "op": "text",
+      "text": "　　エントロピーの増加を早めてるだけかもしれない"
+    },
+    {
+      "op": "text",
+      "text": "　　"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "　　ＥＮＤＩＮＧ　Ｎｏ．８"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "music_fade",
+      "value": 5
+    },
+    {
+      "op": "fade",
+      "mode": 3,
+      "frames": 240
+    },
+    {
+      "op": "wait",
+      "frames": 240,
+      "min_frames": 240
+    },
+    {
+      "op": "load",
+      "path": "data/staff00.end"
+    },
+    {
+      "op": "end"
+    }
+  ]
+}

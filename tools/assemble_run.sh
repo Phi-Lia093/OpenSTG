@@ -15,6 +15,9 @@
 #   *.anm          animations are assets/anm/<name>/animation.json + textures
 #   ecldataN.ecl   subroutines and timelines are assets/ecl/ecldataN.lua
 #   *.sht          player shot data is assets/sht/<name>.toml
+#   *.std          stage geometry/scripts are assets/std/stageN.json
+#   msg*.dat       dialogue is assets/msg/msgN.json
+#   *.end          ending/staff scripts are assets/end/<name>.json
 #   thbgm.fmt      the track table is assets/audio/bgm.toml
 #   se_*.wav       the effects are packed into assets/audio/se.pcm + se.toml
 #   *.mid          the music is carried as assets/audio/midi/*.mid
@@ -60,17 +63,16 @@ cp -r "$ARCHIVE"/. "$DATA"/
 echo "== pruning formats the assets replaced"
 (
   cd "$DATA"
-  rm -f -- *.anm ecldata*.ecl *.sht thbgm.fmt se_*.wav *.mid musiccmt.txt *.ver demorpy*.rpy
+  rm -f -- *.anm ecldata*.ecl *.sht *.std msg*.dat *.end thbgm.fmt se_*.wav *.mid musiccmt.txt *.ver demorpy*.rpy
   rm -f -- *.jpg
 )
 
 echo "== checking what the game still needs"
-for required in msg1.dat stage1.std end00.end; do
-  if [ ! -f "$DATA/$required" ]; then
-    echo "missing required data file: $required"
-    exit 1
-  fi
-done
+# th07.data/ may be empty now; it only has to exist as a directory.
+if [ ! -d "$DATA" ]; then
+  echo "missing th07.data directory"
+  exit 1
+fi
 
 echo "== assets beside the executable"
 rm -rf "$RUN/assets"
@@ -79,7 +81,8 @@ if [ -d "$ROOT/assets" ]; then
   # Markdown documents the repository, not the game.
   find "$RUN/assets" -name '*.md' -delete
 fi
-for required_asset in sht/ply00a.toml musiccmt.txt ecl/ecldata1.lua \
+for required_asset in sht/ply00a.toml musiccmt.txt ecl/ecldata1.lua std/stage1.json \
+                      msg/msg1.json end/end00.json \
                       anm/ascii/animation.json demo/demorpy0.rpy image/th07logo.png; do
   if [ ! -f "$RUN/assets/$required_asset" ]; then
     echo "missing required asset: $required_asset"

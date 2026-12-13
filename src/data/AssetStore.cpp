@@ -95,7 +95,9 @@ bool Open()
         CollectNames(dataDir);
         Log::Info("assets: %zu files from %s (converted assets from %s)", g_Names.size(),
                 g_Root.c_str(), g_AssetRoot.empty() ? "(none)" : g_AssetRoot.c_str());
-        return !g_Names.empty();
+        // Once every original format has a converted asset, th07.data/ can legitimately be
+        // empty; the directory still has to exist so the asset root is unambiguous.
+        return !g_Names.empty() || !g_AssetRoot.empty();
     }
 
     if (std::filesystem::is_regular_file(zipPath, ec))

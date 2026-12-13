@@ -56,6 +56,7 @@ set(SOURCES
     src/game/ItemManager.cpp
     src/game/Player.cpp
     src/game/Stage.cpp
+    src/game/StdModern.cpp
     src/main.cpp
     src/render/GL.cpp
     src/script/AnmManager.cpp
@@ -67,9 +68,12 @@ set(SOURCES
     src/script/EnemyEclInstr.cpp
     src/support/Lzss.cpp
     src/support/sj2utf8/sj2utf8.cpp
+    src/support/sj2utf8/utf8tosjis.cpp
     src/ui/AsciiManager.cpp
     src/ui/Ending.cpp
+    src/ui/EndModern.cpp
     src/ui/Gui.cpp
+    src/ui/MsgModern.cpp
     src/ui/MainMenu.cpp
     src/ui/MusicRoom.cpp
     src/ui/ResultScreen.cpp

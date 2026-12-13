@@ -1,0 +1,564 @@
+{
+  "format": "th07-end/1",
+  "events": [
+    {
+      "op": "music",
+      "path": "bgm/th07_14.mid"
+    },
+    {
+      "op": "delays",
+      "line_delay": 70,
+      "top_delay": 12
+    },
+    {
+      "op": "background",
+      "path": "data/end/end00.jpg"
+    },
+    {
+      "op": "fade",
+      "mode": 2,
+      "frames": 30000
+    },
+    {
+      "op": "wait",
+      "frames": 120,
+      "min_frames": 120
+    },
+    {
+      "op": "fade",
+      "mode": 2,
+      "frames": 180
+    },
+    {
+      "op": "wait",
+      "frames": 180,
+      "min_frames": 180
+    },
+    {
+      "op": "text_color",
+      "value": 15790320
+    },
+    {
+      "op": "text",
+      "text": "　　ここは博麗神社、幻想郷の境にある神社である"
+    },
+    {
+      "op": "text",
+      "text": "　　結局、西行妖は開花はしたが、満開に到る事は無かった。"
+    },
+    {
+      "op": "text",
+      "text": "　　封印も解けることは無く、いつも通りの春を迎えたのだ。"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text",
+      "text": "　　咲夜はお嬢様の我侭を聞き入れ、花見に出かけることにした。"
+    },
+    {
+      "op": "text",
+      "text": "　　ここの神社が、幻想郷で一番気楽に花見できる場所だった。"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693152
+    },
+    {
+      "op": "background",
+      "path": "data/end/end19.jpg"
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「お嬢様、もうそろそろですよ」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "レミリア「遅れた分もあってか、今年の桜は凄いわね」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693152
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「私はちょっと先に、花見をしてしまいましたわ」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "レミリア「咲夜は目が良いのね」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693152
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「いや、そういう意味じゃなくて」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "background",
+      "path": "data/end/end20.jpg"
+    },
+    {
+      "op": "text",
+      "text": "　幽々子「あれ、あなたも花見？」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693152
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「なんで、あなたがここに居るのかしら」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "レミリア「誰？」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693152
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「死体と半死体」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "　妖夢　「亡霊だって」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": "　幽々子「ここの桜が一番普通に咲いてるし、"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "　　　　　花見しないでどうするのよ」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693152
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「いや、私達も花見に来たんだけどね」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693152
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「ところで、自分のところの桜はどうしたのよ」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": "　幽々子「結局、西行妖は満開にはならなかったけど、"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "　　　　　もうどうでも良くて」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": "　幽々子「今はもっぱら妖夢苛め」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "レミリア「あら、それは楽しそう」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "background",
+      "path": "data/end/end21.jpg"
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "　霊夢　「というか、あんたら勝手に"
+    },
+    {
+      "op": "text",
+      "text": "　　　　　人の庭に入り込んで騒がない！」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「酷いですわ」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "　妖夢　「酷いです」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "　霊夢　「無視するなんて、酷い」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": "　幽々子「ちなみに、そこの木の下に立たない方が"
+    },
+    {
+      "op": "text",
+      "text": "　　　　　いいわよ」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "　霊夢　「なにが？」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": "　幽々子「私が見るに、５０年ものが埋まってるわ」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684960
+    },
+    {
+      "op": "text",
+      "text": "　妖夢　「熟成中」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "　霊夢　「わぁ、もう・・・」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693152
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「とにかく、お酒と甘い物を持ってきましたわ」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13684976
+    },
+    {
+      "op": "text",
+      "text": "　霊夢　「まぁいいか"
+    },
+    {
+      "op": "text",
+      "text": "　　　　　咲夜が片付けるなら」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 13693152
+    },
+    {
+      "op": "text",
+      "text": "　咲夜　「あら、そんなこと一言も発してません"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "　　　　　それにそこに適任が居ます」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15782112
+    },
+    {
+      "op": "text",
+      "text": "　幽々子「居るわね」"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790288
+    },
+    {
+      "op": "text",
+      "text": "　妖夢　「・・・はぁ」"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "text_color",
+      "value": 15790320
+    },
+    {
+      "op": "text",
+      "text": "　　その時霊夢の横の桜は、少しだけ赤みを増したように見えた"
+    },
+    {
+      "op": "text",
+      "text": "　　恐らく、太陽の角度が鋭角に近づいたためだろう"
+    },
+    {
+      "op": "text",
+      "text": "　　"
+    },
+    {
+      "op": "wait",
+      "frames": 1200,
+      "min_frames": 4
+    },
+    {
+      "op": "text",
+      "text": "　　ＥＮＤＩＮＧ　Ｎｏ．９"
+    },
+    {
+      "op": "reset_wait",
+      "frames": 1200,
+      "min_reset": 4
+    },
+    {
+      "op": "music_fade",
+      "value": 5
+    },
+    {
+      "op": "fade",
+      "mode": 3,
+      "frames": 240
+    },
+    {
+      "op": "wait",
+      "frames": 240,
+      "min_frames": 240
+    },
+    {
+      "op": "load",
+      "path": "data/staff00.end"
+    },
+    {
+      "op": "end"
+    }
+  ]
+}

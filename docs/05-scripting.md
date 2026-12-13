@@ -1,6 +1,6 @@
 # 05 · 脚本系统（ANM / ECL）
 
-游戏里有三套字节码：**ANM**（动画/精灵 VM）、**ECL**（敌机行为 VM）、**`.std`**（关卡背景/相机 VM，仍在 `Stage.cpp` 里直接解释）。ECL 已改成 Lua；ANM 已改成声明式 JSON 时间轴，旧的 Lua/AnmOp 执行路径已删除；`.std` 原样保留。这一章讲它们现在怎么工作、怎么转出来的、验证到什么程度、还有什么缺口。
+游戏里有三套字节码：**ANM**（动画/精灵 VM）、**ECL**（敌机行为 VM）、**`.std`**（关卡背景/相机 VM）。ECL 已改成 Lua；ANM 已改成声明式 JSON 时间轴；`.std` 也已改成声明式 JSON（`assets/std/stageN.json`，`StdModern` 装载），旧的二进制执行输入不再进入运行目录。这一章主要记录 ANM/ECL 的迁移过程，`.std` 的格式另见文档。
 
 ## 1. 设计动机
 
@@ -197,10 +197,10 @@ seed = (((t & 0xC000) >> 14) + t*4) & 0xFFFF
 | 敌机**时间轴** | 已内嵌进 `assets/ecl/ecldataN.lua`，运行期不读 `.ecl` |
 | ECL 头/子程序指针表 | 不再需要；`ecldataN.ecl` 已从 `th07.data/` 裁剪掉 |
 | ANM `.anm` | 运行期不读 |
-| `.std` 关卡对象 | 仍二进制，`Stage.cpp` 里的第三套 VM |
+| `.std` 关卡对象 | 已转 `assets/std/stageN.json`；`StdModern` 构造运行期数据，`Stage.cpp` 的渲染/更新逻辑仍在 |
 | `.sht` 机体参数 | 已转 TOML（`assets/sht/`），运行期不读 |
 
-至此 ECL 的两部分（子程序与时间轴）与 SHT 机体数据都已离开二进制；`.ecl`/`.sht` 只作为转换脚本的输入存在于 `.tools/th07.archive/`，不进入运行目录。`.std` 仍是原版字节码，属于后续可选的现代化目标。
+至此 ECL 的两部分（子程序与时间轴）、SHT 机体数据和 STD 舞台数据都已离开二进制；`.ecl`/`.sht`/`.std` 只作为转换脚本的输入存在于 `.tools/th07.archive/`，不进入运行目录。
 
 ## 6. 其它已知问题
 

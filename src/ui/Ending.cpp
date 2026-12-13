@@ -1,4 +1,5 @@
 #include "ui/Ending.hpp"
+#include "ui/EndModern.hpp"
 
 #include "script/AnmIdx.hpp"
 #include "script/AnmManager.hpp"
@@ -406,13 +407,15 @@ ZunResult Ending::LoadEnding(const char *endFilePath)
     char *endFileDat;
 
     endFileDat = this->endFileData;
-    this->endFileData = (char *)FileSystem::OpenFile(endFilePath, 0);
-    if (!this->endFileData)
+    char *newEndFile = nullptr;
+    std::string error;
+    if (!EndModern::Load(endFilePath, &newEndFile, error))
     {
-        g_GameErrorContext.Log(
-            "error : エンディングファイルが読み込めない、ファイルが破壊されています\n");
+        g_GameErrorContext.Log("error : エンディングファイルが読み込めません: %s\n",
+                               error.c_str());
         return ZUN_ERROR;
     }
+    this->endFileData = newEndFile;
 
     this->endFileDataPtr = this->endFileData;
     this->line2Delay = 8;

@@ -105,9 +105,9 @@ bash tools/build.sh --deps
          -DCMAKE_PREFIX_PATH=/ucrt64 \
          -DPython3_EXECUTABLE=<原生python>
    ```
-6. 构建：生成 `build/x64/generated/{soundfont.o,th07_font.o}`（**AMD64 COFF**，`.rdata`，符号 `soundfont_data`/`th07_font` 及 `_end`），编译 49 个源文件，链接 `build/x64/th07.exe`。
+6. 构建：生成 `build/x64/generated/{soundfont.o,th07_font.o}`（**AMD64 COFF**，`.rdata`，符号 `soundfont_data`/`th07_font` 及 `_end`），编译 53 个源文件，链接 `build/x64/th07.exe`。
 7. 解包：`.tools/th07.archive/` 不存在时执行 `thdat -x 7 .tools/th07.dat`。
-8. `tools/assemble_run.sh build/x64/th07.exe` 组装 `build/run/`：从归档重建 `th07.data/`，裁掉已被 `assets/` 取代的原版格式（`.anm`/`ecldata*.ecl`/`*.sht`/`demorpy*.rpy`/`*.jpg`/`thbgm.fmt`/`se_*.wav`/`*.mid`/`musiccmt.txt`/`*.ver`），再把 `assets/` 放到 exe 旁。
+8. `tools/assemble_run.sh build/x64/th07.exe` 组装 `build/run/`：从归档重建 `th07.data/`，裁掉已被 `assets/` 取代的原版格式（`.anm`/`*.std`/`msg*.dat`/`*.end`/`ecldata*.ecl`/`*.sht`/`demorpy*.rpy`/`*.jpg`/`thbgm.fmt`/`se_*.wav`/`*.mid`/`musiccmt.txt`/`*.ver`），再把 `assets/` 放到 exe 旁。
 
 ## 4. 产物与运行目录
 
@@ -115,8 +115,8 @@ bash tools/build.sh --deps
 build/x64/th07.exe          # 中间产物（约 23 MB）
 build/run/                  # 可运行目录（自包含）
   th07.exe                  # 静态链接的最终程序
-  th07.data/                # 仍被读取的原版数据，26 文件 / 209 KB（每次 assemble 重建并裁剪）
-assets/                   # 运行目录只保留 241 文件（原始 ANM Lua 源已归档到 .tools/anm_lua_source）
+  th07.data/                # 目录仍存在，但当前为空（所有原版数据都已被 assets 取代）
+assets/                   # 运行目录只保留 267 文件（ANM 原 Lua 源归档在本机 .tools/）
   thbgm.dat                 # 444 MB 流式音乐（原样复制）
   th07.toml                 # 首次运行生成
 log.txt / score.toml / replay/ / snapshot/  # 运行时生成
@@ -155,14 +155,16 @@ log.txt / score.toml / replay/ / snapshot/  # 运行时生成
 | `tools/build_sdl_extras.sh` | ✅ `libSDL3_image.a`（194 KB）、`libSDL3_ttf.a`（1.2 MB）、`libfreetype.a`（1.0 MB） |
 | `tools/build_lua.sh` | ✅ `liblua54.a`（374 KB，33 个对象） |
 | `tools/build_thdat.sh` | ✅ `thdat.exe`（369 KB），`thdat -l 7 th07.dat` 正常列出归档 |
-| `tools/build.sh` | ✅ 49 个源文件编译（仅 `ResultScreen.cpp` 的 multichar 警告），链接成功，`th07.exe` 23,960,454 B |
-| `assemble_run.sh` | ✅ `th07.data` 26 文件 / 209 KB（裁剪后），`assets/` 241 文件（只含 JSON/PNG 等运行资产）、`thbgm.dat` 就位 |
+| `tools/build.sh` | ✅ 53 个源文件编译（仅 `ResultScreen.cpp` 的 multichar 警告），链接成功，`th07.exe` 24,013,339 B |
+| `assemble_run.sh` | ✅ `th07.data` 空目录，`assets/` 267 文件（含 ANM/STD/MSG/END JSON）、`thbgm.dat` 就位 |
 | ECL 资产无头校验 | ✅ 独立 Lua 解释器加载 8 个 `ecldataN.lua`；子程序数与 2494 条 timeline 记录逐字段等于归档二进制 |
 | SHT TOML 无头校验 | ✅ 用游戏自己的 `Toml` 读取器解析 12 个 `assets/sht/*.toml`，等级/条目/回调索引逐字段等于归档 `.sht` |
 | 回放文本无头校验 | ✅ `ReplayFormat` 解码 3 个 demo，元数据/帧数/输入字节/FPS 字节与归档一致，且 encode→decode 往返一致 |
 | 成绩文本无头校验 | ✅ 构造全部 chunk 类型，`ScoreFormat` encode→decode 后 chunk 流逐字节一致 |
 | 全屏图 PNG 校验 | ✅ 31 张 PNG 与归档 JPEG 用同一版 stb 解码后 RGB 哈希逐张相等；源码/`.end` 中 31 个 `.jpg` 名全部映射到 `assets/image/` |
 | ANM 现代格式 | ✅ 63 个 `animation.json` 由 `tools/convert_anm.py` 生成；JSON player 取代 Lua/AnmOp 执行路径；默认状态 3936/3936、interrupt 3477/3477 与旧路径一致 |
+| STD 现代格式 | ✅ 8 关 `stageN.json` 由 `tools/convert_std.py` 生成；`StdModern` 构造的 objects/quads/instances/script 逐字段等于归档 `.std`（脚本 32 种 opcode、终止符/实例数量均一致），`bgmPaths` 也逐字节一致；原 header 的未使用名字字段不写入 JSON |
+| MSG/END 现代格式 | ✅ 8 个 `msgN.json`、10 个 `end/*.json` 已生成；MSG 指令/文本和 END 事件/文本逐项回读一致；运行时由 `MsgModern`/`EndModern` 重建旧布局 |
 | 运行期路径审计 | ✅ 121 个源码路径字面量在 `build/run` 中均可解析（仅剩写文件/调试文件/后缀拼接等预期例外） |
 
 早期（切换 x86-64 时）曾做过一次 10 秒启动冒烟，窗口标题正确；按当前工作约束，之后不再运行游戏进程，验证改为上面的无头手段。

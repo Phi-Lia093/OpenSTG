@@ -7,6 +7,7 @@
 #include "data/FileSystem.hpp"
 #include "core/GameErrorContext.hpp"
 #include "game/GameManager.hpp"
+#include "game/StdModern.hpp"
 #include "core/GameWindow.hpp"
 #include "ui/Gui.hpp"
 #include "ui/ScreenEffect.hpp"
@@ -22,8 +23,9 @@ StageAnms g_EnemyAnmStageFiles[9] = {
 };
 
 const char *g_StageFiles[9] = {
-    "dummy",           "data/stage1.std", "data/stage2.std", "data/stage3.std", "data/stage4.std",
-    "data/stage5.std", "data/stage6.std", "data/stage7.std", "data/stage8.std",
+    "dummy",          "std/stage1.json", "std/stage2.json", "std/stage3.json",
+    "std/stage4.json", "std/stage5.json", "std/stage6.json", "std/stage7.json",
+    "std/stage8.json",
 };
 
 ChainElem g_UnusedChain;
@@ -829,12 +831,17 @@ ZunResult Stage::LoadStageData(const char *stdPath)
     i32 i;
     i32 vmIdx;
 
-    this->stdData = (StdRawHeader *)FileSystem::OpenFile(stdPath, 0);
-    if (!this->stdData)
+    u8 *stageData = nullptr;
+    u32 stageDataSize = 0;
+    std::string stageError;
+    if (!StdModern::Load(stdPath, &stageData, &stageDataSize, stageError))
     {
-        g_GameErrorContext.Log("ステージデータが見つかりません。データが壊れています\n");
+        g_GameErrorContext.Log("ステージデータ %s を読み込めません: %s\n", stdPath,
+                               stageError.c_str());
         return ZUN_ERROR;
     }
+    this->stdData = (StdRawHeader *)stageData;
+    (void)stageDataSize;
 
     this->objectsCount = this->stdData->objectsCount;
     this->quadCount = this->stdData->quadCount;

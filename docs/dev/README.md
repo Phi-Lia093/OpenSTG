@@ -10,6 +10,8 @@
 | 主题 | 入口 | 适合谁 |
 | --- | --- | --- |
 | ANM 动画系统 | [anm/README.md](anm/README.md) | 想给游戏加/改动画，但不了解 `AnmVm`、entry、clip、timeline 的人 |
+| STD 舞台数据 | [std/README.md](std/README.md) | 想改关卡相机/雾/背景对象，或了解 `.std` → JSON 的人 |
+| MSG / END 文本 | [msg-end/README.md](msg-end/README.md) | 想改关卡对话或 ED/staff 文本的人 |
 
 ## 建议的阅读方式
 

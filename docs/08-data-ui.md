@@ -55,43 +55,44 @@ TOML 读取器 `src/data/Toml.cpp` 是**为这个文件写的手写子集**：�
 - 写文件是"截断 → 直接写"，非原子（崩溃可能留下半个文件，下次按默认恢复）。
 - 文件位置 = exe 所在目录（`GetPrefPath` == `GetBasePath`），因此安装目录必须可写。
 
-> ⚠️ **兼容性提醒**：`GameConfiguration` 大小仍是 0x38，但字段偏移被改过（在 `windowed` 后插入了 `resolution` 字节，尾部 padding 从 13 减到 12）。这个结构会被**嵌进回放文件**，所以原版回放与本工程回放互不兼容（详见 [10-完成度与问题清单](10-status.md) 的 §3.2）。
+> `GameConfiguration` 的大小仍是 0x38，但字段偏移被改过。现在回放与成绩档都是文本、按名读写，这个历史布局问题不再影响存档；它只影响旧二进制数据的兼容性（已放弃）。
 
 ## 2. 回放：`ReplayManager`
 
-### 2.1 格式（原版格式的字节级还原）
+### 2.1 格式（TOML 文本）
 
-| 结构 | 内容 |
+回放是 `.rpy` 扩展名的 TOML 文件，格式是 `format = "th07-replay/1"`：
+
+| 部分 | 内容 |
 | --- | --- |
-| `ReplayHeader`（0x54） | magic `"T7RP"`、version 0x1100、checksum、`rngValue1`、混淆种子 `key`、`replaySize`/`compressedSize`/`sizeWithoutHeader`、**7 个** stage 的 data/FPS 偏移（各一组） |
-| `ReplayData`（0x94） | 混淆参数、minorVersion、机种/难度、日期 `MM/DD`、名字 12B、majorVersion、分数、**嵌入的 `GameConfiguration`**、8 个保留 i32、3 个慢速率 f32、magic30、exeSize/exeChecksum、`"0100b"` 字符串 |
-| `StageReplayData`（0x70800） | 每面：分数/道具/擦弹/残机/符卡数、`i16 stageRngSeed`、115189 条 `{u16 frameNum; u16 inputKey}` 输入记录 |
-| 每帧输入 | 字段名容易误解：`frameNum` 存的是**按钮掩码**，`inputKey` 存的是**事件标志**（暂停/炸弹/擦弹等）；播放端读 `frameNum` |
+| 根表 | 机种/难度/总分/慢速率/名字/日期；`[config]` 存与游戏设置同名的字段 |
+| `[[stage]]` | `slot`（0..6，原版存储槽）、分数/道具/Cherry/残机/Bomb/rank/RNG seed 等前缀字段 |
+| `runs` | RLE 扁平整数数组：`[重复帧数, 按钮掩码, 事件标志, ...]` |
+| `fps` | 每 30 帧一个字节的 FPS 流 |
 
-编码：LZSS（13 位偏移/4 位长度，原版字典）+ **逐字节加性混淆**（写入时 `+= key, key+7, key+14…`，读取时 `-=`；不是 XOR）+ 校验和（种子 0x3f000318）。magic/version/checksum 算法与上游反编译一致。（`score.dat` 用的是 XOR，别和回放混淆。）
+解码器（`src/data/ReplayFormat.cpp`）把文本展开成与旧二进制相同的 header + stage + FPS 内存布局，所以播放/菜单代码不用改。不再有 magic/checksum/加性混淆/LZSS。
 
 ### 2.2 录制/播放
 
 - 每面开始时若不在回放中，`GameManager` 注册录制链（文件名 `replay/th7_00.rpy`）；录制器每帧存 raw 输入、每 30 帧存 FPS 字节、每帧清 RNG 计数并记录 `g_Rng.seed`。
-- 播放：菜单选回放 → `GameManager` 以 replay 模式注册 → 加载/校验（magic/version/checksum/解压）→ 恢复机种、难度、分数、残机/Bomb/Power、rank、RNG seed、**嵌入的配置**，之后每帧用文件里的输入替换 `g_CurFrameGameInput`。
+- 播放：菜单选回放 → `GameManager` 以 replay 模式注册 → TOML 解码 → 恢复机种、难度、分数、残机/Bomb/Power、rank、RNG seed、配置，之后每帧用文件里的输入替换 `g_CurFrameGameInput`。
 - 保存：结算页 15 个固定槽 `replay/th7_01..15.rpy`（名字由玩家输入 8 字符）；`SaveReplay` 拒绝"嵌入配置与当前配置不一致"（非练习且难度 < Extra）和 `slowMode` 的局；`timingBad` 只在录制时让该帧被跳过，不是保存时的判据。`SaveReplay2` 用于 Phantasm 分数更新时重写已有文件。
-- 标题画面 900 帧无输入后播放 attract demo（`data/demo/demorpy{0,1,2}.rpy`）。
-- exe 身份字段写死为原版 1.00b 的 `650752` / `0xaec5445c`——这是"让原版认为回放来自原版"的兼容手段；原版的 `CheckIntegrity`/版本文件校验没有保留，`th07_0100b.ver` 也已不再加载。
+- 标题画面 900 帧无输入后播放 attract demo（`assets/demo/demorpy{0,1,2}.rpy`，同一种文本格式）。
 
 ### 2.3 已知问题
 
-- **配置结构偏移**导致跨版本回放基本不可用（见上）。
-- 校验不健壮：`ValidateReplayData` 在检查文件长度之前就解引用头，`sizeWithoutHeader`/`compressedSize`/stage 偏移被直接信任，构造过的 `.rpy` 可越界读写。没有回放测试样本。
-- 保存用固定 1 MiB 组装缓冲；每面 FPS 缓冲按整个 `StageReplayData` 大小分配（严重超量）。
+- 不兼容旧二进制 `.rpy`（已决定）；文本文件没有 checksum，损坏只会导致该文件读不出。
+- 录制仍用固定容量缓冲（每面 115189 帧上限）；超出会在保存前由录制端截断/失败。
+- 文本 RLE 体积约为旧 LZSS 的 2–4 倍（单 demo 17–37 KB），仍可接受。
 - 回放中录进的事件标志（暂停等）播放时基本未使用；FPS 字节的 timing 位在播放端会被读回并恢复 `isFpsBad`。
 
 ## 3. 文件系统与资产入口
 
 - `FileSystem::GetBasePath(name)` = `SDL_GetBasePath() + name`；`GetPrefPath` **就是** `GetBasePath`（所有存档写在 exe 旁，便于绿色版/多份共存）。
-- `FileSystem::OpenFile(path, isExternal)`：`isExternal=0` 走 `AssetStore`（先完整名后 basename），找不到直接 `Fatal`；`isExternal=1` 直接开文件系统（回放、score.dat 等）。
-- 写文件：`WriteDataToFile`（配置、score.dat、回放、截图）。
+- `FileSystem::OpenFile(path, isExternal)`：`isExternal=0` 走 `AssetStore`（先完整名后 basename），找不到直接 `Fatal`；`isExternal=1` 直接开文件系统（回放、score.toml 等）。
+- 写文件：`WriteDataToFile`（配置、score.toml、回放、截图）。
 
-**程序写出的文件**：`log.txt`、`th07.toml`、`score.dat`、`replay/*.rpy`、`snapshot/*.bmp`。因此**安装目录必须可写**；且在只读位置启动会因配置回写失败而直接退出。
+**程序写出的文件**：`log.txt`、`th07.toml`、`score.toml`、`replay/*.rpy`（文本）、`snapshot/*.bmp`。因此**安装目录必须可写**；且在只读位置启动会因配置回写失败而直接退出。
 
 `AssetStore` 的细节（目录/ZIP 两种容器、`assets/` 优先、`th07.data/` 兜底、`Exists/List` 只看数据目录）见 [04-资源与数据管线](04-assets.md) 第 3 节。
 
@@ -105,7 +106,7 @@ TOML 读取器 `src/data/Toml.cpp` 是**为这个文件写的手写子集**：�
 | `Gui.cpp` | 游戏内 HUD、Boss 血条/符卡、关卡对话 VM、过关结算条、转场 | 13 / 12 | 随 `GameManager` |
 | `AsciiManager.cpp` | 点阵文本、分数弹字、Cherry 槽、Boss 标记、**暂停菜单/Retry 菜单** | 1 / 11(弹字)、16(菜单) | 全程 |
 | `MusicRoom.cpp` | 曲目列表、评语、播放 | 3 / 0 | `MUSICROOM` |
-| `ResultScreen.cpp` | 成绩页、符卡收集、名字输入、回放保存、总体统计、`score.dat` | 14 / 13 | `RESULTSCREEN(_FROM_GAME)` |
+| `ResultScreen.cpp` | 成绩页、符卡收集、名字输入、回放保存、总体统计、`score.toml` | 14 / 13 | `RESULTSCREEN(_FROM_GAME)` |
 | `Ending.cpp` | ED/Staff Roll，解释 `.end` 文本脚本 | 4 / 1 | `ENDING` |
 | `ScreenEffect.cpp` | 全屏/游戏区淡入淡出、震屏、脉冲、纯色四边形工具 | 15 / 17 | 一次性 |
 | `TextHelper.cpp` | SDL_ttf 把文本烘进 ANM 纹理 + SJIS→UTF-8 | — | 全程 |
@@ -145,8 +146,8 @@ idle > 900 帧 → attract demo
 
 ### 4.5 结算、ED、音乐室
 
-- `ResultScreen::RegisterChain(type)` 三种模式：`0`=标题进入的分数页（无名字输入）；`1`=一局结束后（名字输入/回放保存/最终统计）；`2`=`SDL_AppQuit` 时只解析并回写 `score.dat`（不建链）。
-- `score.dat` 是原版二进制：检查 magic/version、XOR 解码、LZSS 解压、chunk 遍历，写回时重新压缩+校验和。内含 `catk`（符卡尝试/收取）、`clrd`（通关记录）、`pscr`（练习分数）、`plst`（统计）、`lsnm`（名字）。
+- `ResultScreen::RegisterChain(type)` 三种模式：`0`=标题进入的分数页（无名字输入）；`1`=一局结束后（名字输入/回放保存/最终统计）；`2`=`SDL_AppQuit` 时只解析并回写 `score.toml`（不建链）。
+- `score.toml` 是纯 TOML：`[[high_score]]`、`[[spell_card]]`、`[[clear]]`、`[[practice]]`、`[last_name]`、`[play_stats]`/`[[play_stats_row]]`、`[version]`。解码时还原为原 `Th7k` chunk 流，`GetHighScore/ParseCatk/ParseClrd/ParsePscr/ParsePlst` 逻辑不变；不再有 XOR/LZSS/校验和。
 - 结算页含原版的"全关卡记 99"作弊码（按住 focus/skip 再 ↑↑↑ DD ↓↓ QQQ）。
 - ED：`Ending` 读 `data/end*.end` 文本脚本（`@b` 背景、`@a` staff VM、`@V/@v` 滚动、`@m/@M` 音乐、`@s/@c` 文本时序/颜色、`@r/@w` 等待、`@0-@3` 淡入淡出、`@z` 结束），按是否有 continue 选 bad/normal ending。`@z` 触发链移除并转到 `RESULTSCREEN_FROM_GAME`。
 - 音乐室：解析 `data/musiccmt.txt`（`@` 块：路径/曲名/最多 8 行评语），选中即 `PlayAudio`；**没有解锁机制**（全部可见）。
@@ -161,4 +162,4 @@ idle > 900 帧 → attract demo
 
 - 数据层把"文件从哪来、配置/存档怎么写"收拢到 `data/`；界面层只通过 `Supervisor` 换状态、通过 `AudioService` 出声、通过 `AnmManager` 画。
 - 界面层功能完整（旧文档与源码一致），主要差异是**移除键位菜单/手柄**、**改窗口选项后退出而非重启**、以及 `AsciiManager` 同时承担文本/暂停/Retry 三件事这类结构性问题。
-- 两处需要注意：`ResultScreen` 依赖 `g_GameManager` 的全局表（`catk/clrd/pscr/plst`），`MainMenu` 在构造时调用 `ResultScreen::OpenScore/Parse*` 把 `score.dat` 读进这些表——所以"菜单里显示历史成绩"和"游戏里更新记录"是同一份内存。
+- 两处需要注意：`ResultScreen` 依赖 `g_GameManager` 的全局表（`catk/clrd/pscr/plst`），`MainMenu` 在构造时调用 `ResultScreen::OpenScore/Parse*` 把 `score.toml` 读进这些表——所以"菜单里显示历史成绩"和"游戏里更新记录"是同一份内存。

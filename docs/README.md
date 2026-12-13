@@ -16,7 +16,7 @@
 | 平台 | Windows 64 位；MSYS2 UCRT64（GCC x86-64 + 原生 CMake/Ninja） |
 | 链接 | SDL3 / SDL3_image / SDL3_ttf / FreeType / Lua 5.4 全部静态链接；可执行文件只依赖 Windows 系统 DLL |
 | 许可 | CC0 1.0（`LICENSE`；重建代码来自 some100 及贡献者，原游戏版权属上海爱丽丝幻乐团） |
-| 规模 | 116 次提交；`src/` 109 个文件约 4.36 万行；`assets/` 208 个文件约 25 MB；原版数据 `th07.dat` 23.8 MB + `thbgm.dat` 444.5 MB |
+| 规模 | 116 次提交；`src/` 111 个文件约 4.4 万行；`assets/` 242 个文件约 38 MB；原版数据 `th07.dat` 23.8 MB + `thbgm.dat` 444.5 MB |
 | 当前状态 | 游戏功能完整（标题→菜单→8 个关卡→结算/ED、音乐室、回放、存档）；现代化改造大部分完成；**已在本机完成 x86-64 构建与无头验证**（按工作约束不启动游戏窗口，详见 [03](03-build.md)） |
 
 ## 文档索引
@@ -35,6 +35,7 @@
 | [08-数据层与界面](08-data-ui.md) | TOML 配置、回放 `.rpy`、`FileSystem`/`AssetStore`、各界面与状态流转、HUD 与文字系统 |
 | [09-游戏逻辑](09-gameplay.md) | `GameManager`、`Player`、`EnemyManager`、`BulletManager`、`ItemManager`、`EffectManager`、`Stage`、`BombData` |
 | [10-完成度与问题清单](10-status.md) | 按子系统的完成度矩阵、已验证证据、已知缺陷（按影响排序）、文档勘误、后续建议 |
+| [11-回放与成绩文本格式](11-replay-score-design.md) | `.rpy` 与 `score.toml` 的 schema、编解码模块、demo 转换与无头验证 |
 
 ## 阅读约定
 

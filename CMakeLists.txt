@@ -44,6 +44,8 @@ set(SOURCES
     src/data/EmbeddedAssets.cpp
     src/data/FileSystem.cpp
     src/data/ReplayManager.cpp
+    src/data/ReplayFormat.cpp
+    src/data/ScoreFormat.cpp
     src/data/Toml.cpp
     src/game/BombData.cpp
     src/game/BulletManager.cpp

@@ -47,12 +47,14 @@ src/                    游戏源码（109 文件 ≈ 4.36 万行）
   script/               AnmManager/AnmScript/AnmOp（动画）、EclManager/EclScript（敌机脚本）
   ui/                   MainMenu、Gui、AsciiManager、ResultScreen、MusicRoom、Ending…
   audio/                AudioService、Mixer、BgmStream、MidiSynth、SDLBackend、tsf.h
-  data/                 AssetStore、ConfigFile、Toml、ReplayManager、FileSystem、EmbeddedAssets
-  support/              LZSS、Shift-JIS→UTF-8 转换表
+  data/                 AssetStore、ConfigFile、Toml、ReplayManager/ReplayFormat、ScoreFormat、FileSystem、EmbeddedAssets
+  support/              LZSS（旧格式读取/转换遗留）、Shift-JIS→UTF-8 转换表
 assets/                 项目自有/已转换的内容（提交进仓库，优先于原版数据）
   anm/                  63 个动画目录：animation.lua + texture_N.png
   ecl/                  ecldata1..8.lua（762 个子程序 + 8 关 timeline）+ host.lua
   sht/                  12 份机体射击数据 ply*.toml
+  demo/                 3 份 attract demo 回放（文本 .rpy）
+  image/                31 张全屏图（RGB PNG）
   audio/                MIDI、se.pcm/se.toml、bgm.toml、MicrosoftGSWavetableSynth.sf2
 tools/                  构建脚本 + 一次性资源转换脚本 + 代码生成
 test/                   ECL 转录器/校验器、headless 对比 harness
@@ -72,8 +74,8 @@ docs/                   本文档
 | 6 面 + Extra + Phantasm 全流程 | 完成 | 8 套 `.std`/ANM/ECL/背景资源齐全 |
 | 玩家 3 角色 × 2 机种、全部 12 种 Bomb | 完成 | Bomb 逻辑是数据驱动的 24 个函数 |
 | 灵界/Border、Cherry 点、rank、符卡收取与评分 | 完成 | 原版的已知 bug 被刻意保留 |
-| 结算、ED、`score.dat` 存档 | 完成 | 原版二进制格式（LZSS + XOR + 校验和） |
-| 回放录制/播放、attract demo | 完成（同版本内） | 格式还原原版，但见 [10](10-status.md) 中的 struct 偏移问题 |
+| 结算、ED、`score.toml` 存档 | 完成 | 纯 TOML（无 LZSS/XOR/校验和） |
+| 回放录制/播放、attract demo | 完成 | TOML 文本格式（RLE 输入），不再兼容旧二进制回放；见 [11](11-replay-score-design.md) |
 | 音乐（流式 WAV / MIDI 合成）与音效 | 完成 | 三种音乐模式；无音频设备时静音启动 |
 | 分辨率无关（窗口整数倍） | 完成 | 640×480 逻辑坐标不变 |
 | 暂停 / Retry / Continue / 返回标题 | 完成 | |
@@ -87,6 +89,7 @@ docs/                   本文档
 | 分辨率 | 固定 640×480 → 任意窗口整数倍 | ✅ 完成（离屏 FBO + letterbox） |
 | 音频 | miniaudio/winmm → SDL3 + 自研 Mixer/合成 | ✅ 完成（流式 PCM + TinySoundFont） |
 | ANM | 二进制 `.anm` + 解释器 → PNG + Lua 协程 | ✅ 完成（运行时不再读 `.anm`） |
+| 全屏图 | 31 张 JPEG → RGB PNG | ✅ 完成（`assets/image/`，像素与 JPEG 解码结果一致，运行期不再读 `.jpg`） |
 | ECL | 字节码解释器 → Lua 转录 | ✅ 完成：子程序与时间轴都在 `assets/ecl/ecldataN.lua`，运行期不再读 `.ecl`，`th07.data` 中已裁剪 |
 | SHT | 二进制机体射击数据 → TOML | ✅ 完成：`assets/sht/ply*.toml`，运行期不再读 `.sht` |
 | i18n | Shift-JIS 内嵌串 → 可翻译表 | ❌ 未开始（文本仍为 Shift-JIS 字面量，运行时转换） |
@@ -98,7 +101,7 @@ docs/                   本文档
 
 - 工具链：UCRT64 GCC 16.2 + 原生 CMake 4.5.1 + Ninja 1.13.2；
 - 依赖：SDL3 取 MSYS2 静态包（3.4.22），SDL3_image 3.4.10 / SDL3_ttf 3.2.2 / FreeType / Lua 5.4.7 / thdat 从源码构建到 `.tools/static` 与 `.tools/thtk-bin`；
-- 结果：49 个源文件全部编译通过，`build/x64/th07.exe` 链接成功（约 23 MB），`build/run/` 组装完成且 `th07.data/` 裁剪到 60 文件。按工作约束不启动游戏窗口，验证用无头手段完成（编译、ECL/SHT 资产逐字段比对、路径审计）。
+- 结果：50 个源文件全部编译通过，`build/x64/th07.exe` 链接成功（约 23 MB），`build/run/` 组装完成且 `th07.data/` 裁剪到 26 文件。按工作约束不启动游戏窗口，验证用无头手段完成（编译、ECL/SHT/回放/成绩/全屏图数据校验、路径审计）。
 
 构建脚本与依赖细节见 [03-构建系统与依赖](03-build.md)。构建系统已移除 MSVC/i686/图标分支，`tools/` 中的过时脚本也已清理。
 
@@ -107,10 +110,10 @@ docs/                   本文档
 - **"一个可执行文件"哲学**：SDL3/图片/字体/Lua 全静态链接；字体与 soundfont 以 COFF 目标文件形式嵌入 `.rdata`（不依赖 Windows 资源 API）。`build/run/` 里除了 exe 只剩游戏数据，第三方 DLL 一个都不需要。
 - **脚本是源码而非数据**：ANM/ECL 的指令流被转写成可读 Lua（一行一条指令、`goto` 还原跳转、`at(t)` 还原等待）。这既是"现代化"，也是一种**可验证的移植手段**——用原始解释器和转录结果逐指令对比（见 [05](05-scripting.md)）。
 - **D3D8 固定管线的软件模拟**：`ZunGraphics` 接口保留 Direct3D 8 的概念（变换矩阵、纹理阶段、渲染状态、RHW 顶点），`GLGraphics` 用一个 GLSL 3.3 着色器复现固定功能行为，而不是重写渲染。
-- **刻意的"不现代化"**：结构体布局按原版 `static_assert` 校验（`GameConfiguration` 0x38、`AnmRawEntry` 0x40、`StageReplayData` 0x70800…），随机数发生器是原版算法，回放/存档保持原版二进制格式——这些是为了兼容性与行为一致性。
+- **刻意的"不现代化"**：结构体布局按原版 `static_assert` 校验（`GameConfiguration` 0x38、`AnmRawEntry` 0x40、`StageReplayData` 0x70800…），随机数发生器是原版算法；回放/存档已改为文本，不再受旧布局影响。
 
 ## 6. 许可与免责
 
 - 代码与项目自有资产以 **CC0 1.0** 释出（`LICENSE`）。
-- 原版游戏数据（`th07.dat`、`thbgm.dat`、`*.jpg`、`*.std`、`*.dat`、`*.end` 等仍在用的文件）**不随仓库分发**，需用户自备。例外是项目有意携带的内容：MIDI 音乐，以及原版音乐室评语 `assets/musiccmt.txt`（暂存 Shift-JIS，待 i18n 重写）。
+- 原版游戏数据（`th07.dat`、`thbgm.dat`、`*.std`、`*.dat`、`*.end` 等仍在用的文件）**不随仓库分发**，需用户自备。例外是项目有意携带的派生内容：MIDI 音乐、原版音乐室评语 `assets/musiccmt.txt`（暂存 Shift-JIS，待 i18n 重写），以及 31 张转为 PNG 的全屏图（版权仍归原作者）。
 - 原游戏版权属 Team Shanghai Alice；本项目与原作者无关。

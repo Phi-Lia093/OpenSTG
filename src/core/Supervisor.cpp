@@ -1,4 +1,4 @@
-#include "core/Supervisor.hpp"
+﻿#include "core/Supervisor.hpp"
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_log.h>
@@ -518,7 +518,7 @@ ZunResult Supervisor::AddedCallback(Supervisor *arg)
     {
         return ZUN_ERROR;
     }
-    scoreDat = ResultScreen::OpenScore(FileSystem::GetPrefPath("score.dat").c_str());
+    scoreDat = ResultScreen::OpenScore(FileSystem::GetPrefPath("score.toml").c_str());
     memset(&g_GameManager.plst, 0, sizeof(g_GameManager.plst));
     g_GameManager.plst.base.th7kLen2 = g_GameManager.plst.base.th7kLen = sizeof(Plst);
     g_GameManager.plst.base.magic = PLST_MAGIC;

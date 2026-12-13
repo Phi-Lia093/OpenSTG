@@ -10,13 +10,14 @@
 #include "core/Chain.hpp"
 #include "core/Controller.hpp"
 #include "data/FileSystem.hpp"
+#include "data/ScoreFormat.hpp"
 #include "game/GameManager.hpp"
 #include "core/GameWindow.hpp"
 #include "core/Rng.hpp"
 #include "audio/AudioService.hpp"
 #include "core/ZunResult.hpp"
 #include "core/memory.hpp"
-#include "support/Lzss.hpp"
+#include <string>
 
 namespace fs = std::filesystem;
 
@@ -81,126 +82,40 @@ void ResultScreen::FreeAllScores(ScoreListNode *scores)
 
 ScoreDat *ResultScreen::OpenScore(const char *path)
 {
-    ScoreDatRaw *rawData;
-    ScoreDat *scoreData;
-    i32 i;
-    u8 xorValue;
-    u16 checksum;
-    u8 *idx;
-    i32 remainingData;
-    Th7k *chunk;
-    i32 cursor;
-    Th7k *parsedTh7k;
-    i32 isTh7k;
-    Vrsm *parsedVrsm;
+    // score.toml is a TOML document. Decode it back into the chunk stream the rest of this
+    // file walks; a missing or unreadable file starts empty and is written on exit.
+    u8 *text = (u8 *)FileSystem::OpenFile(path, 1);
+    ScoreDat *scoreData = new ScoreDat;
+    memset(scoreData, 0, sizeof(*scoreData));
 
-    Supervisor::DebugPrint("info : score load\r\n");
-    rawData = (ScoreDatRaw *)FileSystem::OpenFile(path, 1);
-    scoreData = new ScoreDat;
-    scoreData->decodedData = NULL;
-
-    if (!rawData)
+    if (text)
     {
-    RECREATE_SCORE:
-        Supervisor::DebugPrint("info : score recreate\r\n");
-        SAFE_FREE(rawData);
-        SAFE_DELETE(scoreData);
-        scoreData = new ScoreDat;
-        scoreData->decodedData = NULL;
-        scoreData->raw.dataOffset = sizeof(ScoreDatRaw);
-        scoreData->raw.fileLength = sizeof(ScoreDatRaw);
-        goto INIT_SCORES;
-    }
-
-    if (g_LastFileSize < sizeof(ScoreDatRaw))
-    {
-        Supervisor::DebugPrint("warning : score.dat size is short\r\n");
-        delete scoreData;
-        scoreData = NULL;
-        goto RECREATE_SCORE;
-    }
-
-    remainingData = g_LastFileSize - 2;
-    checksum = 0;
-    xorValue = 0;
-    i = 0;
-    idx = (u8 *)rawData + 1;
-    while (remainingData > 0)
-    {
-        xorValue += idx[0];
-        xorValue = (xorValue & 0xe0) >> 5 | (xorValue & 0x1f) << 3;
-        idx[1] ^= xorValue;
-        if (i >= 2)
+        u8 *chunks = NULL;
+        i32 length = 0;
+        if (ScoreFormat::Decode((const char *)text, (u32)g_LastFileSize, &chunks, &length) &&
+            chunks)
         {
-            checksum += idx[1];
-        }
-        idx++;
-        remainingData--;
-        i++;
-    }
-
-    if (rawData->csum != checksum)
-    {
-        Supervisor::DebugPrint("warning : score.dat chksum error\r\n");
-        goto RECREATE_SCORE;
-    }
-
-    if (rawData->dataOffset != sizeof(ScoreDatRaw))
-    {
-        Supervisor::DebugPrint("warning : header size is mismatch\r\n");
-        goto RECREATE_SCORE;
-    }
-
-    if (rawData->magic != 11)
-    {
-        Supervisor::DebugPrint("warning : score.dat version mismatch\r\n");
-        goto RECREATE_SCORE;
-    }
-
-    scoreData->raw = *rawData;
-    scoreData->decodedData = (u8 *)malloc(scoreData->raw.dstLen + sizeof(ScoreDatRaw));
-    memcpy(scoreData->decodedData, rawData, sizeof(ScoreDatRaw));
-    Lzss::Decompress((u8 *)rawData + sizeof(ScoreDatRaw), scoreData->raw.srcLen,
-                     scoreData->decodedData + sizeof(ScoreDatRaw), scoreData->raw.dstLen);
-    free(rawData);
-    rawData = NULL;
-
-    cursor = scoreData->raw.fileLength;
-    isTh7k = false;
-    chunk = (Th7k *)(scoreData->decodedData + scoreData->raw.dataOffset);
-    cursor -= scoreData->raw.dataOffset;
-
-    while (cursor > 0)
-    {
-        if (chunk->magic == TH7K_MAGIC)
-        {
-            isTh7k = true;
-            parsedTh7k = chunk;
-        }
-        if (chunk->magic == VRSM_MAGIC)
-        {
-            if (chunk->version == 1)
+            scoreData->raw.dataOffset = sizeof(ScoreDatRaw);
+            scoreData->raw.fileLength = sizeof(ScoreDatRaw) + length;
+            scoreData->decodedData = (u8 *)malloc(scoreData->raw.fileLength);
+            if (scoreData->decodedData)
             {
-                parsedVrsm = (Vrsm *)chunk;
-                (void)parsedVrsm;
+                memset(scoreData->decodedData, 0, sizeof(ScoreDatRaw));
+                memcpy(scoreData->decodedData + sizeof(ScoreDatRaw), chunks, length);
             }
+            free(chunks);
         }
-        if (chunk->th7kLen == 0)
+        else
         {
-            Supervisor::DebugPrint("warning : score.dat chapter size is ZERO\r\n");
-            goto RECREATE_SCORE;
+            Supervisor::DebugPrint("info : score.toml is invalid, starting empty\r\n");
         }
-        cursor -= chunk->th7kLen;
-        chunk = (Th7k *)((u8 *)chunk + chunk->th7kLen);
+        free(text);
     }
-
-    if (!isTh7k || parsedTh7k->version != 1)
+    else
     {
-        Supervisor::DebugPrint("warning : score.dat version mismatch\r\n");
-        goto RECREATE_SCORE;
+        Supervisor::DebugPrint("info : score.toml is missing, starting empty\r\n");
     }
 
-INIT_SCORES:
     scoreData->scores = new ScoreListNode;
     return scoreData;
 }
@@ -575,46 +490,11 @@ void ResultScreen::WriteScore()
     memcpy(fileBuffer + sizeOfFile, &vrsm, sizeof(Vrsm));
     sizeOfFile += sizeof(Vrsm);
 
-    scoreDat = (ScoreDat *)fileBuffer;
-    scoreDat->raw.dstLen = sizeOfFile - sizeof(ScoreDatRaw);
-    scoreDat->raw.fileLength = sizeOfFile;
-    compressedBuffer = Lzss::Compress(fileBuffer + sizeof(ScoreDatRaw), scoreDat->raw.dstLen,
-                                      &scoreDat->raw.srcLen);
-
-    memcpy(fileBuffer + sizeof(ScoreDatRaw), compressedBuffer, scoreDat->raw.srcLen);
-    free(compressedBuffer);
-    sizeOfFile = scoreDat->raw.srcLen + sizeof(ScoreDatRaw);
-
-    sd = (ScoreDat *)fileBuffer;
-    sd->raw.dataOffset = sizeof(ScoreDatRaw);
-    sd->raw.csum = 0;
-    sd->raw.xorseed[1] = g_Rng.GetRandomU16InRange(256);
-    sd->raw.unused_6 = g_Rng.GetRandomU16InRange(256);
-    sd->raw.magic = 11;
-
-    for (remainingSize = 4; remainingSize < (i32)sizeOfFile; remainingSize++)
-    {
-        sd->raw.csum += fileBuffer[remainingSize];
-    }
-
-    xorValue = 0;
-    originalByte = 0;
-
-    bytes = (u8 *)sd + 1;
-    remainingSize = sizeOfFile;
-    remainingSize -= 2;
-    xorValue = bytes[0];
-
-    while (remainingSize > 0)
-    {
-        originalByte = bytes[1];
-        xorValue = (i32)(xorValue & 0xe0) >> 5 | (xorValue & 0x1f) << 3;
-        bytes[1] ^= xorValue;
-        xorValue += originalByte;
-        bytes++;
-        remainingSize--;
-    }
-    FileSystem::WriteDataToFile("score.dat", fileBuffer, sizeOfFile);
+    // The chunks are complete; turn them into the text form and write that.
+    const std::string text =
+        ScoreFormat::Encode(fileBuffer + sizeof(ScoreDatRaw),
+                            (i32)sizeOfFile - (i32)sizeof(ScoreDatRaw));
+    FileSystem::WriteDataToFile("score.toml", (u8 *)text.data(), (i32)text.size());
     free(fileBuffer);
 }
 
@@ -2450,7 +2330,7 @@ ZunResult ResultScreen::AddedCallback(ResultScreen *arg)
         }
     }
     arg->prevCursor = 0;
-    arg->scoreDat = OpenScore(FileSystem::GetPrefPath("score.dat").c_str());
+    arg->scoreDat = OpenScore(FileSystem::GetPrefPath("score.toml").c_str());
     for (i = 0; i < DIFF_COUNT; i++)
     {
         for (j = 0; j < SHOT_COUNT; j++)

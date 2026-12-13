@@ -1,4 +1,4 @@
-#include "game/GameManager.hpp"
+﻿#include "game/GameManager.hpp"
 
 #include <cstdio>
 
@@ -443,7 +443,7 @@ ZunResult ResultScreen::ParseScores()
             catk->highScorePerShot[j] = 0;
         }
     }
-    scoreDat = OpenScore(FileSystem::GetPrefPath("score.dat").c_str());
+    scoreDat = OpenScore(FileSystem::GetPrefPath("score.toml").c_str());
     if (!scoreDat)
     {
         g_GameErrorContext.Log("error : スコアファイルの読み取りに失敗しました\n");

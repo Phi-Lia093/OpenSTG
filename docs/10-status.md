@@ -16,11 +16,12 @@
 | 配置 | ✅ | ✅ TOML | 无旧 `th07.cfg` 迁移；写回非原子 |
 | 资源容器 | ✅ 散文件 | ✅（ZIP 预留未实现） | `assets/` 优先，`th07.data/` 兜底 |
 | ANM 动画 | ✅ 全部动画可跑 | ✅ PNG + Lua（运行期不读 `.anm`） | **条件跳转未分支**（2 个动画、5 处） |
+| 全屏图 | ✅ 31 张 | ✅ RGB PNG（`assets/image/`，逐像素等于 JPEG 解码结果） | 运行期不再读 `.jpg` |
 | ECL 敌机 | ✅ 8 关 | ✅ 子程序 + 时间轴全 Lua（运行期不读 `.ecl`） | 见 [05](05-scripting.md) §3 |
 | `.std` 关卡 | ✅ | ❌ 仍是字节码解释器 | `Stage.cpp` 第三套 VM |
 | `.sht` 机体 | ✅ | ✅ 已转 TOML（`assets/sht/ply*.toml`） | 运行期不再读 `.sht` |
-| 回放 | ✅ 录制/播放/演示 | ◐ 原版格式，但配置结构偏移破坏跨版本兼容 | 见 §3.3 |
-| `score.dat` | ✅ | ◐ 原版二进制格式 | LZSS + XOR + 校验和 |
+| 回放 | ✅ 录制/播放/演示 | ✅ TOML 文本（RLE 输入）；demo 已迁移 | 见 [11](11-replay-score-design.md) |
+| `score.toml` | ✅ | ✅ 纯 TOML | 不再有 LZSS/XOR/校验和 |
 | 主菜单/选项 | ✅ | ◐ 键位菜单被移除 | 改窗口/位深会退出而非重启 |
 | 结算/ED/音乐室 | ✅ | ✅ | 音乐室无解锁机制 |
 | i18n | ❌ | ❌ | 仍是 Shift-JIS 字面量 + 转换 |
@@ -31,7 +32,7 @@
 ## 2. 验证状态说明
 
 - 【源码可确认】数据结构、调用关系、脚本/资产格式、构建脚本行为——这些在源码里可以直接核对。
-- 【构建已验证】x86-64 全流程构建成功（49 个源文件、静态链接 exe、`build/run` 组装），`th07.data` 裁剪到 60 文件。按当前工作约束不启动游戏窗口，验证改用无头手段：独立 Lua 解释器加载全部 ECL 资产、与二进制逐字段比对（2494 条 timeline 记录一致）；用游戏自己的 TOML 读取器解析 12 份 SHT 配置并与 `.sht` 二进制逐字段比对；以及源码路径字面量审计。细节见 [03-build.md](03-build.md) §6。
+- 【构建已验证】x86-64 全流程构建成功（50 个源文件、静态链接 exe、`build/run` 组装），`th07.data` 裁剪到 26 文件。按当前工作约束不启动游戏窗口，验证改用无头手段：ECL 资产逐字段比对；SHT TOML 用游戏自己的读取器逐字段比对；demo 回放与成绩 chunk 的编码/解码往返验证；31 张全屏图与归档 JPEG 的解码像素逐张比对；以及源码路径字面量审计。细节见 [03-build.md](03-build.md) §6。
 - 【旧文档证据】"移植基底已验证可玩"、"ECL 逐指令比对通过"——来自被删除的设计文档（`0088d9a:docs/*`）和提交历史，无法在当前树复现。
 - 【仍需运行时确认】完整通关、画面/声音实际效果、回放跨版本行为、ANM 条件跳转的可见影响大小——尚未逐项实测。
 
@@ -53,12 +54,10 @@
 | 问题 | 影响 | 位置 |
 | --- | --- | --- |
 | **ANM 条件跳转未被 Lua 分支** | `stg1enm` 的死亡贴图四选一、`etama` 的两处随机分支退化为固定分支；不影响流程/碰撞 | `assets/anm/stg1enm/animation.lua:320,324,328`、`assets/anm/etama/animation.lua:754,1104`；运行时见 `AnmScript.cpp` 忽略 `OpResult::Restart` |
-| **`GameConfiguration` 字段偏移与原版不同** | 回放内嵌配置错位：原版回放的 `slowMode` 会被读成 `effectQuality`、原版 `shotSlow`（默认 1）被当作 `slowMode` 导致回放被拒；本工程回放也会被原版拒绝 | `Supervisor.hpp:106-155` |
 | `e:OP141` 无名 | 每次执行记一条错误日志并 no-op（18 处调用）；行为接近原版但不可观测 | 资产 + `EclScript` 名字表 |
 | **配置写在只读目录会启动失败**；写回非原子 | 绿色版通常没问题；崩溃可能损坏配置 | `FileSystem`、`Supervisor::LoadConfig` |
 | **音频双重重采样** | 48 kHz 设备上音高/速度约偏 8.8% | `AudioService::RenderFrames` + `SDLBackend` |
 | BGM 循环越界 | 循环接缝可能带出下一轨开头（最多约 0.37 s） | `BgmStream::Refill` |
-| 回放校验无边界检查 | 构造的 `.rpy` 可越界读写 | `ReplayManager::ValidateReplayData` |
 
 ### 3.3 P2：健壮性 / 行为细节
 
@@ -96,7 +95,7 @@
 | ECL：二进制解释器已移除，游戏运行 Lua | 子程序与时间轴现已全部转写进 `assets/ecl/`，运行期不再读 `.ecl` |
 | ROADMAP 表格里 Stage 7（ECL）"Planned" | 已完成：子程序 + 时间轴转写，二进制解释器与 `.ecl` 读取都删除 |
 | `TH07_ANM_DEBUG`/`TH07_ANM_LUA_OFF` 等调试开关 | 已移除；只有 `TH07_RENDER_SCALE` 仍有效 |
-| `Lzss` 用于读 `.anm` | ANM 已不读二进制；LZSS 仍被回放/`score.dat` 使用 |
+| `Lzss` 用于读 `.anm` | ANM 已不读二进制；LZSS 也不再被回放/成绩档使用（文本格式），代码留待清理 |
 | `assets/README.md`：ECL 2–8 未转换、35/36 手写、`e:compare` API | 均已过时，见 §3.4 |
 | `docs/` 存在 | HEAD 已删除，需从 `0088d9a` 恢复 |
 
@@ -107,10 +106,9 @@
 1. **环境与构建**（已完成）：按 [03-build.md](03-build.md) 装 UCRT64 依赖、`bash tools/build.sh --deps`。由于工作约束不允许启动游戏窗口，回归基线改为无头数据校验（编译 + Lua 资产/二进制对比 + 路径审计），不使用"跑一局/录回放"。
 2. **修 3 个高价值小问题**（1–2 天）：
    - ANM 条件跳转：给运行时加 `took_jump` 等价查询，生成器补分支与目标标签（影响面小、可对照原版动画）。
-   - 回放配置结构：要么把 `GameConfiguration` 恢复到原版偏移（把 `resolution` 移出该结构）、要么在回放读写时做一次转换；同时给 `ValidateReplayData` 加长度/偏移检查。
    - 音频双重采样：只保留一层重采样（推荐让设备接受 44.1k，否则 mixer 不重采样、交给 SDL）。
 3. **ECL 时间轴**（已完成）：时间轴已内嵌进 `assets/ecl/ecldataN.lua`，`.ecl` 从运行数据中裁剪；下一步可考虑把 `.std` 也做同类转写（它是独立的 VM/数据格式）。
-4. **`.sht` 射击数据**（已完成）：已转成 `assets/sht/*.toml`，加载器改为 `Toml`；原 `.sht` 已从运行数据裁剪。剩余的原版二进制是 `.std`（关卡对象 VM）、`msg*.dat`（对话 VM）与仍在用的图片/文本资源。
+4. **`.sht` 射击数据**（已完成）：已转成 `assets/sht/*.toml`，加载器改为 `Toml`；原 `.sht` 已从运行数据裁剪。剩余的原版二进制/格式是 `.std`（关卡对象 VM）、`msg*.dat`（对话 VM）、`.end` 文本脚本和仍为 Shift-JIS 的文本资源。
 5. **恢复可验证的回归链**：重建 headless harness（原解释器已删，可改为"录制基线 + 重放比对"，或从 git 历史恢复旧 harness 以验证历史数据），至少让 ECL/ANM 的修改有自动化判据。
 6. **i18n**（规划中的最大工程）：抽取所有 Shift-JIS 用户可见串（菜单、对话、ED、符卡名、音乐室评语）到带 id 的表；`musiccmt.txt` 的 UTF-8 需求会推动 `TrackDescriptor` 扩容与解析器边界检查。
 7. **清理与结构**（长期）：合并两套日志、去掉 `TH07_HEADLESS`/`EclHost` 等死代码、把 `AsciiManager` 三职拆分、把 `Gui` 的对话 VM 独立、把 `render/` 对 `script/` 的顶点类型依赖解开。
@@ -124,7 +122,7 @@
 | 一个敌机为什么这么动 | `assets/ecl/ecldataN.lua`（Lua）→ `EclScript.cpp` → `EclManager::ExecuteInstruction` → `BulletManager`/`EnemyManager` |
 | 一个动画怎么播 | `assets/anm/<name>/animation.lua` → `AnmScript.cpp` → `AnmOp.cpp` → `AnmManager` 绘制 |
 | 画面怎么画出来 | `src/render/GL.cpp` 的 shader 与 `SwapBuffers`；`ZunGraphics.hpp` 对照 D3D8 概念 |
-| 配置/存档/回放 | `src/data/ConfigFile.cpp`、`ReplayManager.cpp`、`ResultScreen.cpp` 的 `score.dat` 部分 |
+| 配置/存档/回放 | `src/data/ConfigFile.cpp`、`ReplayFormat.cpp`、`ReplayManager.cpp`、`ScoreFormat.cpp`、`ResultScreen.cpp` |
 | 构建/依赖怎么工作 | `CMakeLists.txt`、`tools/build.sh`、`tools/build_sdl_extras.sh`、[03](03-build.md) |
 
 ## 7. 结语

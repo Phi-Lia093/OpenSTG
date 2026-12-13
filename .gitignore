@@ -20,6 +20,7 @@ assets/**/*.mid
 # The soundfont the MIDI music is played with. Same decision as the music itself: it is
 # content the project carries, not a copy of the game's data.
 !assets/audio/*.sf2
+!assets/demo/*.rpy
 assets/**/*.sht
 assets/**/*.std
 assets/**/*.end

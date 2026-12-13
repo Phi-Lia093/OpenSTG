@@ -1,4 +1,4 @@
-#include "ui/MainMenu.hpp"
+﻿#include "ui/MainMenu.hpp"
 
 #include <algorithm>
 #include <cstdio>
@@ -24,9 +24,9 @@
 namespace fs = std::filesystem;
 
 const char *g_DemoReplayPaths[3] = {
-    "data/demo/demorpy0.rpy",
-    "data/demo/demorpy1.rpy",
-    "data/demo/demorpy2.rpy",
+    "demo/demorpy0.rpy",
+    "demo/demorpy1.rpy",
+    "demo/demorpy2.rpy",
 };
 
 const char *g_StagePracticeStrings[6] = {
@@ -2076,7 +2076,7 @@ ZunResult MainMenu::ActualAddedCallback()
     {
         g_GameManager.replay = 0;
     }
-    scoreDat = ResultScreen::OpenScore(FileSystem::GetPrefPath("score.dat").c_str());
+    scoreDat = ResultScreen::OpenScore(FileSystem::GetPrefPath("score.toml").c_str());
     ResultScreen::ParseClrd(scoreDat, g_GameManager.clrd);
     ResultScreen::ParsePscr(scoreDat, &g_GameManager.pscr[0][0][0]);
     ResultScreen::ParseCatk(scoreDat, g_GameManager.catk);

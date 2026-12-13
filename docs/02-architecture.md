@@ -154,10 +154,10 @@ GAMEMANAGER（回放结束）──► REPLAY_END ──────────
 6. `new AnmManager`；`g_Supervisor.RegisterChain()` → 同步触发 `Supervisor::AddedCallback`：
    - `AssetStore::Open()`；加载标题 logo；**3 秒 vsync 探测**；
    - `AudioService::Init()`（无设备则静音继续）；加载 `text.anm`；
-   - 注册 `AsciiManager`；建顶点缓冲；建 TTF 文本缓冲；解析 `score.dat`。
+- 注册 `AsciiManager`；建顶点缓冲；建 TTF 文本缓冲；解析 `score.toml`。
 7. 回到 `SDL_AppIterate` 循环。
 
-退出走 `SDL_AppQuit`：若 `g_GameManager.plst` 的 magic 有效（`AddedCallback` 启动时就会置上，因此正常启动后基本总会成立），用 `ResultScreen::RegisterChain(2)` 的"只解析/写回"模式落盘 `score.dat`；`g_Chain.Release()`；删 AnmManager 与 GL 设备；销毁窗口；写回 `th07.toml`；`Log::Flush()`。
+退出走 `SDL_AppQuit`：若 `g_GameManager.plst` 的 magic 有效（`AddedCallback` 启动时就会置上，因此正常启动后基本总会成立），用 `ResultScreen::RegisterChain(2)` 的"只解析/写回"模式落盘 `score.toml`；`g_Chain.Release()`；删 AnmManager 与 GL 设备；销毁窗口；写回 `th07.toml`；`Log::Flush()`。
 
 ## 4. 主循环：固定步长 + 渲染插值
 

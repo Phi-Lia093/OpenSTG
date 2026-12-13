@@ -15,6 +15,8 @@ the archive dependency shrinks as the modernisation progresses.
 | `anm/` | Every animation: the Lua description, the scripts as Lua functions, and the textures as PNG |
 | `ecl/` | Enemy scripts and stage timelines: one file per stage, `host.lua` for the runtime API |
 | `sht/` | Player shot data: one TOML file per shot type and focus state |
+| `demo/` | The three attract-mode replays, in the text replay format (TOML content, `.rpy` name) |
+| `image/` | The 31 full-screen images, as lossless RGB PNG |
 | `audio/` | Sound-effect pack and table, BGM track table, MIDI music, the soundfont |
 | `musiccmt.txt` | The music-room comments, copied byte-for-byte (still Shift-JIS, see below) |
 
@@ -25,13 +27,14 @@ Content still taken from the original game data, which stays in `th07.data/`:
 | Asset | Reason |
 | --- | --- |
 | `*.std` | Not yet converted (the stage object bytecode) |
-| `*.dat`, `*.rpy` | Message scripts, score and replay data |
-| `*.jpg`, `*.end` | Original game data, not distributed here |
+| `*.dat` | Message scripts |
+| `*.end` | Original ending scripts (they still name `data/end/*.jpg`; `LoadSurface` maps those to `image/*.png`) |
 
-Animations, enemy scripts/timelines, player shot data, sound effects and the BGM track table have
-been converted, so the corresponding `.anm`, `ecldata*.ecl`, `*.sht`, `se_*.wav`, `*.mid` and
-`thbgm.fmt` files are not copied into the run directory. `th07_0100b.ver` was never read for
-anything and has been removed as well.
+Animations, enemy scripts/timelines, player shot data, the attract demos, the full-screen images,
+sound effects and the BGM track table have been converted, so the corresponding `.anm`,
+`ecldata*.ecl`, `*.sht`, `demorpy*.rpy`, `*.jpg`, `se_*.wav`, `*.mid` and `thbgm.fmt` files are not
+copied into the run directory. `th07_0100b.ver` was never read for anything and has been removed
+as well.
 
 ## anm/
 
@@ -84,3 +87,21 @@ The music-room titles and comments, copied byte-for-byte from the archive. The g
 each line into a fixed 66-byte field, and the longest comment is about 64 bytes in Shift-JIS but
 about 96 in UTF-8, so converting it needs a parser/buffer change. It stays Shift-JIS until the i18n
 work rewrites the text layer.
+
+## demo/
+
+`demorpy0/1/2.rpy`, converted from the archive by `tools/convert_demos.py`. Despite the extension
+these are TOML text; the game's replay reader only writes and reads this form now. `replay/*.rpy`
+next to the executable uses the same format, and `score.toml` (also next to the executable) is a
+plain TOML score file. See [docs/11-replay-score-design.md](../docs/11-replay-score-design.md).
+
+## image/
+
+The 31 title/select/ending/result/music-room backgrounds. They are **not** ANM sprites: each one is
+a standalone full-screen surface loaded through `AnmManager::LoadSurface`, so they live in their own
+directory instead of an `anm/` entry. `LoadSurface` rewrites any `*.jpg` logical path (including the
+ones embedded in `.end` scripts) to `image/<basename>.png`.
+
+The PNGs are lossless: they were decoded with SDL_image's stb JPEG decoder and written as RGB PNG
+with alpha removed, so the pixels are exactly what the game used to decode at runtime. The images
+are still the original artwork; they are carried here for the same reason as the MIDI files.

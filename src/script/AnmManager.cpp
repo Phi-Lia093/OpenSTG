@@ -2,9 +2,11 @@
 
 #include <SDL3_image/SDL_image.h>
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <string>
 
 #include "script/AnmVm.hpp"
 #include "data/FileSystem.hpp"
@@ -1750,16 +1752,42 @@ void AnmManager::DrawStringFormat2(AnmVm *vm, u32 textColor, u32 outlineType, co
     vm->visible = 1;
 }
 
+// Full-screen images are committed as PNG under assets/image/, but the game still names them
+// with their original data/... .jpg paths (the .end scripts contain those names too), so map
+// the suffix here. PNG is lossless and decodes to the same RGB pixels as the JPEG did.
+static std::string ResolveSurfaceAsset(const char *path)
+{
+    std::string source(path);
+    const size_t dot = source.find_last_of('.');
+    if (dot == std::string::npos)
+    {
+        return source;
+    }
+    std::string extension = source.substr(dot);
+    for (char &c : extension)
+    {
+        c = (char)std::tolower((unsigned char)c);
+    }
+    if (extension != ".jpg" && extension != ".jpeg")
+    {
+        return source;
+    }
+    const size_t slash = source.find_last_of("/\\");
+    const size_t nameStart = slash == std::string::npos ? 0 : slash + 1;
+    return "image/" + source.substr(nameStart, dot - nameStart) + ".png";
+}
+
 ZunResult AnmManager::LoadSurface(i32 surfaceIdx, const char *path)
 {
     if (this->surfaces[surfaceIdx])
     {
         ReleaseSurface(surfaceIdx);
     }
-    u8 *data = FileSystem::OpenFile(path, 0);
+    const std::string assetPath = ResolveSurfaceAsset(path);
+    u8 *data = FileSystem::OpenFile(assetPath.c_str(), 0);
     if (!data)
     {
-        g_GameErrorContext.Fatal("%sが読み込めないです。\n", path);
+        g_GameErrorContext.Fatal("%sが読み込めないです。\n", assetPath.c_str());
         return ZUN_ERROR;
     }
 

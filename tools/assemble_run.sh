@@ -20,6 +20,7 @@
 #   *.mid          the music is carried as assets/audio/midi/*.mid
 #   musiccmt.txt   carried in assets/ as the Shift-JIS original until i18n
 #   *.ver          no longer read; the version check was removed
+#   demorpy*.rpy   attract-mode replays are assets/demo/demorpyN.rpy (text form)
 #
 # What remains is what the game still opens: the version file, the stage/message/ending
 # scripts, the shot data, the JPEGs, the music comments and the attract-mode replays.
@@ -59,11 +60,12 @@ cp -r "$ARCHIVE"/. "$DATA"/
 echo "== pruning formats the assets replaced"
 (
   cd "$DATA"
-  rm -f -- *.anm ecldata*.ecl *.sht thbgm.fmt se_*.wav *.mid musiccmt.txt *.ver
+  rm -f -- *.anm ecldata*.ecl *.sht thbgm.fmt se_*.wav *.mid musiccmt.txt *.ver demorpy*.rpy
+  rm -f -- *.jpg
 )
 
 echo "== checking what the game still needs"
-for required in msg1.dat stage1.std end00.end th07logo.jpg; do
+for required in msg1.dat stage1.std end00.end; do
   if [ ! -f "$DATA/$required" ]; then
     echo "missing required data file: $required"
     exit 1
@@ -77,7 +79,8 @@ if [ -d "$ROOT/assets" ]; then
   # Markdown documents the repository, not the game.
   find "$RUN/assets" -name '*.md' -delete
 fi
-for required_asset in sht/ply00a.toml musiccmt.txt ecl/ecldata1.lua anm/ascii/animation.lua; do
+for required_asset in sht/ply00a.toml musiccmt.txt ecl/ecldata1.lua \
+                      anm/ascii/animation.lua demo/demorpy0.rpy image/th07logo.png; do
   if [ ! -f "$RUN/assets/$required_asset" ]; then
     echo "missing required asset: $required_asset"
     exit 1

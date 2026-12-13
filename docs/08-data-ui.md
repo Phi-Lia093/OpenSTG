@@ -82,4 +82,4 @@
 - 缺 key 回退 key 本身；缺语言回退 `jp_JP`；
 - 源码日志全部英文。
 
-详见 [dev/i18n](../dev/i18n/README.md)。
+详见 [dev/i18n](dev/i18n/README.md)。

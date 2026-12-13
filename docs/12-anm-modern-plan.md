@@ -92,4 +92,4 @@ AnmManager::LoadAnms("anm/<name>", offset)
 - 63/63 动画加载成功；
 - 随机/条件分支的少数退化见 [10](10-status.md) P1。
 
-格式和写法详见 [dev/anm](../dev/anm/README.md)。
+格式和写法详见 [dev/anm](dev/anm/README.md)。

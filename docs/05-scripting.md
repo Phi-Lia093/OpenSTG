@@ -29,7 +29,7 @@ ANM_FILE / slot
 - 中断按 state 的 `ids` 匹配，`-1` 为兜底；
 - `wait` 只为兼容旧数据保留固定两帧；新动画用 `until`。
 
-详细字段和写法见 [dev/anm/](../dev/anm/README.md)。
+详细字段和写法见 [dev/anm/](dev/anm/README.md)。
 
 ### 当前验证
 
@@ -73,7 +73,7 @@ EclManager::Load(stage)
 
 `StdModern` 在加载时重建 Stage 渲染器需要的兼容内存布局；`Stage.cpp` 的渲染/更新逻辑不变。原 `.std` 不进入运行目录。
 
-格式见 [dev/std/](../dev/std/README.md)。
+格式见 [dev/std/](dev/std/README.md)。
 
 ## 4. MSG / END
 
@@ -82,7 +82,7 @@ EclManager::Load(stage)
 - `MsgModern` / `EndModern` 在加载时重建旧内存/文本布局；
 - 文本统一 UTF-8，运行时不再做 Shift-JIS 转换。
 
-格式见 [dev/msg-end/](../dev/msg-end/README.md)。
+格式见 [dev/msg-end/](dev/msg-end/README.md)。
 
 ## 5. 文本与语言
 

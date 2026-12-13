@@ -1,8 +1,6 @@
-# 11 · `rpy` / `score.dat` 文本格式（已实现）
+# 11 · 回放与成绩文本格式
 
-> 状态：**已实现并验证**（2026-12，按已定方案）。
-> 决策：回放 = RLE 纯文本（A）；文件名保留 `.rpy`（N1）；不兼容二进制旧数据；成绩档 = 单个纯 TOML `score.toml`（S1）。
-> 约束沿用 [.CLAUDE.MD](.CLAUDE.MD)：不启动游戏窗口，验证用无头手段。
+回放和成绩都是 TOML 文本，不再使用二进制容器。旧二进制 `.rpy`/`score.dat` 不兼容。
 
 ## 1. 回放格式
 
@@ -152,8 +150,8 @@ exe_checksum = -1362604964
 
 - 回放：独立 `build/replay-probe` 用游戏自己的 `ReplayFormat` + `Toml` 解码 3 个 demo，与归档二进制比较元数据、帧数、输入字节的 FNV 校验和、FPS 字节；再 `encode→decode` 比较，全部一致。
 - 成绩：独立 `build/score-probe` 构造包含 Hscr/Catk/Clrd/Pscr/Lsnm/Plst/Vrsm 的 chunk 流，`Encode→Decode` 后逐字节一致（证明表格 schema 与 chunk 映射正确）。
-- 两者都是 `build/` 下的临时工具，不进入仓库、不链接进游戏；运行游戏窗口的基线仍然禁止。
-- 最终 `th07.data` 从 60 文件降到 **57 文件**（去掉 3 个 demo `.rpy`）；后续全屏图 PNG 化再降到 26 文件，`assets/` 241 文件。
+- 两者都是 `build/` 下的临时工具，不进入仓库、不链接进游戏；验证不依赖启动游戏窗口。
+- 当前运行数据只有 `assets/`；3 个 demo 回放在 `assets/demo/demorpyN.rpy`，资产总数约 291。
 
 ## 5. 兼容性说明
 
